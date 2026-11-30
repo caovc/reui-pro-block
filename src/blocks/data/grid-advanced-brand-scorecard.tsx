@@ -102,6 +102,69 @@ function formatBrandPlotValue(metric: BrandMonthlyMetric, value: number, compact
       ? compactCurrency.format(value / 100)
       : merchMoney(value);
 }
+
+function BrandReviewTrigger({
+  brand,
+  onReview,
+}: {
+  brand: MerchBrand;
+  onReview: (trigger: HTMLButtonElement) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const dismissedByEscape = useRef(false);
+  const dismiss = () => {
+    dismissedByEscape.current = true;
+    setOpen(false);
+  };
+  return (
+    <TooltipProvider>
+      <Tooltip open={open} onOpenChange={(next) => setOpen(next && !dismissedByEscape.current)}>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            className="merch-brand-open"
+            onKeyDownCapture={(event) => {
+              // Sheet focus can return before the underlying hover/dismiss handlers settle.
+              // Keep Escape authoritative even if a queued hover opens the tooltip afterward.
+              if (event.key === "Escape" && !event.nativeEvent.isComposing) dismiss();
+            }}
+            onBlur={() => {
+              dismissedByEscape.current = false;
+            }}
+            onPointerLeave={() => {
+              dismissedByEscape.current = false;
+            }}
+            onPointerMove={(event) => {
+              if (
+                dismissedByEscape.current &&
+                event.pointerType === "mouse" &&
+                (event.movementX !== 0 || event.movementY !== 0)
+              ) {
+                // A fresh physical hover is distinct from the stationary pointer revealed
+                // when the Sheet closes. Let it show the native tooltip again.
+                dismissedByEscape.current = false;
+                setOpen(true);
+              }
+            }}
+            onClick={(event) => {
+              setOpen(false);
+              onReview(event.currentTarget);
+            }}
+            aria-label={`Review ${brand.name}`}
+          >
+            <Avatar className="size-4">
+              <AvatarFallback>{brand.initials}</AvatarFallback>
+            </Avatar>
+            <span>{brand.name}</span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent className="brand-scorecard-brand-tooltip" onEscapeKeyDown={dismiss}>
+          {brand.name}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 function BrandMetricValue({ metric, value }: { metric: MerchMetric; value: number | null }) {
   const full = merchMetricLabel(metric, value);
   return value !== null && metric.unit === "money" ? (
@@ -405,29 +468,13 @@ export default function BrandScorecard() {
       value: (row) => valueOfBrand(brand, row.metric),
       header: () => (
         <div className="brand-scorecard-brand-heading">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="merch-brand-open"
-                  onClick={(event) => {
-                    opener.current = event.currentTarget;
-                    setDetailsId(brand.id);
-                  }}
-                  aria-label={`Review ${brand.name}`}
-                >
-                  <Avatar className="size-4">
-                    <AvatarFallback>{brand.initials}</AvatarFallback>
-                  </Avatar>
-                  <span>{brand.name}</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent className="brand-scorecard-brand-tooltip">
-                {brand.name}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <BrandReviewTrigger
+            brand={brand}
+            onReview={(trigger) => {
+              opener.current = trigger;
+              setDetailsId(brand.id);
+            }}
+          />
           <div className="brand-scorecard-brand-plot">
             <BrandScorecardPlot
               lines={plotReadings.get(brand.id)!.lines}
