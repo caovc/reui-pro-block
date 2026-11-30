@@ -5,6 +5,13 @@ import {
   Bot,
   Check,
   ChevronRight,
+  ChefHat,
+  Clock3,
+  Luggage,
+  Martini,
+  ShoppingBag,
+  Store,
+  Waves,
   Copy,
   Plus,
   ShieldCheck,
@@ -60,6 +67,8 @@ import {
   OpsNumber,
   type GolfOperationsRuntime,
 } from "./golf-robot-fleet-operations-ui";
+
+const servicePointIcons = [Store, ChefHat, Martini, Waves, ShoppingBag, Luggage];
 
 function RequestSteps({ request }: { request: GolfRequest }) {
   const current =
@@ -300,6 +309,10 @@ export function GolfRequestsPage(props: GolfOperationsRuntime) {
       filled: stats.today.filter((r) => r.source === name && r.status === "Delivered").length,
     };
   });
+  const slowestPoint = points.reduce(
+    (slowest, point) => (point.prep > slowest.prep ? point : slowest),
+    points[0]!,
+  );
   const menuTotals = golfMenuKinds.map((category) => ({
     category,
     items: operations.menu.filter((item) => item.kind === category),
@@ -524,80 +537,127 @@ export function GolfRequestsPage(props: GolfOperationsRuntime) {
           detailContent
         ) : tab === "Live" ? (
           <>
-            <OpsPanel title="Service points" actions={<small>Prep target 10 min</small>}>
+            <OpsPanel
+              title="Service points"
+              className="golf-ops-service-points"
+              actions={<small>Prep target 10 min</small>}
+            >
               <div className="golf-ops-point-grid">
-                {points.map((point) => (
-                  <article className="golf-ops-point" key={point.name}>
-                    <header>
-                      <strong>{point.name}</strong>
-                      <OpsBadge
-                        tone={
-                          !point.accepting
-                            ? "muted"
+                {points.map((point, index) => {
+                  const Icon = servicePointIcons[index] ?? Store;
+                  return (
+                    <article
+                      className="golf-ops-point"
+                      key={point.name}
+                      aria-label={`${point.name} service point`}
+                    >
+                      <header>
+                        <span className="golf-ops-point-identity">
+                          <span className="golf-ops-point-icon">
+                            <Icon />
+                          </span>
+                          <span className="golf-ops-point-name">
+                            <strong>{point.name}</strong>
+                            <small>{point.filled} filled today</small>
+                          </span>
+                        </span>
+                        <OpsBadge
+                          tone={
+                            !point.accepting
+                              ? "muted"
+                              : point.prep > 10
+                                ? "late"
+                                : point.robots.length
+                                  ? "good"
+                                  : "muted"
+                          }
+                        >
+                          {!point.accepting
+                            ? "Paused"
                             : point.prep > 10
-                              ? "late"
+                              ? "Slow"
                               : point.robots.length
-                                ? "good"
-                                : "muted"
-                        }
-                      >
-                        {!point.accepting
-                          ? "Paused"
-                          : point.prep > 10
-                            ? "Slow"
-                            : point.robots.length
-                              ? "On pace"
-                              : "No robot"}
-                      </OpsBadge>
-                    </header>
-                    <small>{point.filled} filled today</small>
-                    <div className="golf-ops-point-metrics">
-                      <div>
-                        <span>Queue</span>
-                        <Progress
-                          value={point.queue.length}
-                          max={point.capacity}
-                          aria-label={`${point.name} queue`}
-                        />
-                        <strong>
-                          {point.queue.length} of {point.capacity}
-                        </strong>
+                                ? "On pace"
+                                : "No robot"}
+                        </OpsBadge>
+                      </header>
+                      <div className="golf-ops-point-metrics">
+                        <div>
+                          <span>Queue</span>
+                          <Progress
+                            value={point.queue.length}
+                            max={point.capacity}
+                            aria-label={`${point.name} queue`}
+                          />
+                          <strong>
+                            {point.queue.length} of {point.capacity}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Prep</span>
+                          <Progress
+                            value={point.prep}
+                            max={20}
+                            aria-label={`${point.name} preparation`}
+                            className={point.prep > 10 ? "slow" : ""}
+                          />
+                          <strong>{point.prep} min</strong>
+                        </div>
+                        <div className="golf-ops-point-docked">
+                          <span>Docked</span>
+                          <div>
+                            {point.robots.length ? (
+                              point.robots.map((robot) => (
+                                <span className="golf-ops-point-robot" key={robot.id}>
+                                  <Bot />
+                                  {robot.name}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="golf-ops-point-no-robot">No robot docked</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <span>Prep</span>
-                        <Progress
-                          value={point.prep}
-                          max={20}
-                          aria-label={`${point.name} preparation`}
-                          className={point.prep > 10 ? "slow" : ""}
-                        />
-                        <strong>{point.prep} min</strong>
-                      </div>
-                    </div>
-                    <p>
-                      <Bot />
-                      {point.robots.map((r) => r.name).join(", ") || "No robot docked"}
-                    </p>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
-              <p className="golf-ops-footnote">
+              <p className="golf-ops-footnote golf-ops-service-footnote">
+                <span>
+                  <Clock3 />
+                  {slowestPoint.name} takes {slowestPoint.prep} min
+                </span>
+                <span>·</span>
                 {open.filter((r) => r.status === "Preparing").length +
                   open.filter((r) => r.status === "New").length}{" "}
-                orders in hand <span>·</span> {ready.length} robots free for delivery{" "}
+                orders in hand <span>·</span>{" "}
+                {points.reduce((total, point) => total + point.robots.length, 0)} robots docked{" "}
                 <a href={href("/settings/service-points")}>
                   Manage service points
                   <ArrowUpRight />
                 </a>
               </p>
             </OpsPanel>
-            <OpsPanel title="Today’s requests">
-              <OpsChoices
-                label="Request status"
-                options={["All", "New", "Preparing", "On the way", "Done"]}
-                value={filter}
-                onChange={setFilter}
-              />
+            <OpsPanel
+              title="Today’s requests"
+              className="golf-ops-today-requests"
+              actions={
+                <OpsChoices
+                  label="Request status"
+                  options={["All", "New", "Preparing", "On the way", "Done"]}
+                  value={filter}
+                  onChange={setFilter}
+                  counts={Object.fromEntries(
+                    ["New", "Preparing", "On the way"].map((status) => [
+                      status,
+                      book.requests.filter((request) => request.status === status).length,
+                    ]),
+                  )}
+                  countNoun="requests"
+                />
+              }
+            >
               <div className="golf-ops-list">
                 {book.requests
                   .filter(
@@ -614,7 +674,7 @@ export function GolfRequestsPage(props: GolfOperationsRuntime) {
                           variant="ghost"
                           aria-expanded={expanded === row.id}
                           aria-label={`Expand ${row.id}`}
-                          className="golf-ops-expand"
+                          className="golf-ops-expand h-7 w-6 min-w-0 p-0"
                           onClick={() => setExpanded(expanded === row.id ? "" : row.id)}
                         >
                           <ChevronRight />

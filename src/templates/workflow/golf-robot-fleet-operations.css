@@ -1490,3 +1490,349 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Counted choices keep the existing native Button names and scroll as a single row. */
+.golf-ops-choices[data-counted="true"] {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.golf-ops-choices[data-counted="true"] > button {
+  flex: none;
+  min-height: 32px;
+  gap: 4px;
+}
+.golf-ops-choices .golf-ops-choice-count {
+  height: 15px;
+  min-width: 15px;
+  border: 0;
+  padding: 0 3px;
+  background: #ffffff0d;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 15px;
+}
+
+/* The free Progress keeps exact ARIA values; this read-only skin supplies the missing battery cells. */
+.golf-ops-robot-bottom [data-slot="progress"].golf-ops-battery {
+  width: 74px;
+  height: 16px;
+  flex-wrap: nowrap;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 6px;
+}
+.golf-ops-battery > [data-slot="progress-track"] {
+  display: none;
+}
+.golf-ops .golf-ops-battery > .golf-ops-battery-value {
+  width: 32px;
+  flex: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: right;
+}
+.golf-ops .golf-ops-battery > .golf-ops-battery-shape {
+  display: flex;
+  width: 36px;
+  height: 12px;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.golf-ops-battery-segments {
+  display: flex;
+  width: 32px;
+  height: 12px;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.golf-ops-battery-segment {
+  height: 12px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 1px;
+  background: #ffffff0d;
+}
+.golf-ops-battery-segment[data-filled="true"] {
+  background: var(--primary);
+}
+.golf-ops-battery-cap {
+  width: 2px;
+  height: 40%;
+  flex: none;
+  border-radius: 0 1px 1px 0;
+  background: #ffffff0d;
+}
+
+.golf-ops-course-legend {
+  display: flex;
+  min-height: 32px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  border-radius: 18px;
+  padding: 6px 12px;
+  background: #ffffff03;
+  list-style: none;
+}
+.golf-ops-course-key {
+  height: 16px;
+  min-height: 0;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.golf-ops-course-swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.golf-ops-course-swatch[data-course-status="Closed"],
+.golf-ops-course-map > button[data-course-status="Closed"] {
+  border-color: #fb7185;
+  background: #fb7185;
+}
+.golf-ops-course-swatch[data-course-status="Ground under repair"],
+.golf-ops-course-map > button[data-course-status="Ground under repair"] {
+  border-color: #fbbf24;
+  background: #fbbf24;
+}
+.golf-ops-course-swatch[data-course-status="Cart path only"],
+.golf-ops-course-map > button[data-course-status="Cart path only"] {
+  border: 1px dashed #facc15;
+  background: transparent;
+  color: #facc15;
+}
+.golf-ops-course-swatch[data-course-status="Marked hazard"],
+.golf-ops-course-map > button[data-course-status="Marked hazard"] {
+  border-color: #a1a1aa;
+  background: #a1a1aa;
+}
+
+.golf-ops-course-legend > li {
+  display: flex;
+  line-height: 16px;
+}
+
+/* Requests uses the existing free Frame panels inside one padded live scroll area. */
+.golf-ops[data-golf-operations="requests"] .golf-ops-heading h1 {
+  font-size: 24px;
+  line-height: 24px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-heading p {
+  font-size: 14px;
+  line-height: 20px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-content:has(> .golf-ops-service-points) {
+  gap: 16px;
+  background: #102316cc;
+  padding: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-service-points,
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests {
+  border: 1px solid #ffffff0f;
+  border-radius: 22px;
+  background: #08170e55;
+  padding: 4px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-service-points > [data-slot="frame-panel"],
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests > [data-slot="frame-panel"] {
+  gap: 8px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-service-points .golf-ops-panel-heading,
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-panel-heading {
+  min-height: 36px;
+  padding-block: 0;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-panel-heading h2 {
+  flex: none;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-choices {
+  min-width: 0;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-grid {
+  padding-inline: 12px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 18px;
+  padding: 16px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point header {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: #ffffff08;
+  color: var(--muted-foreground);
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-name strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-name small {
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point .golf-ops-badge {
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-metrics {
+  gap: 8px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-metrics > div {
+  min-height: 20px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-metrics span {
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-docked {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-docked > div {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-robot {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 3px;
+  border-radius: 999px;
+  background: #ffffff08;
+  padding: 0 6px;
+  color: var(--foreground);
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-robot svg {
+  width: 12px;
+  height: 12px;
+  color: var(--muted-foreground);
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-point-no-robot {
+  color: #e4c888;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-service-footnote {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff03;
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-service-footnote > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-list {
+  gap: 8px;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-request-row + .golf-ops-request-row {
+  border-top: 0;
+}
+.golf-ops[data-golf-operations="requests"] .golf-ops-request-line {
+  min-height: 76px;
+  padding: 12px;
+}
+@media (max-width: 1023px) {
+  .golf-ops[data-golf-operations="requests"] {
+    padding-top: 0;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-layout {
+    gap: 12px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-heading {
+    gap: 8px 12px;
+    padding-inline: 16px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-service-points .golf-ops-panel-heading h2,
+  .golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-panel-heading h2 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-today-requests .golf-ops-choices {
+    flex: 1;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 0 8px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line > .golf-ops-request-member {
+    display: none;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line > a:not(.golf-ops-open) {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line small {
+    line-height: 16px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line strong {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line > .golf-ops-badge {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 16px;
+    padding-block: 0;
+    line-height: 16px;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-expand {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line > button:last-child,
+  .golf-ops[data-golf-operations="requests"] .golf-ops-request-line > a.golf-ops-open:last-child {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+}

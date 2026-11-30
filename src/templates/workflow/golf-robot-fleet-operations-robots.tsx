@@ -39,7 +39,9 @@ import {
   type GolfOperationsRuntime,
 } from "./golf-robot-fleet-operations-ui";
 const groups = ["Service", "Caddies", "Grounds", "Facility"];
+const robotStatusOptions = ["All", "Working", "Ready", "Charging", "Down"];
 function RobotCard({ robot, href }: { robot: GolfRobot; href: (path: string) => string }) {
+  const filledSegments = Math.min(6, Math.max(0, Math.floor((robot.battery / 100) * 6)));
   return (
     <a className="golf-ops-robot-card" href={href(`/robots/${robot.id}`)}>
       <header>
@@ -62,8 +64,25 @@ function RobotCard({ robot, href }: { robot: GolfRobot; href: (path: string) => 
       </header>
       <div className="golf-ops-robot-bottom">
         <p className="golf-ops-robot-task">{robot.task}</p>
-        <Progress value={robot.battery} aria-label={`${robot.name} battery`}>
-          <span>{robot.battery}%</span>
+        <Progress
+          value={robot.battery}
+          aria-label={`${robot.name} battery`}
+          className="golf-ops-battery"
+        >
+          <span className="golf-ops-battery-value">{robot.battery}%</span>
+          {/* Keep the free Progress range semantics; its battery skin has six discrete cells. */}
+          <span className="golf-ops-battery-shape" aria-hidden="true">
+            <span className="golf-ops-battery-segments">
+              {Array.from({ length: 6 }, (_, index) => (
+                <i
+                  key={index}
+                  className="golf-ops-battery-segment"
+                  data-filled={index < filledSegments ? "true" : "false"}
+                />
+              ))}
+            </span>
+            <i className="golf-ops-battery-cap" />
+          </span>
         </Progress>
       </div>
     </a>
@@ -86,10 +105,17 @@ export function GolfRobotsPage(props: GolfOperationsRuntime) {
   const jobs = operations.jobs.filter((j) => j.robotId === robot?.id);
   const current = jobs.find((j) => ["Running", "Stopped", "Paused"].includes(j.status));
   const work = operations.workOrders.find((w) => w.robotId === robot?.id && w.status !== "Done");
-  const shown = book.robots.filter(
-    (r) =>
-      (filter === "All" || r.status === filter) &&
-      (!search || `${r.name} ${r.kind} ${r.id}`.toLowerCase().includes(search.toLowerCase())),
+  const searchMatches = book.robots.filter(
+    (r) => !search || `${r.name} ${r.kind} ${r.id}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  const shown = searchMatches.filter((r) => filter === "All" || r.status === filter);
+  const filterCounts = Object.fromEntries(
+    robotStatusOptions.map((option) => [
+      option,
+      option === "All"
+        ? searchMatches.length
+        : searchMatches.filter((r) => r.status === option).length,
+    ]),
   );
   const statusCount = (status: string) => book.robots.filter((r) => r.status === status).length;
   const summary = (
@@ -426,8 +452,10 @@ export function GolfRobotsPage(props: GolfOperationsRuntime) {
               <OpsChoices
                 label="Robot status"
                 value={filter}
-                options={["All", "Working", "Ready", "Charging", "Down"]}
+                options={robotStatusOptions}
                 onChange={setFilter}
+                counts={filterCounts}
+                countNoun="robots"
               />
               <OpsSearch label="Search robots" value={search} onChange={setSearch} />
             </div>

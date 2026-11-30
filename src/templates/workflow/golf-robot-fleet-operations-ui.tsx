@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type RefObject } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Frame, FramePanel } from "@/components/reui/frame";
 import { Badge } from "@/components/reui/badge";
@@ -182,23 +182,49 @@ export function OpsChoices({
   options,
   value,
   onChange,
+  counts,
+  countNoun = "items",
 }: {
   label: string;
   options: string[];
   value: string;
   onChange: (value: string) => void;
+  counts?: Record<string, number>;
+  countNoun?: string;
 }) {
   return (
-    <div className="golf-ops-choices" role="group" aria-label={label}>
+    <div
+      className="golf-ops-choices"
+      role="group"
+      aria-label={label}
+      data-counted={counts ? "true" : undefined}
+    >
       {options.map((option) => (
         <Button
           key={option}
           variant="ghost"
           className="h-auto min-w-0 rounded-full px-3 py-1.5 text-[12px] leading-4 tracking-normal normal-case"
           aria-pressed={value === option}
+          aria-label={counts ? option : undefined}
+          aria-description={
+            counts && Object.hasOwn(counts, option)
+              ? `${counts[option] ?? 0} ${countNoun}`
+              : undefined
+          }
           onClick={() => onChange(option)}
         >
           {option}
+          {counts && Object.hasOwn(counts, option) && (
+            <Badge
+              variant="secondary"
+              size="xs"
+              radius="full"
+              className="golf-ops-choice-count"
+              aria-hidden="true"
+            >
+              {counts[option] ?? 0}
+            </Badge>
+          )}
         </Button>
       ))}
     </div>
@@ -232,16 +258,27 @@ export function OpsDialog({
   open,
   onClose,
   children,
+  returnFocus,
 }: {
   title: string;
   description: string;
   open: boolean;
   onClose: () => void;
   children: ReactNode;
+  returnFocus?: RefObject<HTMLElement | null>;
 }) {
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
-      <DialogContent className="golf-dialog golf-ops-dialog">
+      <DialogContent
+        className="golf-dialog golf-ops-dialog"
+        onCloseAutoFocus={(event) => {
+          const opener = returnFocus?.current;
+          if (opener?.isConnected) {
+            event.preventDefault();
+            opener.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

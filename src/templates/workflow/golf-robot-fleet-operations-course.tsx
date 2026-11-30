@@ -1,10 +1,11 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, CloudSun, Flag, Plus } from "lucide-react";
 import { Gantt } from "@/components/reui/gantt/gantt";
 import { GanttView } from "@/components/reui/gantt/gantt-view";
 import type { GanttEvent, GanttResource } from "@/components/reui/gantt/gantt-types";
 import { Progress } from "@/components/ui/template-progress";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/reui/badge";
 import courseArt from "./golf-robot-fleet-course.webp";
 import {
   golfAsOf,
@@ -44,6 +45,12 @@ import {
   OpsTime,
   type GolfOperationsRuntime,
 } from "./golf-robot-fleet-operations-ui";
+const courseStatusKeys: GolfClosure["kind"][] = [
+  "Closed",
+  "Ground under repair",
+  "Cart path only",
+  "Marked hazard",
+];
 type Editor =
   | { kind: "closure"; value: GolfClosure }
   | { kind: "job"; value: GolfGroundJob }
@@ -314,6 +321,12 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
   const [workFilter, setWorkFilter] = useState("All");
   const [selectedJob, setSelectedJob] = useState("golf-job-8");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const editorOpener = useRef<HTMLElement | null>(null);
+  function openEditor(next: Editor) {
+    editorOpener.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setEditor(next);
+  }
   const active = operations.closures.filter((c) => c.active);
   const grounds = book.robots.filter((r) => golfRobotDepartment(r) === "Grounds");
   const jobs = operations.jobs.filter((j) => jobFilter === "All" || j.category === jobFilter);
@@ -347,7 +360,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
   const slow = book.holes.filter((h) => h.pace > 0);
   const pinDescription = (p: GolfPin) => `${p.depth} ${p.side.toLowerCase()}`;
   const addClosure = () =>
-    setEditor({
+    openEditor({
       kind: "closure",
       value: {
         id: `golf-closure-${crypto.randomUUID()}`,
@@ -361,7 +374,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
       },
     });
   const addJob = () =>
-    setEditor({
+    openEditor({
       kind: "job",
       value: {
         id: `golf-job-${crypto.randomUUID()}`,
@@ -378,7 +391,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
       },
     });
   const addWork = () =>
-    setEditor({
+    openEditor({
       kind: "work",
       value: {
         id: `JD-M${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
@@ -398,7 +411,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
       {active.map((closure) => (
         <article key={closure.id}>
           <header>
-            <Button variant="ghost" onClick={() => setEditor({ kind: "closure", value: closure })}>
+            <Button variant="ghost" onClick={() => openEditor({ kind: "closure", value: closure })}>
               Hole {closure.hole}, {closure.where}
             </Button>
             <OpsBadge
@@ -559,7 +572,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                                 () => changeGolfWorkOrder(book, w.id, "In progress"),
                                 `${w.id}: work started.`,
                               )
-                            : setEditor({ kind: "close", value: w })
+                            : openEditor({ kind: "close", value: w })
                         }
                       >
                         {w.status === "Open" ? "Start" : "Close"}
@@ -620,24 +633,39 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                   src={courseArt}
                   alt="Original Juniper Dunes eighteen-hole course"
                 />
-                {book.holes.map((h) => (
-                  <Button
-                    key={h.id}
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`Hole ${h.id} pin, ${h.condition}`}
-                    className={`size-[25px] rounded-full p-0 text-[11px] leading-none tracking-normal normal-case ${active.some((c) => c.hole === h.id) ? "restricted" : ""}`}
-                    style={{ left: `${h.x}%`, top: `${h.y}%` }}
-                    onClick={() =>
-                      setEditor({
-                        kind: "pin",
-                        value: operations.pins.find((p) => p.hole === h.id)!,
-                      })
-                    }
-                  >
-                    {h.id}
-                  </Button>
-                ))}
+                {book.holes.map((h) => {
+                  const restrictions = active.filter((closure) => closure.hole === h.id);
+                  const condition =
+                    courseStatusKeys.find((kind) =>
+                      restrictions.some((closure) => closure.kind === kind),
+                    ) ?? courseStatusKeys.find((kind) => h.condition === kind);
+                  return (
+                    <Button
+                      key={h.id}
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Hole ${h.id} pin, ${h.condition}`}
+                      aria-description={
+                        restrictions.length
+                          ? restrictions
+                              .map((closure) => `${closure.kind}: ${closure.where}`)
+                              .join("; ")
+                          : undefined
+                      }
+                      data-course-status={condition}
+                      className={`size-[25px] rounded-full p-0 text-[11px] leading-none tracking-normal normal-case ${restrictions.length ? "restricted" : ""}`}
+                      style={{ left: `${h.x}%`, top: `${h.y}%` }}
+                      onClick={() =>
+                        openEditor({
+                          kind: "pin",
+                          value: operations.pins.find((p) => p.hole === h.id)!,
+                        })
+                      }
+                    >
+                      {h.id}
+                    </Button>
+                  );
+                })}
               </div>
               <div className="golf-ops-metrics">
                 <OpsMetric
@@ -654,6 +682,20 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                 />
                 <OpsMetric label="Rating / slope" value="71.2 / 128" />
               </div>
+              <ul className="golf-ops-course-legend" aria-label="Course status legend">
+                {courseStatusKeys.map((kind) => (
+                  <li key={kind}>
+                    <Badge variant="outline" size="sm" className="golf-ops-course-key">
+                      <span
+                        className="golf-ops-course-swatch"
+                        data-course-status={kind}
+                        aria-hidden="true"
+                      />
+                      {kind}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
             </OpsPanel>
             <OpsPanel title="Pin sheet" actions={<small>Set B, cut at 5:50 AM</small>}>
               <div className="golf-ops-pin-grid">
@@ -663,7 +705,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                     key={pin.hole}
                     className="h-auto min-h-0 min-w-0 rounded-[14px] p-3 text-[12px] leading-normal tracking-normal normal-case whitespace-normal"
                     aria-label={`Move hole ${pin.hole} pin`}
-                    onClick={() => setEditor({ kind: "pin", value: pin })}
+                    onClick={() => openEditor({ kind: "pin", value: pin })}
                   >
                     <span className="golf-ops-pin-hole">{pin.hole}</span>
                     <span>
@@ -793,7 +835,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                 <div className="golf-ops-toolbar">
                   <Button
                     variant="outline"
-                    onClick={() => setEditor({ kind: "job", value: selected })}
+                    onClick={() => openEditor({ kind: "job", value: selected })}
                   >
                     Assign / edit
                   </Button>
@@ -872,7 +914,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                         <header>
                           <Button
                             variant="ghost"
-                            onClick={() => setEditor({ kind: "work", value: w })}
+                            onClick={() => openEditor({ kind: "work", value: w })}
                           >
                             {w.title}
                           </Button>
@@ -895,7 +937,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                           aria-label={`${status === "Open" ? "Start" : status === "In progress" ? "Close" : "Reopen"} ${w.id}`}
                           onClick={() =>
                             status === "In progress"
-                              ? setEditor({ kind: "close", value: w })
+                              ? openEditor({ kind: "close", value: w })
                               : run(
                                   () =>
                                     changeGolfWorkOrder(
@@ -963,7 +1005,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
                         ))}
                       <Button
                         variant="ghost"
-                        onClick={() => setEditor({ kind: "pin", value: pin })}
+                        onClick={() => openEditor({ kind: "pin", value: pin })}
                       >
                         <Flag />
                         {pinDescription(pin)} pin
@@ -997,6 +1039,7 @@ export function GolfCoursePage(props: GolfOperationsRuntime) {
         }
         open={!!editor}
         onClose={() => setEditor(null)}
+        returnFocus={editorOpener}
       >
         {editor && (
           <CourseForm
