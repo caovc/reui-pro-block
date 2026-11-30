@@ -312,7 +312,11 @@ function ShopHighlights({
                 : "Today and tomorrow"}
           </small>
         </div>
-        <ul className="golf-club-next-list">
+        <ul
+          className="golf-club-next-list"
+          tabIndex={tab === "Today" ? 0 : undefined}
+          aria-label={tab === "Today" ? "Low stock items" : undefined}
+        >
           {tab === "Today" || tab === "Stock"
             ? summary.low.map((product) => (
                 <li key={product.id}>

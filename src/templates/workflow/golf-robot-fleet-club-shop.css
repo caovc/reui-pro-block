@@ -883,3 +883,45 @@
     font-size: 12px;
   }
 }
+
+/* Today keeps its desktop summary, stock scroll and Beacon in one viewport. */
+@media (min-width: 1024px) {
+  .golf-shop-highlights:has(> .golf-club-card[aria-label="Today"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(132px, 1fr) 56px;
+    max-height: max(0px, calc(100dvh - 228px));
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .golf-shop-highlights > .golf-club-card[aria-label="Today"] .golf-club-metrics > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .golf-shop-highlights > .golf-club-card[aria-label="Low stock"] {
+    min-height: 0;
+  }
+  .golf-shop-highlights > .golf-club-card[aria-label="Low stock"] .golf-club-card-body {
+    min-height: 0;
+  }
+  .golf-shop-highlights > .golf-club-card[aria-label="Low stock"] .golf-club-card-heading {
+    flex: none;
+  }
+  .golf-shop-highlights > .golf-club-card[aria-label="Low stock"] .golf-club-next-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .golf-shop-highlights:has(> .golf-club-card[aria-label="Today"]) > .golf-beacon-trigger {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .golf-shop-highlights
+    > .golf-club-card[aria-label="Low stock"]
+    .golf-club-next-list:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
