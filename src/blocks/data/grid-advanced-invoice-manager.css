@@ -64,11 +64,12 @@
   button.invoice-step[data-slot="button"][data-size="sm"] {
   height: auto;
   min-height: 2.25rem;
+  max-width: min(100%, calc(100cqi - 0.5rem));
 }
 
 :root[data-ui-style="sera"] .invoice-manager .invoice-step > .truncate {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   white-space: normal;
   text-overflow: clip;
   line-height: 1.333333;
@@ -142,6 +143,14 @@
 
 .invoice-manager [data-slot="data-grid-table"] {
   min-width: 1214px;
+}
+
+:root[data-ui-style="sera"] .invoice-manager [data-slot="data-grid"] {
+  container-type: inline-size;
+}
+
+:root[data-ui-style="sera"] .invoice-manager [data-slot="data-grid-table"] {
+  min-width: max(1214px, 75.875rem);
 }
 
 /* An earlier save notice must not cover the active sheet's footer. */

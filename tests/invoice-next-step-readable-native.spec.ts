@@ -40,9 +40,17 @@ async function captionProof(buttons: Locator) {
       const control = button.getBoundingClientRect();
       const clipped: { char: string; reasons: string[] }[] = [];
       const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+      const splitWords: string[] = [];
       let characters = 0;
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const value = node.textContent ?? "";
+        for (const word of value.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size > 1)
+            splitWords.push(word[0]);
+        }
         for (let index = 0; index < value.length; index++) {
           if (!value[index].trim()) continue;
           characters++;
@@ -77,6 +85,7 @@ async function captionProof(buttons: Locator) {
         label: button.textContent?.trim(),
         characters,
         clipped,
+        splitWords,
         button: { width: control.width, height: control.height },
         caption: { width: bounds.width, height: bounds.height },
       };
@@ -146,7 +155,10 @@ for (const primitive of ["radix", "base"] as const) {
         body: JSON.stringify(proof),
         contentType: "application/json",
       });
-      for (const caption of proof) expect(caption.clipped, caption.label).toEqual([]);
+      for (const caption of proof) {
+        expect(caption.clipped, caption.label).toEqual([]);
+        expect(caption.splitWords, caption.label).toEqual([]);
+      }
       await firstAction(page, ledger);
       await page.screenshot({ path: info.outputPath("invoice-phone-action.png") });
       expect(errors).toEqual([]);
