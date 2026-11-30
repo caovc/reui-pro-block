@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -7,6 +8,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type ComponentType,
 } from "react";
 import {
   functionalUpdate,
@@ -39,7 +41,6 @@ import {
   DataGrid,
   DataGridContainer,
   dataGridFeatures,
-  type DataGridCellsChangeDetails,
   type DataGridFeatures,
 } from "@/components/reui/data-grid/data-grid";
 import {
@@ -80,19 +81,18 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { downloadCsv } from "./data-utils";
 import {
-  createPnlLines,
   pnlMonths,
   pnlSections,
   pnlYear,
   type PnlCompareBase,
   type PnlConfidence,
-  type PnlLine,
   type PnlProjection,
   type PnlRow,
   type PnlSectionId,
+  type PnlSectionLabels,
+  type PnlLine,
 } from "./grid-advanced-retail-pnl-outlook-data";
 import {
-  applyPnlWrites,
   computePnl,
   formatPnlPercent,
   parsePnlAmount,
@@ -115,26 +115,16 @@ import {
   PnlViewMenu,
   type PnlOptionalColumn,
 } from "./grid-advanced-retail-pnl-outlook-panels";
+import {
+  createPnlBook,
+  reducePnlBook,
+  type PnlBookState,
+  type PnlBookAction,
+  type PnlNewLineDraft,
+} from "./grid-advanced-retail-pnl-outlook-book";
 import "@/blocks/reference.css";
 import "./grid-advanced-retail-pnl-outlook.css";
 
-type LinePatch = Partial<Pick<PnlLine, "name" | "owner" | "section">>;
-type LineDraft = Pick<PnlLine, "name" | "owner" | "section">;
-interface BookState {
-  lines: PnlLine[];
-  sequence: number;
-  feedback: { id: number; error: boolean; message: string } | null;
-}
-type BookAction =
-  | { type: "write"; details: DataGridCellsChangeDetails<PnlRow> }
-  | { type: "confidence"; id: string; value: PnlConfidence }
-  | { type: "update"; id: string; patch: LinePatch }
-  | { type: "remove"; id: string }
-  | { type: "note"; id: string; noteId: string; text: string; createdAt: string }
-  | { type: "add"; id: string; line: LineDraft }
-  | { type: "reset" };
-
-const initialBook = (): BookState => ({ lines: createPnlLines(), sequence: 0, feedback: null });
 const initialExpanded: ExpandedState = {
   "section-revenue": true,
   "section-cogs": true,
@@ -147,92 +137,6 @@ const initialColumns: Record<PnlOptionalColumn, boolean> = {
   confidence: true,
   owner: false,
 };
-
-function withFeedback(
-  state: BookState,
-  lines: PnlLine[],
-  message: string,
-  error = false,
-): BookState {
-  const id = state.sequence + 1;
-  return { lines, sequence: id, feedback: { id, error, message } };
-}
-
-/** One raw book reducer; native edits and local panels cannot diverge. */
-function bookReducer(state: BookState, action: BookAction): BookState {
-  if (action.type === "reset") return initialBook();
-  if (action.type === "write") {
-    const result = applyPnlWrites(state.lines, action.details.changes);
-    const rejected = result.rejected + action.details.rejected.length;
-    if (rejected) {
-      return withFeedback(
-        state,
-        result.lines,
-        `${rejected} values rejected. Closed months and calculated rows are read-only; forecast amounts must be finite numbers.`,
-        true,
-      );
-    }
-    return result.lines === state.lines
-      ? state
-      : withFeedback(state, result.lines, "Forecast updated in this local demo.");
-  }
-  if (action.type === "add") {
-    const name = action.line.name.trim();
-    const owner = action.line.owner.trim();
-    if (!name || !owner || !pnlSections.some((section) => section.id === action.line.section))
-      return state;
-    const zeros = () => pnlMonths.map(() => 0);
-    const line: PnlLine = {
-      id: action.id,
-      name,
-      section: action.line.section,
-      owner,
-      confidence: "medium",
-      budget: zeros(),
-      actual: zeros(),
-      forecast: zeros(),
-      prior: zeros(),
-      notes: [],
-    };
-    return withFeedback(state, [...state.lines, line], "Line added to this local statement.");
-  }
-  const current = state.lines.find((line) => line.id === action.id);
-  if (!current) return state;
-  if (action.type === "remove") {
-    return withFeedback(
-      state,
-      state.lines.filter((line) => line.id !== action.id),
-      "Line removed from this local statement.",
-    );
-  }
-  let next: PnlLine;
-  if (action.type === "confidence") {
-    if (!["high", "medium", "low"].includes(action.value)) return state;
-    if (current.confidence === action.value) return state;
-    next = { ...current, confidence: action.value };
-  } else if (action.type === "note") {
-    const text = action.text.trim();
-    if (!text) return state;
-    next = {
-      ...current,
-      notes: [
-        ...current.notes,
-        { id: action.noteId, text, author: current.owner, createdAt: action.createdAt },
-      ],
-    };
-  } else {
-    const name = action.patch.name?.trim() ?? current.name;
-    const owner = action.patch.owner?.trim() ?? current.owner;
-    const section = action.patch.section ?? current.section;
-    if (!name || !owner || !pnlSections.some((item) => item.id === section)) return state;
-    next = { ...current, name, owner, section };
-  }
-  return withFeedback(
-    state,
-    state.lines.map((line) => (line.id === next.id ? next : line)),
-    action.type === "note" ? "Note added in this local demo." : "Line updated in this local demo.",
-  );
-}
 
 const blank = (value: unknown) => value === null || value === undefined || value === "";
 
@@ -317,6 +221,7 @@ function evaluateQuery(row: PnlRow, node: FilterNode): boolean | undefined {
 }
 
 interface Scope {
+  sectionLabels?: PnlSectionLabels;
   query: FilterQuery;
   search: string;
 }
@@ -325,7 +230,10 @@ function matchesScope(row: PnlRow, scope: Scope) {
   const search = scope.search.trim().toLowerCase();
   if (!search && match === undefined) return true;
   if (row.kind !== "line") return false;
-  const section = pnlSections.find((item) => item.id === row.section)?.name ?? "";
+  const section =
+    (row.section ? scope.sectionLabels?.[row.section] : undefined) ??
+    pnlSections.find((item) => item.id === row.section)?.name ??
+    "";
   return [row.name, row.owner, section].join(" ").toLowerCase().includes(search) && (match ?? true);
 }
 
@@ -344,7 +252,7 @@ interface PnlGridContextValue {
   onMonth: (index: number) => void;
   onDetail: (id: string, opener: HTMLButtonElement) => void;
   onConfidence: (id: string, value: PnlConfidence) => void;
-  onAdd: (section: PnlSectionId | null) => void;
+  onAdd: (section: PnlSectionId | null, opener?: HTMLElement | null) => void;
 }
 const PnlGridContext = createContext<PnlGridContextValue | null>(null);
 function usePnlGrid() {
@@ -612,7 +520,7 @@ function ActionsCell({ row }: { row: Row<DataGridFeatures, PnlRow> }) {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => ui.onAdd(record.section ?? null)}>
+        <DropdownMenuItem onSelect={() => ui.onAdd(record.section ?? null, trigger.current)}>
           <Plus aria-hidden />
           Add Line
         </DropdownMenuItem>
@@ -919,8 +827,42 @@ function ProfitCell({ columnId }: { columnId: string }): ReactNode {
   return null;
 }
 
-export default function RetailPnlOutlook() {
-  const [book, dispatch] = useReducer(bookReducer, undefined, initialBook);
+const emptySectionLabels: PnlSectionLabels = {};
+export type RetailPnlAddLineControl = {
+  lines: PnlLine[];
+  section: PnlSectionId | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAdd: (line: PnlNewLineDraft) => void;
+  onCloseAutoFocus: (event: Event) => void;
+};
+export type RetailPnlOutlookProps = {
+  title?: string;
+  description?: ReactNode;
+  sectionLabels?: PnlSectionLabels;
+  addLine?: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    returnFocus?: () => HTMLElement | null;
+  };
+  addLineDialog?: ComponentType<RetailPnlAddLineControl>;
+} & (
+  | { book: PnlBookState; onBookAction: (action: PnlBookAction) => void }
+  | { book?: never; onBookAction?: never }
+);
+
+export default function RetailPnlOutlook({
+  book: controlledBook,
+  onBookAction,
+  title = "P&L Outlook",
+  description,
+  sectionLabels = emptySectionLabels,
+  addLine,
+  addLineDialog: CustomAddLineDialog,
+}: RetailPnlOutlookProps = {}) {
+  const [localBook, localDispatch] = useReducer(reducePnlBook, undefined, createPnlBook);
+  const book = controlledBook ?? localBook;
+  const dispatch = onBookAction ?? localDispatch;
   const [compare, setCompare] = useState<PnlCompareBase>("budget");
   const [tolerance, setTolerance] = useState(5);
   const [flagMonths, setFlagMonths] = useState(true);
@@ -933,10 +875,19 @@ export default function RetailPnlOutlook() {
   const [chartId, setChartId] = useState("section-revenue");
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
+  const [localAddOpen, setLocalAddOpen] = useState(false);
+  const addOpen = addLine?.open ?? localAddOpen;
+  const setAddOpen = (open: boolean) =>
+    addLine ? addLine.onOpenChange(open) : setLocalAddOpen(open);
+  const addReturnFocus = useRef<HTMLElement | null>(null);
+  const externalAddFocus = addLine?.returnFocus;
+  useEffect(() => {
+    if (addOpen && !addReturnFocus.current && externalAddFocus)
+      addReturnFocus.current = externalAddFocus();
+  }, [addOpen, externalAddFocus]);
   const [addSection, setAddSection] = useState<PnlSectionId | null>(null);
   const mobile = useIsMobile(640);
-  const announced = useRef(0);
+  const announced = useRef(book.sequence);
   const searchInput = useRef<HTMLInputElement>(null);
   const detailOpener = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -975,10 +926,13 @@ export default function RetailPnlOutlook() {
     else toast.success(book.feedback.message);
   }, [book.feedback]);
   const budget = useMemo(
-    () => computePnl(book.lines, "budget", tolerance),
-    [book.lines, tolerance],
+    () => computePnl(book.lines, "budget", tolerance, sectionLabels),
+    [book.lines, tolerance, sectionLabels],
   );
-  const prior = useMemo(() => computePnl(book.lines, "prior", tolerance), [book.lines, tolerance]);
+  const prior = useMemo(
+    () => computePnl(book.lines, "prior", tolerance, sectionLabels),
+    [book.lines, tolerance, sectionLabels],
+  );
   const projection = compare === "budget" ? budget : prior;
   const baselines = useMemo(
     () => ({
@@ -1003,7 +957,10 @@ export default function RetailPnlOutlook() {
     }),
     [optionalColumns, showQuarters],
   );
-  const scope = useMemo(() => [{ id: "scope", value: { search, query } }], [search, query]);
+  const scope = useMemo(
+    () => [{ id: "scope", value: { search, query, sectionLabels } }],
+    [search, query, sectionLabels],
+  );
   // The shared useDomainGrid adapter has no pinning option. This is the same actual
   // native v9/dataGridFeatures path used by existing HR/Freight consumers, not a fork.
   const table = useTable({
@@ -1045,7 +1002,10 @@ export default function RetailPnlOutlook() {
         id: "section",
         label: "Section",
         type: "select",
-        options: pnlSections.map((section) => ({ value: section.id, label: section.name })),
+        options: pnlSections.map((section) => ({
+          value: section.id,
+          label: sectionLabels[section.id] ?? section.name,
+        })),
       },
       {
         id: "status",
@@ -1077,14 +1037,15 @@ export default function RetailPnlOutlook() {
         ],
       },
     ],
-    [book.lines],
+    [book.lines, sectionLabels],
   );
   const exportRows = [...projection.flatRows, projection.profit].map(
     (row): Record<string, unknown> => ({
       Line: row.name,
       Kind: row.kind,
       Section: row.section
-        ? pnlSections.find((section) => section.id === row.section)?.name
+        ? (sectionLabels[row.section] ??
+          pnlSections.find((section) => section.id === row.section)?.name)
         : "Statement margin",
       ...Object.fromEntries(
         pnlMonths.map((month) => [`${month.short} ${pnlYear} K`, row.values[month.index]]),
@@ -1098,7 +1059,8 @@ export default function RetailPnlOutlook() {
       Confidence: row.confidence ?? "",
     }),
   );
-  function openAdd(section: PnlSectionId | null) {
+  function openAdd(section: PnlSectionId | null, opener?: HTMLElement | null) {
+    addReturnFocus.current = opener ?? null;
     setAddSection(section);
     setAddOpen(true);
   }
@@ -1119,6 +1081,33 @@ export default function RetailPnlOutlook() {
     setSelectedLineId(null);
     setAddOpen(false);
   }
+  const restoreAddFocus = useCallback((event: Event) => {
+    const target = addReturnFocus.current?.isConnected
+      ? addReturnFocus.current
+      : searchInput.current;
+    addReturnFocus.current = null;
+    if (target) {
+      target.focus({ preventScroll: true });
+      event.preventDefault();
+    }
+  }, []);
+  const addControl: RetailPnlAddLineControl = {
+    lines: book.lines,
+    section: addSection,
+    open: addOpen,
+    onOpenChange: setAddOpen,
+    onAdd: (line) => {
+      dispatch({ type: "add", line, id: `rpo-line-${crypto.randomUUID()}` });
+      setExpanded((current) =>
+        current === true ? true : { ...current, [`section-${line.section}`]: true },
+      );
+      if (CustomAddLineDialog) {
+        setSearch("");
+        setQuery(createFilterQuery());
+      }
+    },
+    onCloseAutoFocus: restoreAddFocus,
+  };
   const context: PnlGridContextValue = {
     projection,
     baselines,
@@ -1149,11 +1138,9 @@ export default function RetailPnlOutlook() {
         >
           <FrameHeader className="rpo-toolbar flex-row">
             <div className="rpo-toolbar-title">
-              <FrameTitle className="[text-box:trim-both_cap_alphabetic]">
-                P&amp;L Outlook
-              </FrameTitle>
+              <FrameTitle className="[text-box:trim-both_cap_alphabetic]">{title}</FrameTitle>
               <FrameDescription>
-                <p>FY {pnlYear} in $ thousands, closed through September</p>
+                {description ?? <p>FY {pnlYear} in $ thousands, closed through September</p>}
               </FrameDescription>
             </div>
             <ButtonGroup className="rpo-toolbar-actions" aria-label="Statement tools">
@@ -1333,6 +1320,7 @@ export default function RetailPnlOutlook() {
         </Frame>
       </div>
       <PnlLineSheet
+        sectionLabels={sectionLabels}
         line={selectedLine}
         row={selectedRow}
         compare={compare}
@@ -1366,17 +1354,11 @@ export default function RetailPnlOutlook() {
           })
         }
       />
-      <PnlAddLineDialog
-        section={addSection}
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        onAdd={(line) => {
-          dispatch({ type: "add", line, id: `rpo-line-${crypto.randomUUID()}` });
-          setExpanded((current) =>
-            current === true ? true : { ...current, [`section-${line.section}`]: true },
-          );
-        }}
-      />
+      {CustomAddLineDialog ? (
+        <CustomAddLineDialog {...addControl} />
+      ) : (
+        <PnlAddLineDialog {...addControl} />
+      )}
     </PnlGridContext.Provider>
   );
 }

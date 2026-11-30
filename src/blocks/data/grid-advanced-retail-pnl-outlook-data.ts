@@ -1,5 +1,6 @@
 /** Original Bricklane retail fixtures. All amount vectors are $ thousands. */
 export type PnlSectionId = "revenue" | "cogs" | "fulfilment" | "marketing" | "operating";
+export type PnlSectionLabels = Partial<Record<PnlSectionId, string>>;
 export type PnlCompareBase = "budget" | "prior";
 export type PnlConfidence = "high" | "medium" | "low";
 export type PnlStatus = "adverse" | "favourable" | "in-line";

@@ -12,6 +12,18 @@ export interface TemplateMeta {
 }
 export const templates: TemplateMeta[] = [
   {
+    id: "merchant",
+    name: "Merchant",
+    category: "Dashboard",
+    subtitle: "Retail planning",
+    description:
+      "Review stock and receipts, forecast category sales, and manage purchase orders across a local retail chain.",
+    reference: "https://merchant-retail.reui.io/",
+    family: "business",
+    standaloneEntry: true,
+    features: ["Stock and receipts", "Category forecasts", "Purchase orders"],
+  },
+  {
     id: "strata",
     name: "Strata",
     category: "Dashboard",

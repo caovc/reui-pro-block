@@ -104,6 +104,7 @@ import {
   type PnlLine,
   type PnlRow,
   type PnlSectionId,
+  type PnlSectionLabels,
 } from "./grid-advanced-retail-pnl-outlook-data";
 import { formatPnlCompact, formatPnlNumber } from "./grid-advanced-retail-pnl-outlook-model";
 import "@/blocks/reference.css";
@@ -333,10 +334,12 @@ export function PnlViewMenu({
 }
 
 function PnlSectionSelect({
+  sectionLabels = {},
   id,
   value,
   onChange,
 }: {
+  sectionLabels?: PnlSectionLabels;
   id: string;
   value: PnlSectionId;
   onChange: (value: PnlSectionId) => void;
@@ -356,7 +359,7 @@ function PnlSectionSelect({
         {pnlSections.map((section) => (
           <SelectItem key={section.id} value={section.id}>
             <PnlSectionMark section={section.id} />
-            {section.name}
+            {sectionLabels[section.id] ?? section.name}
           </SelectItem>
         ))}
       </SelectContent>
@@ -366,9 +369,11 @@ function PnlSectionSelect({
 
 // Exact edit/add form layouts were not observed; these fields complete the local demo.
 function PnlLineFields({
+  sectionLabels = {},
   draft,
   onChange,
 }: {
+  sectionLabels?: PnlSectionLabels;
   draft: PnlLineDraft;
   onChange: (value: PnlLineDraft) => void;
 }) {
@@ -400,6 +405,7 @@ function PnlLineFields({
         <FieldLabel htmlFor={sectionId}>Section</FieldLabel>
         <PnlSectionSelect
           id={sectionId}
+          sectionLabels={sectionLabels}
           value={draft.section}
           onChange={(section) => onChange({ ...draft, section })}
         />
@@ -418,6 +424,7 @@ function PnlDetail({ label, children }: { label: string; children: ReactNode }) 
 }
 
 function PnlLineSheetBody({
+  sectionLabels = {},
   line,
   row,
   compare,
@@ -427,6 +434,7 @@ function PnlLineSheetBody({
   onRemoveLine,
   onAddNote,
 }: {
+  sectionLabels?: PnlSectionLabels;
   line: PnlLine;
   row: PnlRow;
   compare: PnlCompareBase;
@@ -493,7 +501,7 @@ function PnlLineSheetBody({
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline" className="gap-1">
             <PnlSectionMark section={line.section} />
-            {section.name}
+            {sectionLabels[section.id] ?? section.name}
           </Badge>
           <Badge
             variant={
@@ -525,7 +533,7 @@ function PnlLineSheetBody({
       {editing ? (
         <form id={formId} className="min-h-0 flex-1 overflow-y-auto px-6 py-4" onSubmit={saveLine}>
           <h3 className="mb-4 font-medium">Edit Line</h3>
-          <PnlLineFields draft={draft} onChange={setDraft} />
+          <PnlLineFields draft={draft} onChange={setDraft} sectionLabels={sectionLabels} />
         </form>
       ) : (
         <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
@@ -607,7 +615,9 @@ function PnlLineSheetBody({
                 <FramePanel>
                   <dl className="space-y-3 text-sm">
                     <PnlDetail label="Owner">{line.owner}</PnlDetail>
-                    <PnlDetail label="Section">{section.name}</PnlDetail>
+                    <PnlDetail label="Section">
+                      {sectionLabels[section.id] ?? section.name}
+                    </PnlDetail>
                     <PnlDetail label="Reads">
                       {section.read === "higher" ? "Higher is better" : "Lower is better"}
                     </PnlDetail>
@@ -741,6 +751,7 @@ function PnlLineSheetBody({
 }
 
 export function PnlLineSheet({
+  sectionLabels = {},
   line,
   row,
   compare,
@@ -752,6 +763,7 @@ export function PnlLineSheet({
   onRemoveLine,
   onAddNote,
 }: {
+  sectionLabels?: PnlSectionLabels;
   line: PnlLine | null;
   row: PnlRow | null;
   compare: PnlCompareBase;
@@ -771,6 +783,7 @@ export function PnlLineSheet({
       >
         {line && row && (
           <PnlLineSheetBody
+            sectionLabels={sectionLabels}
             key={line.id}
             line={line}
             row={row}
@@ -830,15 +843,20 @@ export function PnlAddLineDialog({
   open,
   onOpenChange,
   onAdd,
+  onCloseAutoFocus,
 }: {
   section: PnlSectionId | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (value: PnlLineDraft) => void;
+  onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="reui-reference rpo-add-line-dialog">
+      <DialogContent
+        className="reui-reference rpo-add-line-dialog"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader>
           <DialogTitle>Add Line</DialogTitle>
           <DialogDescription>Add a line to this local P&amp;L statement.</DialogDescription>

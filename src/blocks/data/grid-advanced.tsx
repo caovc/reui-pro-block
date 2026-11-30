@@ -3,7 +3,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { BlockProps } from "@/data/types";
 import { Columns3, Filter, Search, Settings2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import PerformanceCampaignTable from "./grid-advanced-campaign-table";
 import TechnicianCapacity from "./grid-advanced-technician-capacity";
 import FactoryScorecard from "./grid-advanced-factory-scorecard";
@@ -450,7 +450,14 @@ const storeCountryFlags: Readonly<Record<string, string>> = {
   MX: "🇲🇽",
 };
 
-function StorePnl() {
+export type StorePnlRow = (typeof storePnlRows)[number];
+type StorePnlProps = {
+  stores?: StorePnlRow[];
+  onStoresChange?: Dispatch<SetStateAction<StorePnlRow[]>>;
+  merchant?: boolean;
+};
+
+export function StorePnl(props: StorePnlProps = {}) {
   const sorting = useGridSorting();
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("All Regions");
@@ -458,7 +465,18 @@ function StorePnl() {
   const [page, setPage] = useState(0);
   const [nativePageSize, setNativePageSize] = useState(10);
   const [selected, setSelected] = useState<number[]>([]);
-  const [stores, setStores] = useState(storePnlRows);
+  const [localStores, setLocalStores] = useState(storePnlRows);
+  const stores = props.stores ?? localStores;
+  const setStores = props.onStoresChange ?? setLocalStores;
+  const summarize = (records: StorePnlRow[]) => {
+    const sales = records.reduce((sum, row) => sum + row.sales, 0);
+    const profit = records.reduce((sum, row) => sum + row.profit, 0);
+    return {
+      sales,
+      margin: sales ? (profit / (sales * 1000000)) * 100 : null,
+      losses: records.filter((row) => row.profit < 0).length,
+    };
+  };
   const rows = sorting.sortRows(
     stores.filter(
       (r) => domainTextMatches(r, search) && (region === "All Regions" || r.region === region),
@@ -474,12 +492,17 @@ function StorePnl() {
               ? r.margin
               : r.id,
   );
+  const totals = summarize(rows);
   return (
     <DomainRecordGrid
       renderFrame={(content, table) => (
         <GridFrame
           title="Store P&L"
-          description="28 stores · 10 markets · FY26, Oct 2025 to Sep 2026"
+          description={
+            props.merchant
+              ? `${stores.length} stores · ${new Set(stores.map((store) => store.country)).size} markets · FY26, Oct 2025 to Sep 2026`
+              : "28 stores · 10 markets · FY26, Oct 2025 to Sep 2026"
+          }
           actions={
             <>
               <InputGroup className="flex-none sm:max-w-80 sm:flex-1">
@@ -514,7 +537,7 @@ function StorePnl() {
                   setStores((rs) => [
                     ...rs,
                     {
-                      id: rs.length + 1,
+                      id: Math.max(0, ...rs.map((store) => store.id)) + 1,
                       name: v.name,
                       region: "Americas",
                       country: "US",
@@ -535,46 +558,74 @@ function StorePnl() {
           }
         >
           <div className="grid grid-cols-2 gap-2 border-b p-2 md:grid-cols-4">
-            {["All Regions", "Americas", "EMEA", "APAC"].map((name, i) => (
-              <button
-                key={name}
-                onClick={() => {
-                  setRegion(name);
-                  setPage(0);
-                }}
-                aria-pressed={region === name}
-                className={cn(
-                  "rounded-lg border p-2 text-left",
-                  region === name && "border-foreground/40 bg-muted/30",
-                )}
-              >
-                <div className="flex justify-between text-[13px] font-medium">
-                  {["◎", "🇺🇸🇨🇦🇲🇽🇧🇷", "🇬🇧🇫🇷🇩🇪🇪🇸", "🇯🇵🇦🇺"][i]} {name}
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {i ? stores.filter((s) => s.region === name).length : stores.length} stores
-                  </span>
-                </div>
-                <div className="my-1 text-lg font-semibold">
-                  {["$122M", "$51M", "$44.1M", "$26.9M"][i]}{" "}
-                  <span className={cn("text-xs", i === 2 ? "text-rose-500" : "text-blue-500")}>
-                    {["↗ +4.2%", "↗ +7.2%", "↘ -0.6%", "↗ +7.3%"][i]}
-                  </span>
-                </div>
-                <div className="flex h-1.5 overflow-hidden rounded bg-blue-500">
-                  <span className="ml-auto bg-rose-500" style={{ width: `${4 + i * 3}%` }} />
-                </div>
-                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-                  <span>{[12.8, 16.2, 7.9, 14.2][i]}% margin</span>
-                  <span className="text-rose-500">{[5, 1, 3, 1][i]} loss-making</span>
-                </div>
-              </button>
-            ))}
+            {["All Regions", "Americas", "EMEA", "APAC"].map((name, i) => {
+              const summary = summarize(
+                i ? stores.filter((store) => store.region === name) : stores,
+              );
+              return (
+                <button
+                  key={name}
+                  onClick={() => {
+                    setRegion(name);
+                    setPage(0);
+                  }}
+                  aria-pressed={region === name}
+                  className={cn(
+                    "rounded-lg border p-2 text-left",
+                    region === name && "border-foreground/40 bg-muted/30",
+                  )}
+                >
+                  <div className="flex justify-between text-[13px] font-medium">
+                    {["◎", "🇺🇸🇨🇦🇲🇽🇧🇷", "🇬🇧🇫🇷🇩🇪🇪🇸", "🇯🇵🇦🇺"][i]} {name}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {i ? stores.filter((s) => s.region === name).length : stores.length} stores
+                    </span>
+                  </div>
+                  <div className="my-1 text-lg font-semibold">
+                    {props.merchant
+                      ? `$${summary.sales.toFixed(1)}M`
+                      : ["$122M", "$51M", "$44.1M", "$26.9M"][i]}{" "}
+                    {!props.merchant && (
+                      <span className={cn("text-xs", i === 2 ? "text-rose-500" : "text-blue-500")}>
+                        {["↗ +4.2%", "↗ +7.2%", "↘ -0.6%", "↗ +7.3%"][i]}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex h-1.5 overflow-hidden rounded bg-blue-500">
+                    <span
+                      className="ml-auto bg-rose-500"
+                      style={{
+                        width: `${props.merchant ? (summary.losses / (i ? stores.filter((store) => store.region === name).length : stores.length) || 0) * 100 : 4 + i * 3}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                    <span>
+                      {props.merchant
+                        ? summary.margin === null
+                          ? "No sales"
+                          : `${summary.margin.toFixed(1)}% margin`
+                        : `${[12.8, 16.2, 7.9, 14.2][i]}% margin`}
+                    </span>
+                    <span className="text-rose-500">
+                      {props.merchant ? summary.losses : [5, 1, 3, 1][i]} loss-making
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
           {content}
           <div className="flex justify-end gap-8 border-t bg-muted/20 px-12 py-2 font-semibold">
             <span>Total {rows.length} stores</span>
             <span>${rows.reduce((s, r) => s + r.sales, 0).toFixed(1)}M</span>
-            <span>12.8% margin</span>
+            <span>
+              {props.merchant
+                ? totals.margin === null
+                  ? "No sales"
+                  : `${totals.margin.toFixed(1)}% margin`
+                : "12.8% margin"}
+            </span>
           </div>
         </GridFrame>
       )}

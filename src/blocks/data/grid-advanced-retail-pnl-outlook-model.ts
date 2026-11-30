@@ -4,6 +4,7 @@ import {
   pnlSections,
   type PnlCompareBase,
   type PnlLine,
+  type PnlSectionLabels,
   type PnlProjection,
   type PnlRow,
   type PnlVariance,
@@ -89,6 +90,7 @@ export function computePnl(
   lines: readonly PnlLine[],
   compare: PnlCompareBase,
   tolerance: number,
+  sectionLabels: PnlSectionLabels = {},
 ): PnlProjection {
   const sections = pnlSections.map((section) => {
     const members = lines.filter((line) => line.section === section.id);
@@ -114,7 +116,7 @@ export function computePnl(
       {
         id: `section-${section.id}`,
         kind: "section",
-        name: section.name,
+        name: sectionLabels[section.id] ?? section.name,
         section: section.id,
         lines: members,
         values: combine(children.map((row) => row.values)),

@@ -1,0 +1,592 @@
+.merchant-promo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+.merchant-promo-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.merchant-promo-frame {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: 14px;
+}
+.merchant-promo .merchant-promo-heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.merchant-promo-heading-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  box-shadow: 0 1px 2px #0000000a;
+}
+.merchant-promo-heading-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.merchant-promo-heading-copy {
+  flex: 1;
+  min-width: 0;
+}
+.merchant-promo-heading [data-slot="frame-panel-title"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.merchant-promo-heading [data-slot="frame-panel-description"] {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.merchant-promo-heading-actions,
+.merchant-promo-toolbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.merchant-promo-tabs {
+  min-width: 0;
+  gap: 0;
+}
+.merchant-promo-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 0;
+  border-block: 1px solid var(--border);
+  background: var(--background);
+}
+.merchant-promo-toolbar > [data-slot="tabs-list"] {
+  height: 38px;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.merchant-promo-toolbar [data-slot="tabs-trigger"] {
+  flex: none;
+  padding-inline: 10px;
+  padding-bottom: 9px;
+}
+.merchant-promo-search {
+  width: 224px;
+  min-width: 96px;
+  margin-bottom: 8px;
+}
+.merchant-promo-toolbar-actions {
+  margin-bottom: 8px;
+}
+.merchant-promo-panel {
+  min-width: 0;
+  margin: 0;
+}
+.merchant-promo-grid [data-slot="data-grid-scroll-area"] {
+  max-height: calc(100svh - 252px);
+  min-height: 280px;
+}
+.merchant-promo-grid [data-slot="data-grid-table"] {
+  font-size: 14px;
+}
+.merchant-promo-grid [data-slot="data-grid-table"] thead th {
+  height: 32px;
+  font-weight: 400;
+}
+.merchant-promo-grid [data-slot="data-grid-table"] tbody tr {
+  height: 41px;
+}
+.merchant-promo-grid [data-slot="data-grid-table"] tbody td {
+  padding-block: 5px;
+}
+.merchant-promo-grid [data-slot="data-grid-table"] tfoot td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+}
+.merchant-promo-group-title,
+.merchant-promo-title-cell,
+.merchant-promo-owner {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.merchant-promo-group-title > strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merchant-promo-group-title > span:not([data-slot="badge"]),
+.merchant-promo-muted {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.merchant-promo-title-cell {
+  padding-inline-start: 18px;
+}
+.merchant-promo-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+.merchant-promo-title-cell > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+/* These record controls retain compact cell geometry across Button presets. */
+.merchant-promo button.merchant-promo-title-button[data-slot][data-size][data-variant],
+.merchant-promo button.merchant-promo-inline-date[data-slot][data-size][data-variant] {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+.merchant-promo-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.merchant-promo-numeric strong {
+  font-weight: 500;
+}
+.merchant-promo-stage {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.merchant-promo-stage::before {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--promo-stage-color);
+  content: "";
+}
+.merchant-promo-table-stage [data-slot="select-trigger"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 12px;
+}
+.merchant-promo-table-stage [data-slot="select-trigger"] > svg {
+  opacity: 0;
+}
+.merchant-promo-table-stage [data-slot="select-trigger"]:is(:hover, :focus-visible) > svg {
+  opacity: 1;
+}
+.merchant-promo-owner {
+  white-space: nowrap;
+}
+.merchant-promo-owner [data-slot="avatar"] {
+  flex: none;
+}
+.merchant-promo-owner [data-slot="avatar-fallback"] {
+  font-size: 10px;
+  font-weight: 400;
+}
+.merchant-promo-selection,
+.merchant-promo-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.merchant-promo-status {
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  color: var(--muted-foreground);
+}
+.merchant-promo-board {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  max-height: calc(100svh - 252px);
+  min-height: 460px;
+  overflow: auto;
+  padding: 16px;
+}
+.merchant-promo-column {
+  display: flex;
+  width: 284px;
+  min-width: 284px;
+  flex-direction: column;
+  gap: 8px;
+}
+.merchant-promo-column > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.merchant-promo-column > header > strong {
+  font-weight: 500;
+}
+.merchant-promo-column > header > span:last-of-type,
+.merchant-promo-column > p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.merchant-promo-column > header > button {
+  margin-left: auto;
+}
+.merchant-promo-column > p {
+  margin: 0 0 2px;
+}
+.merchant-promo-column[data-collapsed] {
+  width: 60px;
+  min-width: 60px;
+}
+.merchant-promo-column[data-collapsed] > header {
+  min-height: 120px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.merchant-promo-column[data-collapsed] > header > button {
+  margin: 0;
+}
+.merchant-promo-column[data-collapsed] > header > strong {
+  writing-mode: vertical-rl;
+}
+.merchant-promo-cards {
+  display: flex;
+  min-height: 32px;
+  flex-direction: column;
+  gap: 8px;
+}
+.merchant-promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  box-shadow: 0 1px 2px #00000008;
+  font-size: 14px;
+}
+.merchant-promo-card-title,
+.merchant-promo-card-money,
+.merchant-promo-card footer {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.merchant-promo-card-title > button:last-child {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.merchant-promo-card > small,
+.merchant-promo-card > p,
+.merchant-promo-card footer {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.merchant-promo-card > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.merchant-promo-card > p > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.merchant-promo-card .merchant-promo-overdue {
+  color: var(--destructive);
+}
+.merchant-promo-card footer .merchant-promo-owner > span:last-child {
+  display: none;
+}
+.merchant-promo-card footer > span:first-child {
+  margin-right: auto;
+}
+.merchant-promo-add-card {
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+.merchant-promo-calendar,
+.merchant-promo-timeline {
+  height: min(720px, calc(100svh - 252px));
+  min-height: 460px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+.merchant-promo-calendar [data-slot="event-calendar-nav"],
+.merchant-promo-timeline [data-slot="gantt-nav"] {
+  gap: 4px;
+  padding: 8px 12px;
+}
+.merchant-promo-calendar-views {
+  margin-left: auto;
+}
+.merchant-promo-calendar-event {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merchant-promo-timeline-event {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.merchant-promo-timeline-event > strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merchant-promo-timeline-event > span {
+  flex: none;
+}
+.merchant-promo-editor[data-slot="sheet-content"] {
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: min(512px, calc(100vw - 32px));
+  max-width: none;
+  height: auto;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.merchant-promo-editor [data-slot="sheet-header"] {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.merchant-promo-editor [data-slot="sheet-title"] {
+  font-size: 16px;
+}
+.merchant-promo-editor [data-slot="sheet-description"] {
+  font-size: 12px;
+}
+.merchant-promo-form {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0 20px;
+}
+.merchant-promo-form [data-slot="accordion-trigger"] {
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  font-size: 11px;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.merchant-promo-form [data-slot="accordion-content"] {
+  padding-top: 0;
+}
+.merchant-promo-form [data-slot="field-group"] {
+  gap: 16px;
+}
+.merchant-promo-form-pair {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+.merchant-promo-form [data-slot="field"],
+.merchant-promo-form [data-slot="select-trigger"] {
+  min-width: 0;
+  width: 100%;
+}
+.merchant-promo-form [data-slot="field-label"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+.merchant-promo-form [data-slot="select-value"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merchant-promo-form [data-slot="number-field-group"] {
+  align-items: center;
+}
+.merchant-promo-form [data-slot="number-field-group"] > span {
+  padding-inline: 8px;
+  color: var(--muted-foreground);
+}
+.merchant-promo-form [data-slot="number-field-input"] {
+  padding-inline: 0;
+  text-align: left;
+}
+.merchant-promo-date {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.merchant-promo-accordion-summary {
+  overflow: hidden;
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+.merchant-promo-form-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.merchant-promo-form-notice svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.merchant-promo-editor [data-slot="sheet-footer"] {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+}
+@media (max-width: 767px) {
+  .merchant-promo .merchant-promo-heading {
+    gap: 10px;
+    padding: 12px;
+  }
+  .merchant-promo-heading [data-slot="frame-panel-description"] > span {
+    display: block;
+  }
+  .merchant-promo-heading [data-slot="frame-panel-description"] {
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .merchant-promo .merchant-promo-heading-actions > button[data-slot][data-size][data-variant] {
+    width: 34px;
+    min-width: 34px;
+    padding-inline: 0;
+  }
+  .merchant-promo-heading-actions > button > span {
+    display: none;
+  }
+  .merchant-promo-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 4px 12px 8px;
+  }
+  .merchant-promo-toolbar > [data-slot="tabs-list"] {
+    min-width: 0;
+  }
+  .merchant-promo-toolbar [data-slot="tabs-trigger"] {
+    padding-inline: 8px;
+  }
+  .merchant-promo-toolbar [data-slot="tabs-trigger"] > span {
+    display: none;
+  }
+  .merchant-promo-search {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+  .merchant-promo-toolbar-actions {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+  }
+  .merchant-promo .merchant-promo-toolbar-actions button[data-slot][data-size][data-variant] {
+    min-width: 32px;
+    padding-inline: 7px;
+  }
+  .merchant-promo-toolbar-actions button > span:not([data-slot="badge"]) {
+    display: none;
+  }
+  .merchant-promo-grid [data-slot="data-grid-scroll-area"],
+  .merchant-promo-board {
+    max-height: calc(100svh - 310px);
+  }
+  .merchant-promo-board {
+    padding: 12px;
+  }
+  .merchant-promo-calendar,
+  .merchant-promo-timeline {
+    height: 600px;
+  }
+  .merchant-promo-calendar [data-slot="event-calendar-nav"] {
+    flex-wrap: wrap;
+  }
+  .merchant-promo-calendar-views {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+  .merchant-promo-editor[data-slot="sheet-content"] {
+    inset: 8px;
+    width: calc(100vw - 16px);
+    border-radius: 12px;
+  }
+  .merchant-promo-editor [data-slot="sheet-header"] {
+    padding-inline: 16px;
+  }
+  .merchant-promo-form {
+    padding-inline: 16px;
+  }
+  .merchant-promo-editor [data-slot="sheet-footer"] {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .merchant-promo-form-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

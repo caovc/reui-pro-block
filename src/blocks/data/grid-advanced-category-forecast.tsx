@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Columns3, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/reui/badge";
@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { Facet } from "./grid-base-common";
 import {
@@ -106,10 +107,21 @@ function GrowthControl({
   );
 }
 
-export default function CategoryForecast() {
-  const history = useReviewHistory(createCategoryForecast);
+export default function CategoryForecast({
+  initialLineId,
+  tradingPlan,
+  onPlanChange,
+}: {
+  initialLineId?: string;
+  tradingPlan?: ForecastState;
+  onPlanChange?: (next: ForecastState) => void;
+} = {}) {
+  const history = useReviewHistory(() => tradingPlan ?? createCategoryForecast());
+  useEffect(() => onPlanChange?.(history.value), [onPlanChange, history.value]);
   const [draftGrowth, setDraftGrowth] = useState<Partial<Record<ForecastDepartment, number>>>({});
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(
+    () => history.value.lines.find((line) => line.id === initialLineId)?.name ?? "",
+  );
   const [departments, setDepartments] = useState<string[]>([]);
   const [pace, setPace] = useState<Pace>("All lines");
   const [expanded, setExpanded] = useState<ExpandedState>(true);
@@ -350,7 +362,16 @@ export default function CategoryForecast() {
     ? forecastMetrics([selectedLine], viewState.growthBasisPoints)
     : null;
   const saveLine = (line: ForecastLine) => {
-    const result = saveForecastLine(history.value, line);
+    const input =
+      tradingPlan && !history.value.lines.some((existing) => existing.id === line.id)
+        ? {
+            ...line,
+            monthlyOverrideCents: Object.fromEntries(
+              FORECAST_MONTHS.slice(0, 9).map((_, month) => [month, 0]),
+            ),
+          }
+        : line;
+    const result = saveForecastLine(history.value, input);
     if (result.error) return result.error;
     history.commit(() => result.state);
     setDialog(null);
@@ -587,6 +608,49 @@ export default function CategoryForecast() {
                   },
                 ]}
               />
+              {tradingPlan &&
+                (dialog.month < 9 ? (
+                  <p className="text-sm text-muted-foreground">This month is closed.</p>
+                ) : (
+                  <form
+                    className="flex flex-wrap items-end gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const amount = Number(new FormData(event.currentTarget).get("forecast"));
+                      const cents = Math.round(amount * 100);
+                      if (!Number.isSafeInteger(cents) || cents < 0) return;
+                      history.commit((current) => ({
+                        ...current,
+                        lines: current.lines.map((line) =>
+                          line.id === selectedLine.id
+                            ? {
+                                ...line,
+                                monthlyOverrideCents: {
+                                  ...line.monthlyOverrideCents,
+                                  [dialog.month]: cents,
+                                },
+                              }
+                            : line,
+                        ),
+                      }));
+                      setDialog(null);
+                    }}
+                  >
+                    <label className="grid gap-1 text-sm">
+                      Forecast (USD)
+                      <Input
+                        type="number"
+                        name="forecast"
+                        min="0"
+                        max="9999999999"
+                        step="0.01"
+                        required
+                        defaultValue={selectedMetrics.months[dialog.month].forecastCents / 100}
+                      />
+                    </label>
+                    <Button type="submit">Save forecast</Button>
+                  </form>
+                ))}
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDialog(null)}>
                   Close

@@ -21,6 +21,7 @@ export type ForecastLine = {
   department: ForecastDepartment;
   owner: string;
   priorYearCents: number[];
+  monthlyOverrideCents?: Partial<Record<number, number>>;
   planCents: number[];
 };
 export type ForecastState = {
@@ -95,10 +96,12 @@ export function forecastMetrics(
         priorYearCents: result.priorYearCents + line.priorYearCents[month],
         forecastCents:
           result.forecastCents +
-          Number(
-            (BigInt(line.priorYearCents[month]) * BigInt(10000 + growth[line.department]) + 5000n) /
-              10000n,
-          ),
+          (line.monthlyOverrideCents?.[month] ??
+            Number(
+              (BigInt(line.priorYearCents[month]) * BigInt(10000 + growth[line.department]) +
+                5000n) /
+                10000n,
+            )),
         planCents: result.planCents + line.planCents[month],
       }),
       { priorYearCents: 0, forecastCents: 0, planCents: 0 },

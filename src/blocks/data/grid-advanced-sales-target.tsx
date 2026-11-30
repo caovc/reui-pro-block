@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   useTable,
   type ColumnDef,
@@ -111,18 +111,32 @@ const filterFields: FilterField[] = [
 ];
 const reportingMonths = TARGET_MONTHS.filter((item) => item.year === 2026);
 
-type Book = { stores: SalesTargetStore[]; previous: SalesTargetStore[] | null; message: string };
+export type SalesTargetBook = {
+  stores: SalesTargetStore[];
+  previous: SalesTargetStore[] | null;
+  message: string;
+};
+type SalesTargetProps = {
+  book?: SalesTargetBook;
+  onBookChange?: Dispatch<SetStateAction<SalesTargetBook>>;
+  month?: string;
+  onMonthChange?: Dispatch<SetStateAction<string>>;
+};
 
-export default function SalesTarget() {
+export default function SalesTarget(props: SalesTargetProps = {}) {
   const narrowViewport = useIsMobile(370);
   const mobileViewport = useIsMobile();
   const storeWidth = narrowViewport ? 120 : mobileViewport ? 168 : 260;
-  const [book, setBook] = useState<Book>(() => ({
+  const [localBook, setLocalBook] = useState<SalesTargetBook>(() => ({
     stores: createSalesTargetStores(),
     previous: null,
     message: "",
   }));
-  const [month, setMonth] = useState(INITIAL_TARGET_MONTH);
+  const [localMonth, setLocalMonth] = useState(INITIAL_TARGET_MONTH);
+  const book = props.book ?? localBook;
+  const setBook = props.onBookChange ?? setLocalBook;
+  const month = props.month ?? localMonth;
+  const setMonth = props.onMonthChange ?? setLocalMonth;
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("all");
   const [query, setQuery] = useState<FilterQuery>(() => createFilterQuery());
@@ -368,6 +382,12 @@ export default function SalesTarget() {
         <Button
           onClick={(event) => {
             opener.current = event.currentTarget;
+            serial.current = Math.max(
+              serial.current,
+              ...book.stores.map(
+                (store) => Number(store.id.replace(/^target-store-/, "")) + 1 || 1,
+              ),
+            );
             setNewStore(emptySalesTargetStore(`target-store-${serial.current}`));
           }}
         >

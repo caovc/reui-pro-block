@@ -6,10 +6,19 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Merchant dashboard
+
+The local catalog now has nine Dashboard templates and 22 templates overall. Merchant includes the public sign-in screen, Home, two Plan, two Assortment, two Buying, two Stores, Promo and five Settings pages. Robot Fleet and Golf Robot Fleet are still separate catalog gaps.
+
+- In Chromium the 16 Merchant routes rendered on both foundations at 390px and 1440px. All eight presets on both foundations at both widths exposed an actionable New PO button on Home. The default phone stock cards begin at x=18, y=66 and measure 175, 207, 207 and 207px high. Desktop cards begin at x=274, y=66 and all measure 207px high.
+- The Sera phone sign-in footer and the Mix column labels now fit. Two libraries and two widths reproduced the clipped Sera Mix labels. All four original cases and four Nova controls passed after the consumer button sizing was corrected.
+- Testing found a navigation crash and a phone order dialog that collapsed to 32px after focusing Notes. The layout effect now completes without returning the browser's scroll promise. The SKU dialog and the mobile toolbar button have independent styles. Budget overrun coverage draws only on the available reserve.
+- The two downloaded projects built under strict TypeScript and served independently. In each starter, Home, the cycle-count dialog, the forecast confirmation and the local sign-in route worked. Both projects use Bricklane branding and original retail fixtures.
+
 ## November 30 catalog review
 
 - All 687 public blocks across 79 categories have matching local names. The local catalog also retains Deploy Board. This comparison covers catalog entries. Visual and interaction checks are recorded separately for each reviewed surface.
-- The public Dashboard category now contains 11 templates and Bricklane contains eight. The missing entries are [Merchant](https://reui.io/template/merchant-retail), [Robot Fleet](https://reui.io/template/robot-fleet) and [Golf Robot Fleet](https://reui.io/template/golf-robot-fleet). The other categories match in count with nine SaaS, two E-commerce and two Landing templates. Each missing dashboard needs its own implementation, reference comparison and downloadable project.
+- At the time of the inventory, the public Dashboard category contained 11 templates and Bricklane contained eight. The three additions were [Merchant](https://reui.io/template/merchant-retail), [Robot Fleet](https://reui.io/template/robot-fleet) and [Golf Robot Fleet](https://reui.io/template/golf-robot-fleet). The other categories match in count with nine SaaS, two E-commerce and two Landing templates. These dashboards are tracked separately. The Merchant section above records subsequent progress.
 
 - On both reference widths Manifest’s Inventory button reveals Stock ledger, Reorder queue and Purchase orders. Its Stock ledger filters by category, supplier, location and status and distinguishes on-hand, allocated and available units. The current local Inventory link opens a product table with price, stock and rating columns. A separate Lucent Services issue affected the closed section indicator at both widths. The local menu now points right when collapsed and down when expanded. Tests measure the actual SVG path in each state. Seven navigation cases passed per foundation, including keyboard activation, focus restoration, the phone drawer and service details.
 

@@ -1,0 +1,125 @@
+.merchant-shell {
+  height: 100svh;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: Inter, Arial, sans-serif;
+}
+.template-workspace-content .merchant-shell {
+  height: calc(100svh - var(--template-toolbar-height, 36px));
+}
+.merchant-sidebar [data-sidebar="sidebar"] {
+  background: var(--sidebar, var(--background));
+}
+.merchant-sidebar [data-slot="sidebar-header"],
+.merchant-sidebar [data-slot="sidebar-footer"] {
+  padding: 8px;
+}
+.merchant-sidebar [data-slot="sidebar-menu-button"] {
+  justify-content: flex-start;
+  font-size: 14px;
+}
+.merchant-sidebar [data-slot="sidebar-header"] svg:first-child {
+  width: 24px;
+  height: 24px;
+}
+.merchant-planning {
+  padding: 8px;
+}
+.merchant-nav-label {
+  padding: 6px 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.merchant-pin-action {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 2px;
+  opacity: 0;
+}
+.merchant-sidebar [data-slot="sidebar-menu-item"]:focus-within .merchant-pin-action,
+.merchant-sidebar [data-slot="sidebar-menu-item"]:hover .merchant-pin-action {
+  opacity: 1;
+}
+.merchant-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+}
+.merchant-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.merchant-breadcrumb,
+.merchant-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.merchant-breadcrumb {
+  min-width: 0;
+  font-size: 14px;
+}
+.merchant-breadcrumb span:last-child {
+  font-weight: 500;
+}
+.merchant-toolbar [data-sidebar="trigger"] {
+  display: none;
+}
+.merchant-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.merchant-content {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  padding: 18px;
+}
+.merchant-content > * {
+  min-width: 0;
+}
+.merchant-report {
+  overflow-x: auto;
+}
+.merchant-notices {
+  max-width: min(360px, calc(100vw - 24px));
+}
+@media (min-width: 768px) {
+  .merchant-toolbar .merchant-new-po {
+    min-width: 98px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 767px) {
+  .merchant-toolbar .merchant-new-po {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .merchant-toolbar .merchant-new-po span {
+    display: none;
+  }
+  .merchant-toolbar {
+    padding-inline: 18px;
+  }
+  .merchant-toolbar [data-sidebar="trigger"] {
+    display: inline-flex;
+  }
+  .merchant-content {
+    padding: 18px;
+    gap: 18px;
+  }
+}

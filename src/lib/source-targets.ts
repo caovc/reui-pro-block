@@ -674,6 +674,22 @@ export function templateImplementationTargets(template: {
     filebox: "drive",
   };
   const secondaryModules: Record<string, string[]> = {
+    merchant: [
+      "merchant-overview",
+      "merchant-inventory",
+      "merchant-buying",
+      "merchant-buying-forms",
+      "merchant-assortment",
+      "merchant-promo",
+      "merchant-settings",
+      "merchant-navigation",
+      "merchant-toolbar",
+      "merchant-cycle-count",
+      "merchant-forecast-review",
+      "merchant-auth",
+      "merchant-sales-margin",
+      "merchant-stores",
+    ],
     margin: ["margin-planning", "margin-ledger"],
     signal: ["signal-chart", "signal-goals", "signal-roadmap", "signal-accounts"],
     strata: [

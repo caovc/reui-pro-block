@@ -10,6 +10,7 @@ const Strata = lazy(() => import("./workflow/strata"));
 const Signal = lazy(() => import("./workflow/signal"));
 const Margin = lazy(() => import("./workflow/margin"));
 const dedicatedTemplates: Partial<Record<string, ComponentType>> = {
+  merchant: lazy(() => import("./business/merchant")),
   strata: Strata,
   signal: Signal,
   margin: Margin,
