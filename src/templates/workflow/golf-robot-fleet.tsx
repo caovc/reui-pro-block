@@ -132,7 +132,6 @@ import {
   dispatchGolfRanger,
   golfAssistantReply,
   golfClubName,
-  golfMembers,
   golfNowMinute,
   golfOpenRequests,
   golfTime,
@@ -147,7 +146,7 @@ import {
 } from "./golf-robot-fleet-model.ts";
 import { GolfShellProvider, GolfFeedback, GolfBeaconButton } from "./golf-robot-fleet-context";
 import { readGolfAlertSummary } from "./golf-robot-fleet-admin-model";
-import { departGolfTeeTime } from "./golf-robot-fleet-club-model";
+import { departGolfTeeTime, readGolfClubMembers } from "./golf-robot-fleet-club-model";
 import { useGolfRoute, golfPages } from "./golf-robot-fleet-route";
 import "./golf-robot-fleet.css";
 const GolfClubPage = lazy(() =>
@@ -274,7 +273,8 @@ function GolfDashboard() {
   const [ledger, setLedger] = useState(() => ({ book: readSnapshot(), history: [] as GolfBook[] }));
   const book = ledger.book;
   const clubName = (book.admin?.profile.name || golfClubName).replace(/\s+Golf Club$/i, "");
-  const members = book.club?.members?.map((member) => member.name) ?? golfMembers;
+  const memberRecords = useMemo(() => readGolfClubMembers(book), [book]);
+  const members = memberRecords.map((member) => member.name);
   const stats = readGolfDashboard(book);
   const alertSummary = useMemo(() => readGolfAlertSummary(book), [book]);
   const operations = useMemo(() => readGolfOperations(book), [book]);
@@ -2108,18 +2108,45 @@ function GolfDashboard() {
                     </CommandItem>
                   ))}
                 </CommandGroup>
+                <CommandGroup heading="Tee times">
+                  {book.teeTimes
+                    .filter((time) => time.minute >= golfNowMinute && time.players > 0)
+                    .map((time) => (
+                      <CommandItem
+                        key={time.id}
+                        value={`${golfTime(time.minute)} ${time.member} tee time`}
+                        onSelect={() => {
+                          setSearchOpen(false);
+                          window.location.hash = route.href("/tee-sheet");
+                        }}
+                      >
+                        <CalendarDays />
+                        <span>
+                          {golfTime(time.minute)}, {time.member}
+                          <small>
+                            {time.players} playing {time.holes} holes · {time.status}
+                          </small>
+                        </span>
+                      </CommandItem>
+                    ))}
+                </CommandGroup>
                 <CommandGroup heading="Members">
-                  {members.map((member) => (
+                  {memberRecords.map((member) => (
                     <CommandItem
-                      key={member}
-                      value={member}
+                      key={member.id}
+                      value={`${member.name} ${member.number}`}
                       onSelect={() => {
                         setSearchOpen(false);
-                        setDetail({ type: "club" });
+                        window.location.hash = route.href(`/members/${member.id}`);
                       }}
                     >
                       <Users />
-                      {member}
+                      <span>
+                        {member.name}
+                        <small>
+                          {member.tier} member #{member.number}
+                        </small>
+                      </span>
                     </CommandItem>
                   ))}
                 </CommandGroup>
