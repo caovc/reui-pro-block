@@ -14,6 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
+      playwright_version: ${{ steps.playwright.outputs.version }}
       pages_artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       pages_artifact_id: ${{ steps.pages_artifact.outputs.artifact_id }}
       pages_tar_sha256: ${{ steps.pages_digest.outputs.sha256 }}
@@ -26,6 +27,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Read the installed Playwright version
+        id: playwright
+        run: |
+          node -p '"version=" + require("playwright/package.json").version' >> "$GITHUB_OUTPUT"
       - run: npm run format:check
       - run: npm run test:tooling
       - run: npm run lint
@@ -46,6 +51,9 @@ jobs:
   browser:
     needs: build
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.build.outputs.playwright_version }}-noble
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -59,15 +67,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Use Ubuntu HTTPS package mirrors
-        run: |
-          if [ -f /etc/apt/apt-mirrors.txt ]; then
-            printf '%s\tpriority:%s\n' \
-              'https://archive.ubuntu.com/ubuntu/' 1 \
-              'https://security.ubuntu.com/ubuntu/' 2 | \
-              sudo tee /etc/apt/apt-mirrors.txt
-          fi
-      - run: npx playwright install --with-deps chromium
       - name: Require the exact Pages artifact
         env:
           PAGES_ARTIFACT_ID: ${{ needs.build.outputs.pages_artifact_id }}
