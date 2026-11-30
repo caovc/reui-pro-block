@@ -180,7 +180,13 @@ export default function QuickEntryDialog() {
             {entryTypes.map((entry) => {
               const TitleIcon = entryTitleIcons[entry.id];
               return (
-                <TabsContent key={entry.id} value={entry.id} className="mt-0">
+                <TabsContent
+                  key={entry.id}
+                  value={entry.id}
+                  // Base retains exiting panels; inactive drafts must leave layout immediately.
+                  hidden={type !== entry.id}
+                  className="mt-0"
+                >
                   <FieldGroup>
                     <Field>
                       <EntryFieldLabel
