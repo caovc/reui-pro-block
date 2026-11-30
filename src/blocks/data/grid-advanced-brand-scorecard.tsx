@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/templates/workflow/free/flowly-toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -405,25 +405,29 @@ export default function BrandScorecard() {
       value: (row) => valueOfBrand(brand, row.metric),
       header: () => (
         <div className="brand-scorecard-brand-heading">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                className="merch-brand-open"
-                onClick={(event) => {
-                  opener.current = event.currentTarget;
-                  setDetailsId(brand.id);
-                }}
-                aria-label={`Review ${brand.name}`}
-              >
-                <Avatar className="size-4">
-                  <AvatarFallback>{brand.initials}</AvatarFallback>
-                </Avatar>
-                <span>{brand.name}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent className="brand-scorecard-brand-tooltip">{brand.name}</TooltipContent>
-          </Tooltip>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="merch-brand-open"
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
+                    setDetailsId(brand.id);
+                  }}
+                  aria-label={`Review ${brand.name}`}
+                >
+                  <Avatar className="size-4">
+                    <AvatarFallback>{brand.initials}</AvatarFallback>
+                  </Avatar>
+                  <span>{brand.name}</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="brand-scorecard-brand-tooltip">
+                {brand.name}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <div className="brand-scorecard-brand-plot">
             <BrandScorecardPlot
               lines={plotReadings.get(brand.id)!.lines}
