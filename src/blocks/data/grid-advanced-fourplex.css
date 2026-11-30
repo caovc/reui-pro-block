@@ -1,0 +1,232 @@
+.fourplex .fourplex-assumptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.fourplex .fourplex-assumption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted-foreground);
+}
+.fourplex .fourplex-number {
+  width: 76px;
+}
+.fourplex .fourplex-number [data-slot="number-field-group"] {
+  height: 24px;
+}
+.fourplex .fourplex-number input {
+  color: var(--color-blue-500);
+  font-size: 12px;
+}
+.fourplex .fourplex-loan {
+  margin-inline-start: auto;
+}
+.fourplex .fourplex-loan b {
+  white-space: nowrap;
+}
+.fourplex .fourplex-grid [data-slot="data-grid-scroll-area"] {
+  height: 608px;
+}
+.fourplex .fourplex-grid tbody tr {
+  height: 28px;
+}
+.fourplex .fourplex-grid th,
+.fourplex .fourplex-grid td {
+  height: 28px;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.fourplex .fourplex-grid td:first-child,
+.fourplex .fourplex-grid th:first-child,
+.fourplex .fourplex-grid td:last-child {
+  padding-inline: 2px;
+}
+.fourplex .fourplex-grid th {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 400;
+}
+.fourplex .fourplex-focus {
+  background: color-mix(in srgb, var(--color-blue-500) 5%, transparent);
+}
+.fourplex .fourplex-group-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.fourplex .fourplex-group-description {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fourplex .fourplex-line-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fourplex .fourplex-basis,
+.fourplex .fourplex-year,
+.fourplex .fourplex-expand,
+.fourplex .fourplex-add,
+.fourplex .fourplex-row-action {
+  min-width: 0;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.fourplex .fourplex-basis {
+  width: 100%;
+  justify-content: space-between;
+  color: var(--muted-foreground);
+}
+.fourplex .fourplex-year {
+  width: 100%;
+  justify-content: flex-end;
+}
+.fourplex .fourplex-add,
+.fourplex .fourplex-expand,
+.fourplex .fourplex-row-action {
+  flex-shrink: 0;
+  width: 24px;
+}
+.fourplex .fourplex-add svg,
+.fourplex .fourplex-expand svg,
+.fourplex .fourplex-row-action svg {
+  width: 12px;
+  height: 12px;
+}
+.fourplex .fourplex-name-input {
+  height: 24px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.fourplex .fourplex-input-value {
+  color: var(--color-blue-500);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-group="GROWTH RATES"]) {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-group="REVENUES"]) {
+  background: color-mix(in srgb, var(--color-emerald-500) 10%, var(--background));
+  color: var(--color-emerald-700);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-group="EXPENSES"]) {
+  background: color-mix(in srgb, var(--color-amber-500) 10%, var(--background));
+  color: var(--color-amber-700);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-group="CASH FLOW"]) {
+  background: color-mix(in srgb, var(--color-orange-500) 10%, var(--background));
+  color: var(--color-orange-700);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-group="RETURNS"]) {
+  background: color-mix(in srgb, var(--color-violet-500) 10%, var(--background));
+  color: var(--color-violet-700);
+}
+.fourplex .fourplex-grid tr:has([data-fourplex-summary="noi"]) {
+  background: color-mix(in srgb, var(--color-sky-500) 10%, var(--background));
+  color: var(--color-sky-700);
+  font-weight: 600;
+}
+.fourplex .fourplex-grid tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--background);
+}
+.fourplex .fourplex-grid .fourplex-total-label {
+  font-weight: 600;
+}
+.fourplex .fourplex-total-label span {
+  margin-inline-start: 6px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.fourplex .fourplex-grid .fourplex-total-value {
+  text-align: right;
+  font-weight: 600;
+}
+.fourplex .fourplex-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.fourplex-editor {
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  left: auto;
+  display: flex;
+  width: min(448px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  transform: none;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.fourplex-editor > [data-slot="dialog-header"] {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 20px;
+}
+.fourplex-editor-form {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.fourplex-editor-fields {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 20px;
+}
+.fourplex-editor [data-slot="dialog-footer"] {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+}
+@media (max-width: 767px) {
+  .fourplex .fourplex-assumptions {
+    padding-inline: 16px;
+  }
+  .fourplex .fourplex-number {
+    width: 68px;
+  }
+  .fourplex .fourplex-loan {
+    margin-inline-start: 0;
+  }
+  .fourplex .fourplex-group-description {
+    display: none;
+  }
+  .fourplex .fourplex-grid [data-slot="data-grid-scroll-area"] {
+    height: 584px;
+  }
+}

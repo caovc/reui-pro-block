@@ -8,9 +8,9 @@ and unavailable backend services are intentional boundaries.
 
 ## Financial grid review
 
-On the desktop Fourplex Pro Forma grid the public reference showed 27 body rows. The matching Bricklane build showed 21. Missing items include debt service, cash ROI and four returns details covering total return, net cash flow, equity and appreciation. Nine per-row calculation basis selectors and four Add line controls were also absent. The follow-up covers calculations, editable rows and actions in both foundations. The public Pages hostname was unavailable from the review environment. The local comparison used a build whose application sources and dependency manifests were checked against deployed commit `ec07cb0`.
+On the desktop Fourplex Pro Forma grid the public reference showed 27 body rows. The matching Bricklane build showed 21. Missing items include debt service, cash ROI and four returns details covering total return, net cash flow, equity and appreciation. Nine per-row calculation basis selectors and four Add line controls were also absent. A row-by-row review found that the last public body row is an empty spacer. The replacement has all 26 labelled rows in matching order and a separate Total ROI footer. Debt service, cash ROI, equity and appreciation derive from the same editable financial model. The public Pages hostname was unavailable from the review environment. The local comparison used a build whose application sources and dependency manifests were checked against deployed commit `ec07cb0`.
 
-At 1440px, the Sera Invoice Manager clipped five of eight Next Step captions on each foundation. Hand to Collections needed 161px in the 117px text area. The button had its full accessible name, but hovering did not reveal the clipped text.
+At 1440px, the Sera Invoice Manager clipped five of eight Next Step captions on each foundation. Hand to Collections needed 161px in the 117px text area. The button had its full accessible name, but hovering did not reveal the clipped text. The local Sera button now wraps the full caption. All eight desktop styles passed the text, click-target and return-focus checks on both foundations. At a 32px browser font size the phone view still broke words into fragments despite retaining every glyph.
 
 ## Merchant dashboard
 

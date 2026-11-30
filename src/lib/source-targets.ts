@@ -366,6 +366,19 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
   }
   if (block.group === "data-grid") {
     if (block.id === "data-grid-base-9") return paths("data", "grid-base-api-request-logs");
+    if (block.id === "data-grid-advanced-7") {
+      return [
+        ...paths("data", "grid-advanced-fourplex"),
+        "src/blocks/data/grid-advanced-fourplex-model.ts",
+        "src/blocks/data/grid-advanced-fourplex.css",
+        ...paths(
+          "data",
+          "grid-advanced-shared",
+          "grid-advanced-model-grid",
+          "grid-advanced-finance-controls",
+        ),
+      ];
+    }
     if (["data-grid-advanced-18", "data-grid-advanced-19"].includes(block.id)) {
       const module =
         block.id === "data-grid-advanced-18"
