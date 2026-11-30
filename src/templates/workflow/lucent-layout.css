@@ -19,6 +19,10 @@
   margin-top: 0;
 }
 
+.lucent-services-navigation button[aria-expanded="false"] > .lucide-chevron-down {
+  rotate: -90deg;
+}
+
 .lucent-navigation .wf-service-dot {
   flex: none;
   margin-inline: 5px;

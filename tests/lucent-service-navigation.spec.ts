@@ -107,10 +107,15 @@ for (const width of [1440, 390]) {
     await group.click();
     await expect(group).toHaveAttribute("aria-expanded", "false");
     await expect(buttons).toHaveCount(0);
+    const chevron = group.locator("svg path");
+    const closedGlyph = await chevron.boundingBox();
+    expect(closedGlyph!.height).toBeGreaterThan(closedGlyph!.width);
     await group.focus();
     await page.keyboard.press("Space");
     await expect(group).toHaveAttribute("aria-expanded", "true");
     await expect(buttons).toHaveCount(4);
+    const openGlyph = await chevron.boundingBox();
+    expect(openGlyph!.width).toBeGreaterThan(openGlyph!.height);
     await page.screenshot({ path: info.outputPath(`service-navigation-${width}.png`) });
 
     const actions = sidebar.getByRole("button", { name: "Actions for recommender", exact: true });

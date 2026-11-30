@@ -4,6 +4,9 @@
 
 ## 11 月 30 日接续
 
+- Quick Entry 修复 `d45429f` 的四个分片各通过 859 项，共 3,436 项；同一 SHA 的 Pages 部署 `8158244662` 已成功。[Actions](https://github.com/caovc/reui-pro-block/actions/runs/46356150981)
+- Lucent 的 Services 收起时现指向右侧，展开时指向下方。实际复用了免费 SidebarCollection 的 Collapsible 与现有图标，只在 Lucent 内响应原生展开状态。两库共 14 项原生导航验收通过，覆盖手机和桌面；新增断言测量箭头路径的宽高。
+
 - `main` 上的 `dd0b012` 完成了全部 3,432 项浏览器测试，3,431 项通过。唯一失败在 Base UI 的 1440px Quick Entry Brief，高度与预期 621px 相差 212px。四个分片中另外三个成功。上次失败的六项 Roster 日期表头检查已通过。此轮跳过 Pages 部署，最近一次成功部署仍为 `c812033`（部署 `8126187499`）。[Actions](https://github.com/caovc/reui-pro-block/actions/runs/46138990824)
 
 - 在上次提交的生产包复现了 Base UI 的切换瞬间。旧 Action 面板的 192px 高度和 20px 间距仍参与布局，使新 Brief 对话框高达 833px。Quick Entry 现同步隐藏旧面板，保留原生选项卡和各自的草稿。两库的 390px、1440px 回归及相邻流程共 24 项首次通过。修复已推送至 `d45429f`。[Actions](https://github.com/caovc/reui-pro-block/actions/runs/46356150981)
