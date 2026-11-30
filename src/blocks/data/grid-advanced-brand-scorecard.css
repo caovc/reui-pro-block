@@ -241,6 +241,11 @@
   overflow-wrap: anywhere;
   line-height: 0.875rem;
 }
+/* Horizontal scrolling can dismiss and reopen a focused brand's native tooltip.
+   Keep its label painted from the first positioned frame, including that handoff. */
+.brand-scorecard-brand-tooltip[data-slot="tooltip-content"] {
+  animation: none;
+}
 .brand-scorecard-brand-plot {
   min-width: 0;
   min-height: 8.75rem;

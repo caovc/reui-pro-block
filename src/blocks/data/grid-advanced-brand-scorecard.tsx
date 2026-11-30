@@ -422,7 +422,7 @@ export default function BrandScorecard() {
                 <span>{brand.name}</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{brand.name}</TooltipContent>
+            <TooltipContent className="brand-scorecard-brand-tooltip">{brand.name}</TooltipContent>
           </Tooltip>
           <div className="brand-scorecard-brand-plot">
             <BrandScorecardPlot
