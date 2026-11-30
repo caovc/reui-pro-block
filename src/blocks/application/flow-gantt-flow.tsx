@@ -1038,7 +1038,11 @@ function FlowEditor({ block }: BlockProps) {
                 open(n, variant !== 0);
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter") open(n, variant !== 0);
+                if (event.target === event.currentTarget && event.key === "Enter") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  open(n, variant !== 0);
+                }
               }}
             >
               {variant === 1 && (
@@ -1047,7 +1051,7 @@ function FlowEditor({ block }: BlockProps) {
                     <Button
                       variant="ghost"
                       size="icon-xs"
-                      className="fg-node-menu text-muted-foreground"
+                      className="fg-node-menu nodrag nopan text-muted-foreground"
                       aria-label={`Actions for ${n.title}`}
                       onPointerDown={(event) => event.stopPropagation()}
                     >
@@ -1110,7 +1114,11 @@ function FlowEditor({ block }: BlockProps) {
                 open(n, variant !== 0);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") open(n, variant !== 0);
+                if (e.target === e.currentTarget && e.key === "Enter") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  open(n, variant !== 0);
+                }
               }}
             >
               <FramePanel className="fg-flow-node-panel">
@@ -1277,7 +1285,7 @@ function FlowEditor({ block }: BlockProps) {
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="ghost"
-                        className="fg-node-menu"
+                        className="fg-node-menu nodrag nopan"
                         aria-label={`Actions for ${n.title}`}
                         onPointerDown={(e) => e.stopPropagation()}
                       >
