@@ -2000,3 +2000,11 @@
     padding: 20px;
   }
 }
+
+/* Closed Golf layers release pointer input without changing another portal's open modal. */
+[data-base-ui-portal]:has(> [data-slot="sheet-content"].golf-sheet[data-closed])
+  > [data-slot="sheet-overlay"][data-closed],
+[data-base-ui-portal]:has(> [data-slot="dialog-content"].golf-search-dialog[data-closed])
+  > [data-slot="dialog-overlay"][data-closed] {
+  pointer-events: none;
+}
