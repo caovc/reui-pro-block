@@ -709,5 +709,4 @@ native download, original strict build and console smoke verification.
 - Filebox and Filespace now expose the Drive button size and variant to the
   style selectors. Across both builds the Sera storage action now measures
   40px. Eighteen desktop and phone cases passed. A Base/Sera starter also
-  passed a clean install, strict build and browser keyboard checks. The
-  separate foundation-specific composition of navigation links remains open.
+  passed a clean install, strict build and browser keyboard checks. The four file-view links also passed keyboard and new-tab checks on Radix and Base UI. The separate application rail rendered buttons for Drive, Workspace, Pricing and Settings. Middle-clicking Pricing did nothing in either local template. The public Filespace rail exposes an anchor and opens Pricing in a new tab. The public Filebox site redirected to its login screen during this review. Both local application rails now wrap native anchors in the shared ReUI sidebar control. Their hrefs use the active template route, mount and preset. Middle-click opens a separate tab, while ordinary navigation still closes the mobile sidebar and restores focus.

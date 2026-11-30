@@ -124,10 +124,10 @@ async function application(page: Page, width: number, name: "Drive" | "Settings"
     await page.getByRole("button", { name: "Open application navigation", exact: true }).click();
     const drawer = page.getByRole("dialog", { name: "Bricklane Drive applications", exact: true });
     await expect(drawer).toBeVisible();
-    await drawer.getByRole("button", { name, exact: true }).click();
+    await drawer.getByRole("link", { name, exact: true }).click();
     await expect(drawer).toBeHidden();
   } else {
-    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("link", { name, exact: true }).click();
   }
 }
 

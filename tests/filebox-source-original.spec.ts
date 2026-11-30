@@ -43,7 +43,7 @@ const selectedPaths = [
 ] as const;
 const frozenHashes: Readonly<Record<string, string>> = {
   "src/templates/collaboration/drive.tsx":
-    "905ca13300022f490893096a659c49e2f8a7a1bf0344a87e8abe8f7ad376cdcb",
+    "c255b67a4f71510ed8b88290d1bb65bdcd2a0fc0c07ce8ebd0e675cee9759750",
   "src/templates/collaboration/filebox-auth.tsx":
     "007fe5c8db12a18e55f4b39180e8a97212103c6fbeb7acf9f9ee3fdeefd68175",
   "src/templates/collaboration/filebox-auth.css":

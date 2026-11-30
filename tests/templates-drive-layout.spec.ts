@@ -79,7 +79,7 @@ for (const id of ["filespace", "filebox"] as const) {
       const dialog = await settleDialog(page, width);
       if (width === 63) {
         await expect(dialog.locator('[data-slot="sidebar-header"]')).toBeVisible();
-        await expect(dialog.getByRole("button", { name: "Drive", exact: true })).toBeVisible();
+        await expect(dialog.getByRole("link", { name: "Drive", exact: true })).toBeVisible();
         await expect(dialog.getByRole("treeitem")).toHaveCount(0);
       } else {
         await expect(

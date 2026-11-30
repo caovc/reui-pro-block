@@ -545,6 +545,7 @@ export default function Drive({ id }: { id: string }) {
   return (
     <Sheet open={mobile && route.kind === "files"} onOpenChange={setMobile}>
       <DriveLayout
+        href={routing.href}
         onNavigate={() => openFolder("My Drive")}
         activeApplication={
           route.kind === "pricing"

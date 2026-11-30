@@ -12,6 +12,7 @@ import {
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Mark, Avatar } from "./shared";
+import type { DriveRoute } from "./drive-route-model";
 import "@/blocks/reference.css";
 import "./drive-native-layout.css";
 
@@ -19,6 +20,7 @@ export type DriveApplication = "Drive" | "Workspace" | "Pricing" | "Settings";
 
 type DriveLayoutProps = {
   children: ReactNode;
+  href: (route: DriveRoute) => string;
   onNavigate: () => void;
   onAction: (action: string) => void;
   activeApplication?: DriveApplication;
@@ -36,6 +38,7 @@ export function DriveApplicationTrigger() {
 }
 
 function DriveRail({
+  href,
   onNavigate,
   onAction,
   activeApplication = "Drive",
@@ -88,17 +91,57 @@ function DriveRail({
       }
     >
       <SidebarMenu className="ct-drive-native-applications">
-        {[
-          { label: "Drive", action: "Drive", icon: HardDrive },
-          { label: "Workspace", action: "Workspace settings", icon: Building2 },
-          { label: "Pricing", action: "Get More Storage", icon: CreditCard },
-          { label: "Settings", action: "Account settings", icon: Settings },
-        ].map(({ label, action, icon: Icon }) => (
+        {(
+          [
+            {
+              label: "Drive",
+              action: "Drive",
+              icon: HardDrive,
+              route: { kind: "files", location: { kind: "view", view: "My Drive" } },
+            },
+            {
+              label: "Workspace",
+              action: "Workspace settings",
+              icon: Building2,
+              route: { kind: "settings", section: "workspace" },
+            },
+            {
+              label: "Pricing",
+              action: "Get More Storage",
+              icon: CreditCard,
+              route: { kind: "pricing" },
+            },
+            {
+              label: "Settings",
+              action: "Account settings",
+              icon: Settings,
+              route: { kind: "settings", section: "profile" },
+            },
+          ] as const
+        ).map(({ label, action, icon: Icon, route }) => (
           <SidebarMenuItem key={label}>
             <SidebarRailButton label={label} active={label === activeApplication}>
-              <button type="button" aria-label={label} onClick={() => navigate(action)}>
+              <a
+                href={href(route)}
+                aria-label={label}
+                aria-current={label === activeApplication ? "page" : undefined}
+                onClick={(event) => {
+                  if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey ||
+                    event.shiftKey
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  navigate(action);
+                }}
+              >
                 <Icon />
-              </button>
+              </a>
             </SidebarRailButton>
           </SidebarMenuItem>
         ))}
@@ -109,6 +152,7 @@ function DriveRail({
 
 export function DriveLayout({
   children,
+  href,
   onNavigate,
   onAction,
   activeApplication = "Drive",
@@ -124,6 +168,7 @@ export function DriveLayout({
         style={{ "--sidebar-width-icon": "63px" } as CSSProperties}
       >
         <DriveRail
+          href={href}
           onNavigate={onNavigate}
           onAction={onAction}
           activeApplication={activeApplication}
