@@ -569,7 +569,14 @@ export function manifestReorderCsv(book: ManifestInventoryBook, items: ManifestS
   );
 }
 
-export type ManifestCatalogProduct = CatalogProduct & { inventoryProductSku: string };
+// ProductEditor preserves row metadata while editing its visible variant fields.
+type ManifestCatalogVariant = NonNullable<CatalogProduct["variantRows"]>[number] & {
+  inventoryItemId?: string;
+};
+export type ManifestCatalogProduct = Omit<CatalogProduct, "variantRows"> & {
+  inventoryProductSku: string;
+  variantRows?: ManifestCatalogVariant[];
+};
 export type ManifestCommerceState = {
   book: ManifestInventoryBook;
   products: ManifestInventoryProduct[];
@@ -584,14 +591,25 @@ export function manifestInventoryCatalog(
     const items = book.items.filter(
       (item) => item.productSku === product.inventoryProductSku && !item.discontinued,
     );
+    const claimed = new Set<string>();
     return {
       ...product,
       stock: items.length
         ? sum(items.map((item) => readManifestStock(item).onHand))
         : product.stock,
-      variantRows: product.variantRows?.map((variant) => {
-        const item = items.find((entry) => entry.sku === variant.sku);
-        return item ? { ...variant, inventory: String(readManifestStock(item).onHand) } : variant;
+      variantRows: product.variantRows?.map((variant, index) => {
+        const item = variant.inventoryItemId
+          ? items.find((entry) => entry.id === variant.inventoryItemId)
+          : variant.sku.trim()
+            ? items.find((entry) => entry.sku.trim() === variant.sku.trim())
+            : items[index];
+        if (!item || claimed.has(item.id)) return variant;
+        claimed.add(item.id);
+        return {
+          ...variant,
+          inventoryItemId: item.id,
+          inventory: String(readManifestStock(item).onHand),
+        };
       }),
     };
   });
@@ -667,29 +685,77 @@ function saveManifestCatalogRecord(
     productSku = `ML-PRODUCT-${index}`;
   }
   const oldItems = state.book.items.filter((item) => item.productSku === productSku);
-  const variants = product.variantRows?.length
+  const activeOldItems = oldItems.filter((item) => !item.discontinued);
+  const sourceVariants: ManifestCatalogVariant[] = product.variantRows?.length
     ? product.variantRows
-    : [
-        {
+    : !seed && product.variants > 0 && activeOldItems.length
+      ? activeOldItems.map((item) => ({
           color: "",
           size: "",
-          sku: oldItems[0]?.sku ?? `${productSku}-001`,
+          sku: item.sku,
+          inventoryItemId: item.id,
           price: String(catalogPrice(product)),
-          inventory: String(product.stock),
-        },
-      ];
+          inventory: String(readManifestStock(item).onHand),
+        }))
+      : [
+          {
+            color: "",
+            size: "",
+            sku: activeOldItems[0]?.sku ?? "",
+            inventoryItemId: activeOldItems[0]?.id,
+            price: String(catalogPrice(product)),
+            inventory: String(product.stock),
+          },
+        ];
+  const claimed = new Set<string>();
+  const targets = sourceVariants.map((variant) => {
+    if (seed) return undefined;
+    const old = variant.inventoryItemId
+      ? oldItems.find((item) => item.id === variant.inventoryItemId)
+      : variant.sku.trim()
+        ? activeOldItems.find((item) => item.sku.trim() === variant.sku.trim())
+        : undefined;
+    if (variant.inventoryItemId && (!old || old.discontinued))
+      throw new Error("The inventory variant no longer exists. Reload before saving.");
+    if (old) {
+      if (claimed.has(old.id)) throw new Error(`SKU ${old.sku} is already in use.`);
+      claimed.add(old.id);
+    }
+    return old;
+  });
+  const occupied = new Set(
+    state.book.items
+      .filter((item) => item.productSku !== productSku)
+      .map((item) => item.sku.trim()),
+  );
+  const existingSkus = new Set(state.book.items.map((item) => item.sku.trim()));
   const used = new Set<string>();
-  for (const variant of variants) {
-    if (!variant.sku.trim()) throw new Error("Every inventory variant needs a SKU.");
-    if (
-      used.has(variant.sku) ||
-      state.book.items.some((item) => item.productSku !== productSku && item.sku === variant.sku)
-    )
-      throw new Error(`SKU ${variant.sku} is already in use.`);
-    used.add(variant.sku);
+  for (const [index, variant] of sourceVariants.entries()) {
+    const sku = variant.sku.trim();
+    if (sku) {
+      if (used.has(sku) || occupied.has(sku)) throw new Error(`SKU ${sku} is already in use.`);
+      const owner = oldItems.find((item) => item.sku.trim() === sku);
+      if (!seed && owner && owner.id !== targets[index]?.id)
+        throw new Error(`SKU ${sku} is already in use.`);
+      used.add(sku);
+    }
     whole(Number(variant.inventory || 0), "Variant inventory");
     whole(Math.round(Number(variant.price || 0) * 100), "Variant price");
   }
+  const variants = sourceVariants.map((variant, index) => {
+    let sku = variant.sku.trim();
+    if (!sku) {
+      sku = targets[index]?.sku.trim() ?? "";
+      if (sku && used.has(sku)) throw new Error(`SKU ${sku} is already in use.`);
+      if (!sku) {
+        let suffix = 1;
+        do sku = `${productSku}-${String(suffix++).padStart(3, "0")}`;
+        while (used.has(sku) || existingSkus.has(sku));
+      }
+      used.add(sku);
+    }
+    return { ...variant, sku };
+  });
   whole(product.stock, "Product inventory");
   const supplierName = product.vendor.trim() || "Local supply";
   const existingSupplier = state.book.suppliers.find((supplier) => supplier.name === supplierName);
@@ -697,17 +763,21 @@ function saveManifestCatalogRecord(
     id: `manifest-catalog-supplier-${state.book.suppliers.length + 1}`,
     name: supplierName,
   };
-  const claimed = new Set<string>();
+  const itemIds = new Set(state.book.items.map((item) => item.id));
+  const allocateItemId = () => {
+    let suffix = 1;
+    let id: string;
+    do id = `manifest-catalog-stock:${productSku}:${suffix++}`;
+    while (itemIds.has(id));
+    itemIds.add(id);
+    return id;
+  };
   const movements: ManifestStockMovement[] = [];
   const items = variants.map((variant, index): ManifestStockItem => {
-    const old = seed
-      ? undefined
-      : (oldItems.find((item) => item.sku === variant.sku && !claimed.has(item.id)) ??
-        oldItems.find((item) => !claimed.has(item.id)));
-    if (old) claimed.add(old.id);
+    const old = targets[index];
     const item: ManifestStockItem = {
       ...(old ?? {
-        id: `manifest-catalog-stock:${productSku}:${index + 1}`,
+        id: allocateItemId(),
         productSku,
         reorderPoint: 10,
         safetyStock: 5,
@@ -757,6 +827,9 @@ function saveManifestCatalogRecord(
   const catalogProduct = {
     ...product,
     inventoryProductSku: productSku,
+    variantRows: product.variantRows?.length
+      ? variants.map((variant, index) => ({ ...variant, inventoryItemId: items[index].id }))
+      : product.variantRows,
     stock: sum(items.map((item) => readManifestStock(item).onHand)),
   };
   if (!movements.length)
