@@ -76,6 +76,18 @@ async function evidence(page: Page, info: TestInfo, errors: string[], name: stri
   expect(errors).toEqual([]);
   await info.attach(name, { body: await page.screenshot(), contentType: "image/png" });
 }
+function presetRoute(value: string) {
+  const url = new URL(value);
+  const [path, query = ""] = url.hash.slice(1).split("?");
+  const params = new URLSearchParams(query);
+  return {
+    url: url.href,
+    root: url.pathname,
+    path,
+    preset: JSON.parse(params.get("preset") ?? "null"),
+    theme: params.get("theme"),
+  };
+}
 
 for (const [foundation, root] of [
   ["radix", "/"],
@@ -87,9 +99,25 @@ for (const [foundation, root] of [
     }, info) => {
       const errors = observe(page);
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-      await page.goto(root + "#/template-preview/golf-robot-fleet/members?preset=nova&theme=dark");
+      const preset = { primitive: foundation, style: "nova", mode: "dark" };
+      const query = new URLSearchParams({ preset: JSON.stringify(preset), theme: "dark" });
+      const membersPath = "/template-preview/golf-robot-fleet/members";
+      const checkRoute = async (path: string, stage: string) => {
+        const route = presetRoute(page.url());
+        await info.attach(`member-route-${stage}`, {
+          body: JSON.stringify(route, null, 2),
+          contentType: "application/json",
+        });
+        expect(route.root).toBe(root);
+        expect(route.path).toBe(path);
+        expect(route.preset).toMatchObject(preset);
+        expect(route.theme).toBe("dark");
+        await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", foundation);
+      };
+      await page.goto(`${root}#${membersPath}?${query}`);
       await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", foundation);
       await expect(page.getByRole("heading", { name: "Members", exact: true })).toBeVisible();
+      await checkRoute(membersPath, "roster");
       const add = page.getByRole("button", { name: "Add member", exact: true });
       await add.click();
       await dialogPaint(page, info);
@@ -101,14 +129,18 @@ for (const [foundation, root] of [
         .filter({ has: page.getByRole("link", { name: /Morgan Ash/ }) });
       await expect(row).toContainText("Active");
       const profile = row.getByRole("link", { name: /Morgan Ash/ });
-      await expect(profile).toHaveAttribute(
-        "href",
-        /^#\/template-preview\/golf-robot-fleet\/members\/golf-member-[^?]+\?preset=nova&theme=dark$/,
+      const target = presetRoute(new URL((await profile.getAttribute("href"))!, page.url()).href);
+      expect(target.path).toMatch(
+        /^\/template-preview\/golf-robot-fleet\/members\/golf-member-[^/?]+$/,
       );
+      expect(target.root).toBe(root);
+      expect(target.preset).toMatchObject(preset);
+      expect(target.theme).toBe("dark");
       await profile.click();
       await expect(
         page.getByRole("heading", { name: "Morgan Ash", exact: true }).first(),
       ).toBeVisible();
+      await checkRoute(target.path, "profile");
       await expect(page.getByText("Index not recorded", { exact: true })).toBeVisible();
       await expect(
         page.getByRole("link", { name: "Back to members", exact: true }),
@@ -124,6 +156,7 @@ for (const [foundation, root] of [
       ).toBeVisible();
       await expect(page.getByText("C031", { exact: true })).toBeVisible();
       await page.getByRole("link", { name: "Back to members", exact: true }).click();
+      await checkRoute(membersPath, "back");
       await page
         .getByRole("textbox", { name: "Search members", exact: true })
         .fill("Morgan Ashwood");
@@ -143,6 +176,7 @@ for (const [foundation, root] of [
       await expect(page.getByRole("row").filter({ hasText: "Morgan Ashwood" })).toContainText(
         "C031",
       );
+      await checkRoute(membersPath, "reload");
       await evidence(page, info, errors, "member-saved-and-reloaded", width);
     });
 
