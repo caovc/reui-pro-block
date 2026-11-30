@@ -781,6 +781,13 @@ export function GolfTeeSheet({ book, onChange, href }: GolfClubPageProps) {
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  const timesByHour = new Map<number, GolfTeeTime[]>();
+  for (const time of filtered) {
+    const hour = Math.floor(time.minute / 60);
+    const group = timesByHour.get(hour);
+    if (group) group.push(time);
+    else timesByHour.set(hour, [time]);
+  }
   const addTime =
     times.find((time) => time.minute >= golfNowMinute && time.players > 0 && time.players < 4) ??
     times.find((time) => time.minute >= golfNowMinute && time.players < 4);
@@ -883,47 +890,47 @@ export function GolfTeeSheet({ book, onChange, href }: GolfClubPageProps) {
                 <span />
               </div>
               <ul className="golf-club-tee-list" aria-label="Tee times">
-                {filtered.map((time, index) => {
-                  const hour = Math.floor(time.minute / 60);
-                  const showHour =
-                    index === 0 || Math.floor(filtered[index - 1].minute / 60) !== hour;
+                {Array.from(timesByHour, ([hour, group]) => {
+                  const players = group.reduce((sum, time) => sum + time.players, 0);
                   return (
-                    <Fragment key={time.id}>
-                      {showHour && (
-                        <li className="golf-club-hour">
-                          <time>{golfTime(hour * 60).replace(":00", "")}</time>
-                          <i />
-                          <small>
-                            {filtered.filter((row) => Math.floor(row.minute / 60) === hour).length}{" "}
-                            tee times
-                          </small>
-                        </li>
-                      )}
-                      {time.minute === golfNowMinute && (
-                        <li className="golf-club-now">
-                          <span>Now {golfTime(golfNowMinute)}</span>
-                          <i />
-                        </li>
-                      )}
-                      <TeeGroup
-                        time={time}
-                        book={book}
-                        href={href}
-                        expanded={expanded.includes(time.id)}
-                        onExpand={() =>
-                          setExpanded((current) =>
-                            current.includes(time.id)
-                              ? current.filter((id) => id !== time.id)
-                              : [...current, time.id],
-                          )
-                        }
-                        onAdd={addPlayer}
-                        apply={apply}
-                        onCancel={(time, element) => {
-                          opener.current = element;
-                          setCancel(time);
-                        }}
-                      />
+                    <Fragment key={hour}>
+                      <li className="golf-club-hour">
+                        <time>{golfTime(hour * 60).replace(":00", "")}</time>
+                        <i />
+                        <small>
+                          {group.length} tee {group.length === 1 ? "time" : "times"}, {players}{" "}
+                          {players === 1 ? "golfer" : "golfers"}
+                        </small>
+                      </li>
+                      {group.map((time) => (
+                        <Fragment key={time.id}>
+                          {time.minute === golfNowMinute && (
+                            <li className="golf-club-now">
+                              <span>Now {golfTime(golfNowMinute)}</span>
+                              <i />
+                            </li>
+                          )}
+                          <TeeGroup
+                            time={time}
+                            book={book}
+                            href={href}
+                            expanded={expanded.includes(time.id)}
+                            onExpand={() =>
+                              setExpanded((current) =>
+                                current.includes(time.id)
+                                  ? current.filter((id) => id !== time.id)
+                                  : [...current, time.id],
+                              )
+                            }
+                            onAdd={addPlayer}
+                            apply={apply}
+                            onCancel={(time, element) => {
+                              opener.current = element;
+                              setCancel(time);
+                            }}
+                          />
+                        </Fragment>
+                      ))}
                     </Fragment>
                   );
                 })}

@@ -63,6 +63,16 @@ for (const [foundation, root] of [
       const before = Number((await metadata.innerText()).match(/(\d+) golfers/)![1]);
       const add = main.getByRole("button", { name: /^Add a player at/ });
       const groupTime = (await add.innerText()).replace(/^Add a player at /, "");
+      const hourText = groupTime.replace(/:\d{2}/, "");
+      const hourSummary = main
+        .locator(".golf-club-hour")
+        .filter({
+          has: page.getByText(hourText, { exact: true }),
+        })
+        .locator("small");
+      await expect(hourSummary).toHaveText(/^\d+ tee times?, \d+ golfers?$/);
+      const summaryBefore = await hourSummary.innerText();
+      const hourlyGolfers = Number(summaryBefore.match(/(\d+) golfers?$/)![1]);
       await add.click();
       const dialog = page.getByRole("dialog", { name: /^Add a player at/ });
       await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -85,6 +95,9 @@ for (const [foundation, root] of [
       await expect(dialog).toHaveCount(0);
       await expect(add).toBeFocused();
       await expect(metadata).toContainText(`${before + 1} golfers`);
+      await expect(hourSummary).toHaveText(
+        summaryBefore.replace(/\d+ golfers?$/, `${hourlyGolfers + 1} golfers`),
+      );
       await expect(
         page.getByRole("status").filter({ hasText: "Casey Green added to the group." }),
       ).toBeVisible();
@@ -103,6 +116,7 @@ for (const [foundation, root] of [
       await group.getByRole("button", { name: "Remove Casey Green", exact: true }).click();
       await expect(group.getByText("Casey Green", { exact: true })).toHaveCount(0);
       await expect(metadata).toContainText(`${before} golfers`);
+      await expect(hourSummary).toHaveText(summaryBefore);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(errors).toEqual([]);
     });

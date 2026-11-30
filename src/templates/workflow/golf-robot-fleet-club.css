@@ -245,10 +245,16 @@
   padding: 0;
   list-style: none;
 }
+.golf-club-tee-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 5px 4px;
+}
 .golf-club-hour,
 .golf-club-now {
   display: flex;
-  height: 40px;
+  min-height: 36px;
   align-items: center;
   gap: 12px;
   margin-inline: 16px;
@@ -282,20 +288,27 @@
 }
 .golf-club-tee-group {
   border-bottom: 1px solid var(--border);
-  border-radius: 16px;
-  padding-inline: 16px;
+  border-radius: 18px;
+  padding-inline: 12px;
 }
 .golf-club-tee-group[data-expanded="true"] {
   background: #ffffff09;
 }
 .golf-club-tee-row {
-  min-height: 68px;
+  min-height: 63px;
 }
 .golf-club-tee-time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   color: var(--muted-foreground);
+}
+.golf-club-tee-time small {
+  line-height: 16px;
 }
 .golf-club-tee-time time {
   display: block;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .golf-club-tee-time small,
