@@ -12,12 +12,8 @@ import {
   SlidersHorizontal,
   UserPlus,
 } from "lucide-react";
-import {
-  NativeGrid,
-  NativeTable,
-  useGridTable,
-  type GridColumn,
-} from "@/blocks/data/grid-base-engine";
+import { NativeTable, useGridTable, type GridColumn } from "@/blocks/data/grid-base-engine";
+import { DataGrid } from "@/components/reui/data-grid/data-grid";
 import { MiniTrend } from "@/blocks/data/sparkline-primitives";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
@@ -341,7 +337,12 @@ function Directory({
       (scope === "In credit" && member.balanceCents < 0)
     );
   };
-  const table = useGridTable({ data, fields, pageSize: 1000, filter });
+  const table = useGridTable({
+    data,
+    fields: fields.map((field) => ({ ...field, sortable: false, hideable: false })),
+    pageSize: 1000,
+    filter,
+  });
   return (
     <GolfClubCard
       className="golf-member-directory"
@@ -391,13 +392,25 @@ function Directory({
             onChange={setScope}
           />
         </div>
-        <NativeGrid
+        <DataGrid
           table={table}
-          className="golf-member-grid"
+          recordCount={table.getFilteredRowModel().rows.length}
           emptyMessage="No members match these filters."
+          tableLayout={{
+            width: "fixed",
+            rowBorder: true,
+            columnsResizable: false,
+            columnsMovable: false,
+            columnsPinnable: false,
+            columnsVisibility: false,
+          }}
+          tableClassNames={{
+            base: "golf-member-grid text-sm [&_th]:h-8 [&_th]:px-3 [&_td]:px-3 [&_td]:py-1.5",
+            headerRow: "h-8",
+          }}
         >
           <NativeTable />
-        </NativeGrid>
+        </DataGrid>
       </div>
       <div className="golf-club-footer">
         <span>{table.getFilteredRowModel().rows.length} members</span>
