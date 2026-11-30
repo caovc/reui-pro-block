@@ -57,6 +57,23 @@
   color: var(--invoice-tone-text);
 }
 
+/* Keep the full action readable with Sera's wider tracked capitals. The
+   existing free Button can grow with wrapped text and browser font size. */
+:root[data-ui-style="sera"]
+  .invoice-manager
+  button.invoice-step[data-slot="button"][data-size="sm"] {
+  height: auto;
+  min-height: 2.25rem;
+}
+
+:root[data-ui-style="sera"] .invoice-manager .invoice-step > .truncate {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.333333;
+}
+
 .invoice-event-icon {
   background-color: var(--invoice-tone);
   color: white;
