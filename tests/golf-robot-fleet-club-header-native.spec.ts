@@ -76,12 +76,28 @@ for (const [foundation, root] of [
         })),
         firstMember: element.querySelector("tbody a")!.getBoundingClientRect().toJSON(),
         firstAction: element.querySelector("tbody button")!.getBoundingClientRect().toJSON(),
+        rows: [...element.querySelectorAll("tbody tr")]
+          .slice(0, 2)
+          .map((row) => row.getBoundingClientRect().toJSON()),
+        heading: document.querySelector("main h1")!.getBoundingClientRect().toJSON(),
+        metadata: document.querySelector(".golf-member-title p")!.getBoundingClientRect().toJSON(),
+        metadataText: document.querySelector(".golf-member-title p")!.textContent,
       }));
       expect(geometry.table.width).toBe(width === 390 ? 334 : 888);
       expect(geometry.documentWidth).toBe(width);
       expect(geometry.minWidth).toBe("0px");
       expect(geometry.firstMember.width).toBeGreaterThan(width === 390 ? 180 : 260);
       expect(geometry.columns.at(-1)!.rect.width).toBeLessThan(45);
+      expect(geometry.firstMember.height).toBe(36);
+      expect(geometry.rows[0].height).toBe(56);
+      expect(geometry.rows[1].top - geometry.rows[0].top).toBe(60);
+      expect(geometry.metadataText).toContain("60 members");
+      expect(geometry.metadataText).toContain("owed on house accounts");
+      if (width === 1440) {
+        expect(geometry.heading.y).toBeCloseTo(150, 1);
+        expect(geometry.metadata.y).toBe(152);
+        expect(geometry.metadata.height).toBe(20);
+      }
       await expect(table.getByRole("button", { name: /^Actions for/ }).first()).toBeInViewport();
       await info.attach("passive-header-geometry", {
         body: JSON.stringify(geometry, null, 2),

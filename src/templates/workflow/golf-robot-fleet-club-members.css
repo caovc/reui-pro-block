@@ -55,6 +55,8 @@
   table-layout: fixed;
   border: 0;
   background: transparent;
+  border-spacing: 0 4px;
+  margin-top: -4px;
 }
 .golf-member-grid [data-slot="data-grid-container"] {
   border: 0;
@@ -67,10 +69,28 @@
   padding-inline: 12px;
 }
 .golf-member-grid td {
-  height: 70px;
+  height: 56px;
   border-color: #ffffff0c;
+  border-bottom-width: 0;
   padding: 10px 12px;
   font-size: 13px;
+}
+.golf-member-grid tbody tr:not(:last-child) {
+  box-shadow: 0 1px 0 #ffffff0c;
+}
+.golf-member-grid .golf-member-identity > span:last-child {
+  gap: 0;
+}
+.golf-member-grid .golf-member-identity strong {
+  font-weight: 500;
+  line-height: 20px;
+}
+.golf-member-grid .golf-member-identity small {
+  line-height: 16px;
+}
+.golf-member-grid .golf-club-avatar {
+  font-size: 12px;
+  line-height: 16px;
 }
 .golf-member-grid th button {
   color: inherit;
@@ -378,6 +398,18 @@
   color: var(--muted-foreground);
   font-size: 12px;
 }
+@media (min-width: 1241px) {
+  .golf-member-title {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .golf-member-title p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
 @media (max-width: 1023px) {
   .golf-member-page .golf-club-layout {
     grid-template-rows: auto 44px minmax(0, 1fr);
@@ -430,7 +462,7 @@
     display: none;
   }
   .golf-member-grid td {
-    height: 72px;
+    height: 56px;
     padding-inline: 8px;
   }
   .golf-member-grid th {
