@@ -1,0 +1,571 @@
+import { useState } from "react";
+import {
+  Bot,
+  CalendarDays,
+  Clock,
+  Package,
+  Plus,
+  TriangleAlert,
+  UserRound,
+  Wrench,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { type DomainField } from "@/blocks/data/grid-advanced-model-grid";
+import { robotFleetDate, robotFleetMoney, robotFleetTime } from "./robot-fleet-model";
+import {
+  type FleetData,
+  type FleetPart,
+  type FleetWorkOrder,
+  type RunFleetCommand,
+} from "./robot-fleet-state";
+import {
+  RobotFleetDateLabel,
+  RobotFleetMetric,
+  RobotFleetPage,
+  RobotFleetPanel,
+  RobotFleetRecordGrid,
+  RobotFleetSelect,
+  type RobotHref,
+} from "./robot-fleet-ui";
+import "./robot-fleet-maintenance.css";
+
+function WorkOrderForm({
+  data,
+  run,
+  origin,
+  onClose,
+}: {
+  data: FleetData;
+  run: RunFleetCommand;
+  origin: HTMLElement;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<Omit<FleetWorkOrder, "id" | "status">>({
+    robotId: data.book.robots[0].id,
+    title: "",
+    kind: "Repair",
+    priority: "Medium",
+    technicianId: data.book.staff.find((row) => row.role === "Technician")!.id,
+    dueAt: new Date(Date.parse(data.book.asOf) + 86400000).toISOString(),
+    hours: 1,
+    partId: null,
+  });
+  const valid =
+    !!draft.title.trim() && draft.hours > 0 && draft.hours <= 24 && draft.dueAt >= data.book.asOf;
+  function change<K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        className="reui-reference robot-fleet-form-dialog"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (origin.isConnected) origin.focus();
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>New work order</DialogTitle>
+          <DialogDescription>Assign a repair, inspection or preventive task.</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (run({ type: "work-order-add", draft })) onClose();
+          }}
+        >
+          <RobotFleetSelect
+            label="Robot"
+            value={draft.robotId}
+            onChange={(value) => change("robotId", value)}
+            options={data.book.robots.map((row) => ({ value: row.id, label: row.name }))}
+          />
+          <label className="robot-fleet-field">
+            Title
+            <Input
+              value={draft.title}
+              required
+              onChange={(event) => change("title", event.target.value)}
+            />
+          </label>
+          <div className="robot-fleet-form-grid">
+            <RobotFleetSelect
+              label="Kind"
+              value={draft.kind}
+              onChange={(value) => change("kind", value as FleetWorkOrder["kind"])}
+              options={["Repair", "Inspection", "Preventive"].map((value) => ({
+                value,
+                label: value,
+              }))}
+            />
+            <RobotFleetSelect
+              label="Priority"
+              value={draft.priority}
+              onChange={(value) => change("priority", value as FleetWorkOrder["priority"])}
+              options={["Low", "Medium", "High"].map((value) => ({ value, label: value }))}
+            />
+          </div>
+          <RobotFleetSelect
+            label="Technician"
+            value={draft.technicianId}
+            onChange={(value) => change("technicianId", value)}
+            options={data.book.staff
+              .filter((row) => row.role === "Technician")
+              .map((row) => ({ value: row.id, label: row.name }))}
+          />
+          <div className="robot-fleet-form-grid">
+            <label className="robot-fleet-field">
+              Due
+              <Input
+                type="datetime-local"
+                min={data.book.asOf.slice(0, 16)}
+                value={draft.dueAt.slice(0, 16)}
+                required
+                onChange={(event) =>
+                  change("dueAt", event.target.value ? `${event.target.value}:00.000Z` : "")
+                }
+              />
+            </label>
+            <label className="robot-fleet-field">
+              Hours
+              <Input
+                type="number"
+                min={0.25}
+                max={24}
+                step={0.25}
+                value={draft.hours}
+                onChange={(event) => change("hours", Number(event.target.value))}
+              />
+            </label>
+          </div>
+          <RobotFleetSelect
+            label="Part needed"
+            value={draft.partId ?? "none"}
+            onChange={(value) => change("partId", value === "none" ? null : value)}
+            options={[
+              { value: "none", label: "No part needed" },
+              ...data.parts.map((row) => ({
+                value: row.id,
+                label: `${row.name} · ${row.onHand} in stock`,
+              })),
+            ]}
+          />
+          <footer>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!valid}>
+              Create work order
+            </Button>
+          </footer>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ReorderPart({
+  part,
+  run,
+  origin,
+  onClose,
+}: {
+  part: FleetPart;
+  run: RunFleetCommand;
+  origin: HTMLElement;
+  onClose: () => void;
+}) {
+  const [quantity, setQuantity] = useState(
+    Math.max(1, part.minimum + 1 - part.onHand - part.ordered),
+  );
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        className="reui-reference robot-fleet-form-dialog"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (origin.isConnected) origin.focus();
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>Reorder {part.name}</DialogTitle>
+          <DialogDescription>
+            {part.onHand} on hand · minimum {part.minimum} · {part.leadDays}-day lead time
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (run({ type: "part-order", id: part.id, quantity })) onClose();
+          }}
+        >
+          <label className="robot-fleet-field">
+            Quantity
+            <Input
+              type="number"
+              min={1}
+              max={1000}
+              step={1}
+              value={quantity}
+              onChange={(event) => setQuantity(Number(event.target.value))}
+            />
+          </label>
+          <p className="robot-fleet-muted">
+            Order value: {robotFleetMoney(quantity * part.unitCostCents)}
+          </p>
+          <footer>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={!Number.isInteger(quantity) || quantity < 1 || quantity > 1000}
+            >
+              Place order
+            </Button>
+          </footer>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function RobotFleetMaintenance({
+  data,
+  href,
+  run,
+  query,
+}: {
+  data: FleetData;
+  href: RobotHref;
+  run: RunFleetCommand;
+  query: URLSearchParams;
+}) {
+  const [tab, setTab] = useState(
+    query.get("tab") === "parts"
+      ? "Parts"
+      : query.get("tab") === "schedule"
+        ? "Schedule"
+        : "Work orders",
+  );
+  const [form, setForm] = useState<HTMLElement | null>(null);
+  const [reorder, setReorder] = useState<{ part: FleetPart; origin: HTMLElement } | null>(null);
+  const [expanded, setExpanded] = useState<string[]>(query.get("work") ? [query.get("work")!] : []);
+  const { book } = data;
+  const open = data.workOrders.filter((row) => row.status !== "Completed");
+  const technicians = book.staff.filter((row) => row.role === "Technician");
+  const fields: DomainField<FleetPart>[] = [
+    { id: "name", title: "Part", value: (row) => row.name, size: 160 },
+    {
+      id: "stock",
+      title: "On hand",
+      value: (row) => row.onHand,
+      render: (row) => (
+        <span className={row.onHand < row.minimum ? "robot-fleet-warning" : ""}>
+          {row.onHand} / {row.minimum} min
+        </span>
+      ),
+      size: 115,
+    },
+    {
+      id: "site",
+      title: "Site",
+      value: (row) => book.hubs.find((hub) => hub.id === row.hubId)?.name ?? row.hubId,
+      size: 160,
+    },
+    {
+      id: "lead",
+      title: "Lead time",
+      value: (row) => row.leadDays,
+      render: (row) => `${row.leadDays} days`,
+      size: 90,
+    },
+    {
+      id: "value",
+      title: "Stock value",
+      value: (row) => row.onHand * row.unitCostCents,
+      render: (row) => robotFleetMoney(row.onHand * row.unitCostCents),
+      size: 100,
+    },
+    { id: "ordered", title: "On order", value: (row) => row.ordered, size: 80 },
+    {
+      id: "actions",
+      title: "Actions",
+      value: () => "",
+      render: (row) => (
+        <div className="robot-fleet-actions">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={(event) => setReorder({ part: row, origin: event.currentTarget })}
+          >
+            Reorder
+          </Button>
+          {row.ordered > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => run({ type: "part-receive", id: row.id })}
+            >
+              Receive {row.ordered}
+            </Button>
+          )}
+        </div>
+      ),
+      size: 210,
+    },
+  ];
+  return (
+    <RobotFleetPage
+      title="Maintenance"
+      tab={tab}
+      tabs={["Work orders", "Schedule", "Parts"]}
+      onTabChange={setTab}
+    >
+      <div className="robot-fleet-metrics">
+        <RobotFleetMetric
+          label="High priority"
+          value={open.filter((row) => row.priority === "High").length}
+          icon={<TriangleAlert />}
+          href={href("/maintenance")}
+          tone="yellow"
+          trend={open.map((row) => (row.priority === "High" ? 1 : 0))}
+        />
+        <RobotFleetMetric
+          label="Open orders"
+          value={open.length}
+          icon={<Wrench />}
+          href={href("/maintenance")}
+          tone="teal"
+          trend={open.map((row) => row.hours)}
+        />
+        <RobotFleetMetric
+          label="Robots in the shop"
+          value={book.robots.filter((row) => row.status === "maintenance").length}
+          icon={<Bot />}
+          href={href("/robots")}
+          tone="pink"
+          trend={book.robots.slice(0, 8).map((row) => (row.status === "maintenance" ? 1 : 0))}
+        />
+        <RobotFleetMetric
+          label="Technicians on shift"
+          value={
+            <>
+              {technicians.filter((row) => row.onShift).length}
+              <small> of {technicians.length}</small>
+            </>
+          }
+          icon={<UserRound />}
+          href={href("/settings?tab=team")}
+          tone="dark"
+          trend={technicians.map((row) => (row.onShift ? 1 : 0))}
+        />
+      </div>
+      <div className="robot-fleet-section-heading">
+        <p>
+          {open.length} open orders, {open.reduce((sum, row) => sum + row.hours, 0)} hours of work
+        </p>
+        <Button onClick={(event) => setForm(event.currentTarget)}>
+          <Plus />
+          New work order
+        </Button>
+      </div>
+      {tab === "Work orders" &&
+        ["Queued", "In progress", "Waiting on parts", "Completed"].map((status) => {
+          const rows = data.workOrders.filter((row) => row.status === status);
+          return (
+            rows.length > 0 && (
+              <RobotFleetPanel
+                key={status}
+                title={status}
+                action={
+                  <span>
+                    {rows.length} orders · {rows.reduce((sum, row) => sum + row.hours, 0)}h
+                  </span>
+                }
+              >
+                <div className="robot-fleet-work-list">
+                  {rows.map((order) => {
+                    const robot = book.robots.find((row) => row.id === order.robotId)!;
+                    const part = data.parts.find((row) => row.id === order.partId);
+                    return (
+                      <article key={order.id} data-highlight={query.get("work") === order.id}>
+                        <div>
+                          <h3>{order.title}</h3>
+                          <p>
+                            <span data-priority={order.priority}>{order.priority}</span>
+                            {order.id} · {order.kind}
+                          </p>
+                        </div>
+                        <div>
+                          <a href={href(`/robots/${robot.id}`)}>
+                            <Bot />
+                            {robot.name}
+                          </a>
+                          <span>
+                            <UserRound />
+                            {book.staff.find((row) => row.id === order.technicianId)?.name}
+                          </span>
+                        </div>
+                        <div>
+                          <span>
+                            <CalendarDays />
+                            {robotFleetDate(order.dueAt)}
+                          </span>
+                          <span>
+                            <Clock />
+                            {order.hours}h
+                          </span>
+                        </div>
+                        <div>
+                          <span>{book.hubs.find((row) => row.id === robot.hubId)?.name}</span>
+                          <span>
+                            <Package />
+                            {part ? `${part.name} · ${part.onHand} in stock` : "No parts"}
+                          </span>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`${expanded.includes(order.id) ? "Hide" : "Show"} actions for ${order.id}`}
+                          aria-expanded={expanded.includes(order.id)}
+                          onClick={() =>
+                            setExpanded((current) =>
+                              current.includes(order.id)
+                                ? current.filter((id) => id !== order.id)
+                                : [...current, order.id],
+                            )
+                          }
+                        >
+                          ⌄
+                        </Button>
+                        {expanded.includes(order.id) && (
+                          <footer>
+                            <span>
+                              Due {robotFleetDate(order.dueAt)}, {robotFleetTime(order.dueAt)} UTC
+                            </span>
+                            <div className="robot-fleet-actions">
+                              {order.status !== "Completed" && (
+                                <>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={
+                                      order.status === "In progress" ||
+                                      (!!part && !part.onHand) ||
+                                      ["on-run", "paused", "returning"].includes(robot.status)
+                                    }
+                                    onClick={() =>
+                                      run({
+                                        type: "work-order-status",
+                                        id: order.id,
+                                        status: "In progress",
+                                      })
+                                    }
+                                  >
+                                    Start work
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={
+                                      order.status !== "In progress" || (!!part && !part.onHand)
+                                    }
+                                    onClick={() =>
+                                      run({
+                                        type: "work-order-status",
+                                        id: order.id,
+                                        status: "Completed",
+                                      })
+                                    }
+                                  >
+                                    Complete
+                                  </Button>
+                                </>
+                              )}
+                              {part && !part.onHand && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={(event) =>
+                                    setReorder({ part, origin: event.currentTarget })
+                                  }
+                                >
+                                  Reorder part
+                                </Button>
+                              )}
+                            </div>
+                          </footer>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </RobotFleetPanel>
+            )
+          );
+        })}
+      {tab === "Schedule" && (
+        <>
+          <RobotFleetPanel title="Upcoming work">
+            <div className="robot-fleet-work-schedule">
+              {[...open]
+                .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
+                .map((order) => (
+                  <div key={order.id}>
+                    <RobotFleetDateLabel value={order.dueAt} />
+                    <span>
+                      <strong>{order.title}</strong>
+                      <small>
+                        {book.robots.find((row) => row.id === order.robotId)?.name} ·{" "}
+                        {book.staff.find((row) => row.id === order.technicianId)?.name}
+                      </small>
+                    </span>
+                    <b>{order.hours}h</b>
+                  </div>
+                ))}
+            </div>
+          </RobotFleetPanel>
+          <RobotFleetPanel title="Technician workload">
+            <div className="robot-fleet-technician-load">
+              {technicians.map((person) => (
+                <div key={person.id}>
+                  <strong>{person.name}</strong>
+                  <span>{person.onShift ? "On shift" : "Off shift"}</span>
+                  <b>
+                    {open
+                      .filter((row) => row.technicianId === person.id)
+                      .reduce((sum, row) => sum + row.hours, 0)}{" "}
+                    hours planned
+                  </b>
+                </div>
+              ))}
+            </div>
+          </RobotFleetPanel>
+        </>
+      )}
+      {tab === "Parts" && (
+        <RobotFleetPanel title={`Parts · ${data.parts.length}`}>
+          <RobotFleetRecordGrid title="Maintenance parts" rows={data.parts} fields={fields} />
+        </RobotFleetPanel>
+      )}
+      {form && <WorkOrderForm data={data} run={run} origin={form} onClose={() => setForm(null)} />}{" "}
+      {reorder && (
+        <ReorderPart
+          part={reorder.part}
+          run={run}
+          origin={reorder.origin}
+          onClose={() => setReorder(null)}
+        />
+      )}
+    </RobotFleetPage>
+  );
+}

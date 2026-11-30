@@ -12,6 +12,18 @@ export interface TemplateMeta {
 }
 export const templates: TemplateMeta[] = [
   {
+    id: "robot-fleet",
+    name: "Robot Fleet",
+    category: "Dashboard",
+    subtitle: "Delivery operations",
+    description:
+      "Dispatch robots, track missions and review fleet maintenance across delivery hubs.",
+    reference: "https://robot-fleet.reui.io/",
+    family: "workflow",
+    standaloneEntry: true,
+    features: ["Mission planning", "Live map", "Fleet maintenance"],
+  },
+  {
     id: "merchant",
     name: "Merchant",
     category: "Dashboard",

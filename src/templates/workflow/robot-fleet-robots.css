@@ -1,0 +1,422 @@
+.robot-fleet-robot-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.robot-fleet-robot-summary > .robot-fleet-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  border-radius: 20px;
+  padding: 18px;
+  background: #f9e283;
+}
+.robot-fleet-robot-summary > .robot-fleet-readout:nth-child(2) {
+  background: #8fe1cc;
+}
+.robot-fleet-robot-summary > .robot-fleet-readout:nth-child(3) {
+  background: #ffc0ae;
+}
+.robot-fleet-robot-summary > .robot-fleet-readout strong {
+  color: #5b4e60;
+  font-size: 32px;
+  font-weight: 500;
+}
+.robot-fleet-robot-summary > .robot-fleet-readout > span {
+  color: #5b4e60;
+  font-size: 12px;
+}
+.robot-fleet-list-controls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.robot-fleet-robot-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.robot-fleet-robot-cards .robot-fleet-panel-title {
+  padding: 5px 9px;
+  flex-wrap: wrap;
+}
+.robot-fleet-robot-cards .robot-fleet-panel-title h2 {
+  font-size: 12px;
+}
+.robot-fleet-robot-cards .robot-fleet-status {
+  font-size: 9px;
+  padding: 2px 6px;
+}
+.robot-fleet-portrait-link {
+  display: block;
+}
+.robot-fleet-portrait-link .robot-fleet-portrait {
+  height: 155px;
+  margin: 0 auto;
+}
+.robot-fleet-robot-model {
+  font-size: 10px;
+  color: var(--fleet-muted);
+  margin: 8px 0 14px;
+  text-align: center;
+}
+.robot-fleet-robot-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  margin-top: 18px;
+  color: var(--fleet-muted);
+}
+.robot-fleet-robot-cards .robot-fleet-readout {
+  gap: 3px;
+}
+.robot-fleet-robot-cards .robot-fleet-readout > span {
+  font-size: 9px;
+}
+.robot-fleet-robot-cards .robot-fleet-readout strong {
+  font-size: 12px;
+}
+.robot-fleet-warning {
+  color: #db486b;
+}
+.robot-fleet-firmware-current {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #009c8b;
+}
+.robot-fleet-firmware-current svg {
+  width: 14px;
+  height: 14px;
+}
+.robot-fleet-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.robot-fleet-battery-cells {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  height: 140px;
+  padding: 15px 0;
+}
+.robot-fleet-battery-cells i {
+  border-radius: 3px;
+  background: var(--fleet-wash);
+}
+.robot-fleet-battery-cells i[data-filled="true"] {
+  background: #00cbb5;
+}
+.robot-fleet-telemetry-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.robot-fleet-telemetry-readout b {
+  font-size: 30px;
+  font-weight: 500;
+}
+.robot-fleet-telemetry-readout b small {
+  font-size: 12px;
+  margin-left: 3px;
+}
+.robot-fleet-telemetry-readout > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--fleet-muted);
+}
+.robot-fleet-telemetry-readout > span svg {
+  width: 13px;
+  height: 13px;
+}
+.robot-fleet-motor-chart {
+  width: 100%;
+  height: 140px;
+  aspect-ratio: auto;
+}
+.robot-fleet-speed-chart {
+  width: 100%;
+  height: 140px;
+}
+.robot-fleet-signal-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 140px;
+  padding-top: 8px;
+}
+.robot-fleet-signal-chart i {
+  flex: 1;
+  border-radius: 3px;
+  background: #00cbb5;
+}
+.robot-fleet-current-run {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+}
+.robot-fleet-current-run p {
+  color: var(--fleet-muted);
+  margin-top: 5px;
+}
+@media (max-width: 1300px) {
+  .robot-fleet-robot-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .robot-fleet-robot-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .robot-fleet-robot-summary {
+    gap: 8px;
+  }
+  .robot-fleet-robot-summary > .robot-fleet-readout {
+    padding: 13px 10px;
+  }
+  .robot-fleet-robot-summary > .robot-fleet-readout > span {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .robot-fleet-robot-summary > .robot-fleet-readout strong {
+    font-size: 26px;
+  }
+  .robot-fleet-robot-cards .robot-fleet-panel-body {
+    padding: 10px 7px;
+  }
+  .robot-fleet-robot-cards .robot-fleet-robot-facts {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .robot-fleet-robot-cards .robot-fleet-readout {
+    display: flex;
+    justify-content: space-between;
+  }
+  .robot-fleet-robot-cards .robot-fleet-readout > span svg {
+    width: 11px;
+    height: 11px;
+  }
+  .robot-fleet-portrait-link .robot-fleet-portrait {
+    height: 110px;
+  }
+  .robot-fleet-robot-cards .robot-fleet-panel-title h2 {
+    font-size: 11px;
+  }
+  .robot-fleet-robot-model {
+    min-height: 24px;
+  }
+  .robot-fleet-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.robot-fleet-status-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 3px 0 20px;
+}
+.robot-fleet-status-summary > div {
+  border-right: 1px dashed var(--fleet-line);
+  font-size: 12px;
+}
+.robot-fleet-status-summary > div:last-child {
+  border: 0;
+}
+.robot-fleet-status-summary strong {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.robot-fleet-status-summary strong small {
+  font-size: 12px;
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--fleet-muted);
+}
+.robot-fleet-distribution {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.robot-fleet-distribution > span {
+  border-radius: 3px;
+}
+.robot-fleet-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--fleet-muted);
+  font-size: 11px;
+}
+.robot-fleet-status-legend b {
+  color: var(--fleet-ink);
+  font-weight: 500;
+}
+.robot-fleet-robots-heading h2 {
+  font-size: 14px;
+}
+.robot-fleet-robot-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.robot-fleet-shell .robot-fleet-robot-card {
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--fleet-line);
+  border-radius: 24px;
+  background: var(--fleet-card);
+}
+.robot-fleet-shell .robot-fleet-robot-card > [data-slot="frame-panel"] {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: 4px;
+  margin: -1px;
+  border: 1px solid var(--fleet-line);
+  border-radius: 24px;
+  box-shadow: none;
+  background: var(--fleet-card);
+}
+.robot-fleet-robot-card .robot-fleet-portrait-link {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 176px;
+  border-radius: 20px;
+  background: var(--fleet-wash);
+}
+.robot-fleet-robot-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  gap: 7px;
+}
+.robot-fleet-robot-card-info > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.robot-fleet-robot-card .robot-fleet-robot-model {
+  text-align: left;
+  font-size: 11px;
+  margin: 0;
+}
+.robot-fleet-track-link {
+  align-self: flex-start;
+  border-radius: 16px;
+  background: var(--fleet-wash);
+  padding: 6px 10px;
+  font-size: 11px;
+  margin-top: 12px;
+}
+.robot-fleet-robot-card .robot-fleet-robot-facts {
+  display: flex;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.robot-fleet-robot-card .robot-fleet-readout {
+  gap: 5px;
+}
+.robot-fleet-robot-card .robot-fleet-readout > span svg {
+  display: none;
+}
+.robot-fleet-card-battery {
+  width: 230px;
+  flex: none;
+  background: var(--fleet-wash);
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 11px;
+}
+.robot-fleet-card-battery > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.robot-fleet-card-battery b {
+  font-size: 25px;
+  font-weight: 500;
+}
+.robot-fleet-card-battery small {
+  color: var(--fleet-muted);
+  font-size: 10px;
+}
+.robot-fleet-card-battery > div {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  height: 86px;
+}
+.robot-fleet-card-battery i {
+  background: var(--fleet-line);
+  border-radius: 2px;
+}
+.robot-fleet-card-battery i[data-filled="true"] {
+  background: #00cbb5;
+}
+@media (max-width: 767px) {
+  .robot-fleet-status-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .robot-fleet-status-summary > div {
+    border: 0;
+  }
+  .robot-fleet-robot-cards {
+    grid-template-columns: 1fr;
+  }
+  .robot-fleet-robot-card .robot-fleet-portrait-link {
+    width: 120px;
+  }
+  .robot-fleet-shell .robot-fleet-robot-card > [data-slot="frame-panel"] {
+    gap: 12px;
+  }
+  .robot-fleet-card-battery {
+    display: none;
+  }
+  .robot-fleet-robot-card .robot-fleet-robot-facts {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .robot-fleet-robot-card .robot-fleet-robot-model {
+    min-height: 30px;
+  }
+  .robot-fleet-list-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .robot-fleet-list-controls > .robot-fleet-choices {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .robot-fleet-list-controls .robot-fleet-search {
+    max-width: 100%;
+  }
+}

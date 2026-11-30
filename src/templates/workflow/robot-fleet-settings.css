@@ -1,0 +1,131 @@
+.robot-fleet-sites,
+.robot-fleet-integrations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.robot-fleet-sites .robot-fleet-panel-title > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+.robot-fleet-sites svg {
+  width: 13px;
+  height: 13px;
+}
+.robot-fleet-sites .robot-fleet-panel-body > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  padding: 3px 0 14px;
+}
+.robot-fleet-site-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.robot-fleet-site-facts > div {
+  border-right: 1px dashed var(--fleet-line);
+  display: grid;
+  gap: 5px;
+}
+.robot-fleet-site-facts > div:last-child {
+  border: 0;
+}
+.robot-fleet-site-facts span {
+  font-size: 11px;
+  color: var(--fleet-muted);
+}
+.robot-fleet-site-facts strong {
+  font-size: 25px;
+  font-weight: 500;
+}
+.robot-fleet-access-scroll {
+  overflow-x: auto;
+}
+.robot-fleet-access {
+  min-width: 730px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.robot-fleet-access th,
+.robot-fleet-access td {
+  padding: 10px 7px;
+  text-align: left;
+  border-bottom: 1px solid var(--fleet-line);
+  font-weight: 400;
+}
+.robot-fleet-access thead {
+  color: var(--fleet-muted);
+  font-size: 10px;
+}
+.robot-fleet-access tbody th a {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.robot-fleet-access tbody th svg {
+  width: 11px;
+  height: 11px;
+}
+.robot-fleet-access .robot-fleet-field > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.robot-fleet-access [data-slot="select-trigger"] {
+  min-width: 67px;
+  min-height: 25px;
+  height: 25px;
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 14px;
+  border-color: var(--fleet-line);
+}
+.robot-fleet-access td > span {
+  display: block;
+  color: #009b89;
+  padding: 3px 7px;
+}
+.robot-fleet-integrations .robot-fleet-panel-body > p {
+  font-size: 12px;
+  color: var(--fleet-muted);
+  line-height: 1.7;
+  min-height: 45px;
+}
+.robot-fleet-integrations .robot-fleet-panel-body > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  margin-top: 16px;
+}
+.robot-fleet-integrations .robot-fleet-panel-body > div > span {
+  color: var(--fleet-muted);
+}
+.robot-fleet-switch-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+@media (max-width: 767px) {
+  .robot-fleet-sites,
+  .robot-fleet-integrations {
+    grid-template-columns: 1fr;
+  }
+  .robot-fleet-site-facts {
+    gap: 10px;
+  }
+  .robot-fleet-site-facts span {
+    font-size: 10px;
+  }
+}

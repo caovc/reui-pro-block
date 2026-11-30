@@ -674,6 +674,17 @@ export function templateImplementationTargets(template: {
     filebox: "drive",
   };
   const secondaryModules: Record<string, string[]> = {
+    "robot-fleet": [
+      "robot-fleet-dashboard",
+      "robot-fleet-missions",
+      "robot-fleet-robots",
+      "robot-fleet-map",
+      "robot-fleet-maintenance",
+      "robot-fleet-alerts",
+      "robot-fleet-settings",
+      "robot-fleet-assistant",
+      "robot-fleet-shell",
+    ],
     merchant: [
       "merchant-overview",
       "merchant-inventory",

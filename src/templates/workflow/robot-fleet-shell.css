@@ -1,0 +1,396 @@
+.robot-fleet-shell {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  width: 100%;
+  height: 100svh;
+  min-height: 0;
+  padding: 24px;
+  overflow: hidden;
+  color: #5b4e60;
+  background:
+    radial-gradient(ellipse at 15% 15%, #f3e9fc 0, transparent 55%),
+    radial-gradient(ellipse at 72% 8%, #edf9e7 0, transparent 60%),
+    radial-gradient(ellipse at 98% 85%, #fce8e1 0, transparent 55%), #f1faf3;
+  font-family: Inter, Arial, sans-serif;
+  --fleet-ink: #5b4e60;
+  --fleet-muted: #9b8e9f;
+  --fleet-line: #e6e0e8;
+  --fleet-wash: #f8f6f9;
+  --fleet-card: #fff;
+}
+
+.template-workspace-content .robot-fleet-shell {
+  height: calc(100svh - var(--template-toolbar-height, 36px));
+}
+.dark .robot-fleet-shell {
+  color: #e6dfea;
+  background:
+    radial-gradient(ellipse at 15% 15%, #33243c 0, transparent 55%),
+    radial-gradient(ellipse at 72% 8%, #23382e 0, transparent 60%), #201e27;
+  --fleet-ink: #e6dfea;
+  --fleet-muted: #a79bad;
+  --fleet-line: #48404f;
+  --fleet-wash: #302a36;
+  --fleet-card: #211d27;
+}
+.robot-fleet-shell > [data-slot="sidebar"] {
+  flex: none;
+}
+.robot-fleet-rail {
+  border: 0 !important;
+  padding: 0;
+}
+.robot-fleet-rail [data-slot="sidebar-inner"],
+.robot-fleet-rail [data-slot="sidebar-content"] {
+  overflow: visible;
+  background: transparent;
+}
+.robot-fleet-rail [data-slot="sidebar-header"],
+.robot-fleet-rail [data-slot="sidebar-footer"] {
+  padding: 0;
+}
+.robot-fleet-rail [data-slot="sidebar-content"] {
+  justify-content: center;
+  align-items: center;
+}
+.robot-fleet-rail-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+  gap: 3px;
+  padding: 5px;
+  border: 1px solid #ffffffb3;
+  border-radius: 26px;
+  background: #ffffff45;
+  box-shadow: 0 0 14px #dbcce747;
+}
+.robot-fleet-rail-cap > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.robot-fleet-rail-cap > a svg {
+  width: 24px;
+  height: 24px;
+}
+.robot-fleet-shell .robot-fleet-rail-cap > button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--fleet-muted);
+}
+.robot-fleet-rail-cap > button svg {
+  width: 18px;
+  height: 18px;
+}
+.robot-fleet-shell .robot-fleet-avatar {
+  border: 1px solid var(--fleet-line);
+  background: #ffffff44;
+  color: var(--fleet-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.robot-fleet-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+  padding: 5px;
+  border: 1px solid #ffffffb3;
+  border-radius: 26px;
+  background: #ffffff45;
+  box-shadow: 0 0 14px #dbcce747;
+}
+.robot-fleet-nav .robot-fleet-nav-link {
+  display: flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fleet-muted);
+  text-decoration: none;
+}
+.robot-fleet-nav-link svg {
+  width: 18px;
+  height: 18px;
+}
+.robot-fleet-nav-link > span {
+  display: none;
+}
+.robot-fleet-nav .robot-fleet-nav-link[aria-current="page"] {
+  border-color: #ffffffb3;
+  background: #ffffffb3;
+  color: var(--fleet-ink);
+  box-shadow: 0 0 0 3px #ffffff3b;
+}
+.robot-fleet-nav-link:hover {
+  color: var(--fleet-ink);
+}
+.robot-fleet-nav-link:focus-visible {
+  outline: 2px solid #00a996;
+  outline-offset: 2px;
+}
+.robot-fleet-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.robot-fleet-main > .robot-dashboard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.robot-fleet-main .robot-dashboard > [data-slot="tabs"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.robot-fleet-main .robot-dashboard-tabs {
+  flex: none;
+}
+.robot-fleet-main .robot-dashboard-surface {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.robot-fleet-assistant-desktop {
+  display: flex;
+  flex: 0 0 384px;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 384px;
+  margin-top: 44px;
+  overflow: hidden;
+  border: 1px solid #ffffffb3;
+  border-radius: 26px;
+  background: #ffffffe0;
+  box-shadow: 0 0 0 4px #ffffff45;
+}
+.robot-fleet-assistant-desktop[data-detail="true"] {
+  margin-top: 0;
+}
+.robot-fleet-mobile-bar,
+.robot-fleet-compact-tools {
+  display: none;
+}
+.robot-fleet-menu {
+  min-width: 190px;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 12px;
+}
+.robot-fleet-command {
+  width: min(650px, calc(100vw - 24px));
+  max-width: none;
+  font-family: Inter, Arial, sans-serif;
+}
+.robot-fleet-command [data-slot="command-list"] {
+  max-height: min(500px, 60svh);
+}
+.robot-fleet-command [data-slot="command-item"] > small {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.robot-fleet-command [data-slot="command-item"] > span > small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.robot-fleet-assistant-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(384px, calc(100vw - 24px));
+  max-width: none;
+  height: calc(100svh - 24px);
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  font-family: Inter, Arial, sans-serif;
+}
+.robot-fleet-assistant-sheet > [data-slot="sheet-close"] {
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+}
+.dark .robot-fleet-rail-cap,
+.dark .robot-fleet-nav {
+  border-color: #ffffff1a;
+  background: #ffffff06;
+  box-shadow: none;
+}
+.dark .robot-fleet-nav .robot-fleet-nav-link[aria-current="page"] {
+  border-color: #ffffff26;
+  background: #ffffff14;
+  box-shadow: none;
+}
+.dark .robot-fleet-assistant-desktop {
+  border-color: #ffffff1a;
+  background: #211d27e8;
+  box-shadow: 0 0 0 4px #ffffff06;
+}
+
+@media (max-width: 1199px) and (min-width: 768px) {
+  .robot-fleet-assistant-desktop {
+    display: none;
+  }
+  .robot-fleet-compact-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 32px;
+    margin-bottom: 8px;
+  }
+  .robot-fleet-compact-tools button {
+    height: 28px;
+    border-radius: 16px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 767px) {
+  .robot-fleet-shell {
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 12px;
+  }
+  .robot-fleet-assistant-desktop {
+    display: none;
+  }
+  .robot-fleet-mobile-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 44px;
+    padding: 5px 8px;
+    border: 1px solid #ffffffb3;
+    border-radius: 28px;
+    background: #ffffff6b;
+    box-shadow: 0 0 14px #dbcce747;
+  }
+  .robot-fleet-mobile-bar > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+  }
+  .robot-fleet-mobile-bar > a svg {
+    width: 23px;
+    height: 23px;
+  }
+  .robot-fleet-mobile-bar > div {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .robot-fleet-shell .robot-fleet-mobile-bar button {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--fleet-muted);
+  }
+  .robot-fleet-main {
+    height: auto;
+  }
+  .robot-fleet-mobile-sections {
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    height: calc(100svh - 24px);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 16px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Inter, Arial, sans-serif;
+  }
+  .robot-fleet-mobile-sections [data-slot="sidebar-header"],
+  .robot-fleet-mobile-sections [data-slot="sidebar-footer"] {
+    padding: 0;
+  }
+  .robot-fleet-mobile-sections [data-slot="sidebar-content"] {
+    padding-block: 18px;
+  }
+  .robot-fleet-mobile-sections .robot-fleet-rail-cap {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .robot-fleet-mobile-sections .robot-fleet-nav {
+    gap: 5px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .robot-fleet-mobile-sections .robot-fleet-nav-link {
+    justify-content: flex-start;
+    flex: 0 0 40px;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 18px;
+    color: var(--foreground);
+  }
+  .robot-fleet-mobile-sections .robot-fleet-nav-link > span {
+    display: inline;
+    font-size: 13px;
+  }
+  .robot-fleet-mobile-sections .robot-fleet-nav-link[aria-current="page"] {
+    background: var(--muted);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+  .robot-fleet-mobile-sections .robot-fleet-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--muted);
+    font-size: 11px;
+  }
+  .dark .robot-fleet-mobile-bar {
+    border-color: #ffffff1a;
+    background: #ffffff06;
+    box-shadow: none;
+  }
+}

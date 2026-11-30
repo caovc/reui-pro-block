@@ -10,14 +10,22 @@ and unavailable backend services are intentional boundaries.
 
 On the desktop Fourplex Pro Forma grid the public reference showed 27 body rows. The matching Bricklane build showed 21. Missing items include debt service, cash ROI and four returns details covering total return, net cash flow, equity and appreciation. Nine per-row calculation basis selectors and four Add line controls were also absent. The follow-up covers calculations, editable rows and actions in both foundations. The public Pages hostname was unavailable from the review environment. The local comparison used a build whose application sources and dependency manifests were checked against deployed commit `ec07cb0`.
 
+At 1440px, the Sera Invoice Manager clipped five of eight Next Step captions on each foundation. Hand to Collections needed 161px in the 117px text area. The button had its full accessible name, but hovering did not reveal the clipped text.
+
 ## Merchant dashboard
 
-The local catalog now has nine Dashboard templates and 22 templates overall. Merchant includes the public sign-in screen, Home, two Plan, two Assortment, two Buying, two Stores, Promo and five Settings pages. Robot Fleet and Golf Robot Fleet are still separate catalog gaps.
+Merchant brought the local catalog to nine Dashboard templates and 22 templates overall. Merchant includes the public sign-in screen, Home, two Plan, two Assortment, two Buying, two Stores, Promo and five Settings pages. At that milestone, Robot Fleet and Golf Robot Fleet were the two remaining gaps in the Dashboard catalog.
 
 - In Chromium the 16 Merchant routes rendered on both foundations at 390px and 1440px. All eight presets on both foundations at both widths exposed an actionable New PO button on Home. The default phone stock cards begin at x=18, y=66 and measure 175, 207, 207 and 207px high. Desktop cards begin at x=274, y=66 and all measure 207px high.
 - The Sera phone sign-in footer and the Mix column labels now fit. Two libraries and two widths reproduced the clipped Sera Mix labels. All four original cases and four Nova controls passed after the consumer button sizing was corrected.
 - Testing found a navigation crash and a phone order dialog that collapsed to 32px after focusing Notes. The layout effect now completes without returning the browser's scroll promise. The SKU dialog and the mobile toolbar button have independent styles. Budget overrun coverage draws only on the available reserve.
 - The two downloaded projects built under strict TypeScript and served independently. In each starter, Home, the cycle-count dialog, the forecast confirmation and the local sign-in route worked. Both projects use Bricklane branding and original retail fixtures.
+
+## Robot Fleet dashboard
+
+The Robot Fleet workspace includes Dashboard, Robots, Missions, Live Map, Maintenance, Alerts and Settings. Pausing and resuming a mission updates the robot and dashboard counts. Returning a robot keeps its cancelled mission in history. Completing repairs restores the paused state of a robot with a suspended delivery, so the dispatcher can resume it.
+
+The 390px Sera Robots page previously clipped Open alerts and Add robot inside the grid while the document itself still measured 390px. Both controls now fit inside the 318px-wide content area. Network access to the street basemap was unavailable during verification. The map switches to a labelled original schematic with 18 robot markers, service zones and a keyboard-accessible robot list. Actual downloads from both foundations built under strict TypeScript and served independently.
 
 ## November 30 catalog review
 
@@ -40,7 +48,7 @@ The local catalog now has nine Dashboard templates and 22 templates overall. Mer
 - Before the picker repair, closing Assignee, Due date, Priority or Labels with Escape in Base UI sent focus to the outer Quick Entry dialog. The four Radix controls restored their triggers. The native close callback now restores the corresponding connected button before the popup unmounts.
 
 - Miro's public Procedure Mix uses Completed and Scheduled for the legend, pointer tooltip and keyboard tooltip. The local legend matched, but both foundations displayed Blocked and Watched for the same bars at 390px and 1440px. In the local fixture the Checkup values were 41 and 75, and the next keyboard category, Scaling, had 36 and 89.
-- The Quick Entry phone properties now wrap by the space their labels need. Across 80 checks the eight styles retained readable controls, including Sera at a real 32px browser default font. A separate comparison found the Nova 390px dialog is still about 71px taller than the public Brief screenshot. The field columns and their 32px–358px outer bounds match.
+- The Quick Entry phone properties now wrap by the space their labels need. Across 80 checks the eight styles retained readable controls, including Sera at a real 32px browser default font. The historical 72.25px Nova height difference was resolved by the measured spacing repair below; a fresh November 30 reference and current-source check confirms 661px at 390px and 621px at 1440px on both foundations. The field columns and their 32px–358px outer bounds match.
 - After the Procedure Mix repair, both foundations retained four legible ticks at 320px and 390px and all eight at 1440px. In all three viewports keyboard users could read every category and both fixture values. The chart uses the same colors and names in its legend and tooltip.
 - The gallery contained 21 templates but the header and sidebar on the home page both displayed 18. The navigation badges now read the same catalog as the gallery.
 - On the public Roster dashboard, pressing Enter on Time reveals links to Time off and Timesheets. The dashboard stays on screen until a child is chosen. The same action in both local foundations went directly to Team calendar and offered neither destination. The calendar remains an existing local workflow with its own date and event coverage.
