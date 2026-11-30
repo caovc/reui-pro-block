@@ -1,6 +1,6 @@
 # Local implementation and public reference checklist
 
-Updated 2026-11-23 from `src/data/catalog.json`. The local catalog has 688 blocks across 79 categories and 7 groups, including Bricklane's historical Deploy Board. The template catalog contains 23 workspaces as of 2026-11-30. See the current public catalog comparison in the [development and verification record](plans/continuous-replication-execution.md).
+Updated 2026-11-23 from `src/data/catalog.json`. The local catalog has 688 blocks across 79 categories and 7 groups, including Bricklane's historical Deploy Board. The template catalog contains 24 workspaces as of 2026-11-30. See the current public catalog comparison in the [development and verification record](plans/continuous-replication-execution.md).
 
 The 2026-11-02 audit found the same 672 block IDs in the sitemap, public metadata and all 79 category pages. The local snapshot matched all 672 IDs and short titles and included Bricklane's historical `solution-dev-ops-7` (Deploy Board). The November 11 update tracks the additions and the new Prospect Database route. [Update plan](plans/2026-11-11-catalog-update.md)
 

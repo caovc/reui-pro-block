@@ -1,0 +1,912 @@
+.golf-club-page {
+  position: absolute;
+  z-index: 5;
+  inset: 140px 24px 24px 84px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--foreground);
+  font-size: 14px;
+}
+.golf-club-layout {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: 44px minmax(0, 1fr);
+  gap: 20px 12px;
+}
+.golf-club-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+}
+.golf-club-title h1 {
+  flex: none;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.golf-club-title p {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 24px;
+}
+.golf-club-title p span,
+.golf-club-footer > span {
+  padding-inline: 5px;
+}
+.golf-club-title p .golf-club-meta-unit {
+  display: inline-block;
+  padding: 0;
+  white-space: nowrap;
+}
+.golf-club-tabs {
+  width: 100%;
+  height: 44px !important;
+  border-radius: 999px;
+  background: #102316cc;
+  padding: 4px;
+}
+.golf-club-tabs [data-slot="tabs-trigger"] {
+  height: 36px;
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 400;
+}
+.golf-club-tabs [aria-selected="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none;
+}
+.golf-club-content {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.golf-club-card {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #102316cc;
+  padding: 16px;
+  box-shadow: none;
+}
+.golf-club-card-body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.golf-club-card-body::before {
+  display: none;
+}
+.golf-club-tee-card,
+.golf-club-week {
+  height: 100%;
+}
+.golf-club-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.golf-club-search {
+  position: relative;
+  min-width: 180px;
+  flex: 1;
+}
+.golf-club-search > svg {
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  left: 12px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted-foreground);
+}
+.golf-club-search input {
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #07190e99;
+  padding-left: 34px;
+  font-size: 12px;
+}
+.golf-club-filter {
+  height: 32px;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #07190e77;
+  padding-inline: 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-club-filter strong {
+  color: var(--foreground);
+  font-weight: 400;
+}
+.golf-club-filter svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-club-add-player {
+  height: 32px;
+  margin-left: auto;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.golf-club-add-player svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-club-list-scroll {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  border-radius: 18px;
+  scrollbar-color: #ffffff25 transparent;
+  scrollbar-width: thin;
+}
+.golf-club-list-header {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #ffffff03;
+  padding: 4px 5px 4px 16px;
+}
+.golf-club-list-header h2,
+.golf-club-card-heading h2 {
+  flex: none;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-club-scopes {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #ffffff04;
+  scrollbar-width: none;
+  width: max-content;
+  max-width: calc(100% - 80px);
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.golf-club-scopes label {
+  display: flex;
+  min-height: 30px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding-inline: 10px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.golf-club-scopes label:has([aria-checked="true"]),
+.golf-club-scopes label:has(input:checked) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.golf-club-scopes label > span {
+  border-radius: 999px;
+  background: #ffffff13;
+  padding-inline: 4px;
+  font-size: 10px;
+}
+.golf-club-tee-row,
+.golf-club-column-headings {
+  display: grid;
+  grid-template-columns: 96px minmax(180px, 1.5fr) 96px 72px minmax(110px, 1fr) 128px;
+  align-items: center;
+}
+.golf-club-column-headings {
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  margin-inline: 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-tee-list,
+.golf-club-party,
+.golf-club-next-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.golf-club-hour,
+.golf-club-now {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 12px;
+  margin-inline: 16px;
+}
+.golf-club-hour time,
+.golf-club-now span {
+  flex: none;
+  border-radius: 999px;
+  background: #ffffff0c;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 16px;
+}
+.golf-club-hour i,
+.golf-club-now i {
+  height: 1px;
+  flex: 1;
+  border-top: 1px dashed #ffffff18;
+}
+.golf-club-hour small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-club-now span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.golf-club-now i {
+  border-color: #c8f44680;
+  border-style: solid;
+}
+.golf-club-tee-group {
+  border-bottom: 1px solid var(--border);
+  border-radius: 16px;
+  padding-inline: 16px;
+}
+.golf-club-tee-group[data-expanded="true"] {
+  background: #ffffff09;
+}
+.golf-club-tee-row {
+  min-height: 68px;
+}
+.golf-club-tee-time {
+  color: var(--muted-foreground);
+}
+.golf-club-tee-time time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.golf-club-tee-time small,
+.golf-club-group-name small,
+.golf-club-party small,
+.golf-club-next-list small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-group-name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding-right: 8px;
+  font-size: 12px;
+}
+.golf-club-group-name > div {
+  min-width: 0;
+}
+.golf-club-group-name strong {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 150px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.golf-club-group-name > div > span {
+  color: var(--muted-foreground);
+}
+.golf-club-avatar {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff17;
+  border-radius: 50%;
+  background: #ffffff0a;
+  color: var(--foreground);
+  font-size: 10px;
+}
+.golf-club-avatar-stack {
+  display: flex;
+  flex: none;
+  padding-left: 5px;
+}
+.golf-club-avatar-stack .golf-club-avatar {
+  width: 24px;
+  height: 24px;
+  border-color: #183020;
+  margin-left: -5px;
+  color: #142312;
+  font-size: 8px;
+}
+.golf-club-avatar-stack .golf-club-avatar-0 {
+  background: #ffe350;
+}
+.golf-club-avatar-stack .golf-club-avatar-1 {
+  background: #d2b9ff;
+}
+.golf-club-avatar-stack .golf-club-avatar-2 {
+  background: #79d8ff;
+}
+.golf-club-avatar-stack .golf-club-avatar-3 {
+  background: #ffa3b7;
+}
+.golf-club-avatar-stack .golf-club-avatar-4 {
+  background: #ffca84;
+}
+.golf-club-places,
+.golf-club-tee-caddies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-places > span {
+  display: flex;
+  gap: 3px;
+}
+.golf-club-places i {
+  width: 4px;
+  height: 14px;
+  border-radius: 3px;
+  background: #ffffff12;
+}
+.golf-club-places i[data-taken="true"] {
+  background: #bac5be;
+}
+.golf-club-tee-caddies svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-club-tee-status [data-slot="badge"],
+.golf-club-mobile-status,
+.golf-club-next-list [data-slot="badge"] {
+  border: 0;
+  border-radius: 999px;
+  background: #b3dc3a20;
+  padding: 2px 8px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-club-mobile-status {
+  display: none;
+}
+.golf-club-tee-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.golf-club-tee-actions button {
+  flex: none;
+  border-radius: 999px;
+}
+.golf-club-tee-actions button[data-size="icon-xs"] {
+  background: #ffffff08;
+}
+.golf-club-party {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-block: 16px;
+}
+.golf-club-party > li {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: #ffffff08;
+  padding: 10px 12px;
+}
+.golf-club-party > li > div {
+  min-width: 0;
+  flex: 1;
+}
+.golf-club-party a,
+.golf-club-party strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-club-party a:hover {
+  text-decoration: underline;
+}
+.golf-club-party .golf-club-open-place {
+  border: 1px dashed #ffffff20;
+  background: transparent;
+  padding: 0;
+}
+.golf-club-open-place button {
+  width: 100%;
+  min-height: 58px;
+  justify-content: flex-start;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-highlights {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: 2;
+  grid-row: 2;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.golf-club-highlights > .golf-club-card {
+  flex: none;
+}
+.golf-club-card-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.golf-club-card-heading > small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+}
+.golf-club-metrics > div {
+  min-width: 0;
+  min-height: 116px;
+  border-radius: 18px;
+  background: #ffffff06;
+  padding: 16px;
+}
+.golf-club-metrics dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-metrics dd {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 4px;
+  margin: 6px 0 0;
+  font-size: 28px;
+  line-height: 34px;
+}
+.golf-club-metrics dd small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 20px;
+}
+.golf-club-metrics dd:last-child {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-club-metrics dd > div {
+  min-width: 0;
+  max-width: 60px;
+  flex: 1;
+}
+.golf-club-metrics .golf-club-metric-wide {
+  grid-column: 1 / -1;
+}
+.golf-club-metric-wide dd > div {
+  max-width: none;
+  margin-left: auto;
+}
+.golf-club-lime {
+  color: var(--primary);
+}
+.golf-club-rose {
+  color: #ff9cac;
+}
+.golf-club-muted {
+  color: var(--muted-foreground);
+}
+.golf-club-next-list li {
+  display: flex;
+  min-height: 66px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.golf-club-next-list li:last-child {
+  border-bottom: 0;
+}
+.golf-club-next-list li > div {
+  min-width: 0;
+  flex: 1;
+}
+.golf-club-next-list strong {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.golf-club-next-list button {
+  flex: none;
+  border-radius: 999px;
+}
+.golf-club-hole-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff09;
+}
+.golf-club-footer {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-footer strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.golf-club-course-groups {
+  display: grid;
+  min-height: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  overflow-y: auto;
+}
+.golf-club-hole-timeline {
+  gap: 0;
+}
+.golf-club-hole-timeline [data-slot="timeline-item"] {
+  min-height: 68px;
+}
+.golf-club-hole-timeline [data-slot="timeline-content"] {
+  margin-left: 8px;
+}
+.golf-club-hole-timeline a {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.golf-club-hole-timeline strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-club-hole-timeline small,
+.golf-club-hole-timeline span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-week-grid {
+  min-height: 0;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+}
+.golf-club-week-grid table {
+  min-width: 850px;
+}
+.golf-club-week-grid td {
+  height: 76px;
+}
+.golf-club-week-grid td small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-club-week-cell {
+  display: flex;
+  width: 100%;
+  height: 58px;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 10px;
+  background: #c8f44610;
+  padding: 4px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.golf-club-week-cell:disabled {
+  opacity: 0.6;
+}
+.golf-club-dialog {
+  width: min(384px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  gap: 0;
+  overflow-y: auto;
+  border: 1px solid #ffffff17;
+  border-radius: 20px;
+  background: #0f1b14;
+  padding: 4px;
+  font-size: 12px;
+}
+.golf-club-dialog [data-slot="dialog-header"] {
+  border-radius: 16px;
+  background: #ffffff08;
+  padding: 10px 12px;
+}
+.golf-club-dialog [data-slot="dialog-title"] {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.golf-club-dialog [data-slot="dialog-description"] {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-club-dialog [data-slot="field-group"] {
+  gap: 16px;
+  padding: 12px;
+}
+.golf-club-dialog [data-slot="field"] {
+  gap: 6px;
+}
+.golf-club-dialog [data-slot="field-label"] {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-club-dialog [data-slot="select-trigger"],
+.golf-club-dialog input {
+  height: 36px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.golf-club-dialog [data-slot="dialog-footer"] {
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 6px;
+  border: 0;
+  border-radius: 16px;
+  margin: 0;
+  background: #ffffff08;
+  padding: 4px;
+}
+.golf-club-dialog [data-slot="dialog-footer"] button {
+  height: 32px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.golf-club-choices {
+  display: inline-flex;
+  width: fit-content;
+  gap: 0;
+  border-radius: 999px;
+  background: #ffffff05;
+  padding: 3px;
+}
+.golf-club-choices label {
+  min-width: 34px;
+  min-height: 32px;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.golf-club-choices label:has([aria-checked="true"]),
+.golf-club-choices label:has(input:checked) {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.golf-club-scopes [data-slot="radio-group-item"],
+.golf-club-choices [data-slot="radio-group-item"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+.golf-club-scopes label:has(:focus-visible),
+.golf-club-choices label:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.golf-club-tee-status [data-status="On the tee"],
+.golf-club-tee-status [data-status="Checked in"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.golf-club-tee-status [data-status="Booked"],
+.golf-club-tee-status [data-status="Finished"] {
+  background: #ffffff08;
+  color: var(--muted-foreground);
+}
+.golf-club-empty,
+.golf-club-error {
+  padding: 16px;
+  font-size: 12px;
+}
+.golf-club-error {
+  color: #ff9cac;
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .golf-club-layout {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  .golf-club-title {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .golf-club-title p {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .golf-club-scopes {
+    max-width: 100%;
+  }
+  .golf-club-list-header {
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 16px;
+    padding: 8px;
+  }
+  .golf-club-tee-row,
+  .golf-club-column-headings {
+    grid-template-columns: 80px minmax(130px, 1fr) 70px 60px 100px;
+  }
+  .golf-club-tee-status,
+  .golf-club-column-headings > span:nth-child(5) {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .golf-club-page {
+    inset: 76px 12px 12px;
+    overflow: hidden;
+  }
+  .golf-club-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .golf-club-title {
+    min-height: 76px;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .golf-club-title p {
+    max-width: 340px;
+    font-size: 14px;
+    line-height: 24px;
+  }
+  .golf-club-tabs {
+    flex: none;
+  }
+  .golf-club-content {
+    min-height: 0;
+    flex: 1;
+  }
+  .golf-club-highlights {
+    display: none;
+  }
+  .golf-club-search {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .golf-club-toolbar {
+    margin-bottom: 4px;
+  }
+  .golf-club-list-header {
+    min-height: 40px;
+    margin-bottom: 4px;
+  }
+  .golf-club-scopes {
+    display: none;
+  }
+  .golf-club-tee-row,
+  .golf-club-column-headings {
+    grid-template-columns: 80px minmax(0, 1fr) 56px;
+  }
+  .golf-club-tee-places,
+  .golf-club-tee-caddies,
+  .golf-club-tee-status,
+  .golf-club-stage,
+  .golf-club-column-headings > span:nth-child(3),
+  .golf-club-column-headings > span:nth-child(4),
+  .golf-club-column-headings > span:nth-child(5) {
+    display: none;
+  }
+  .golf-club-tee-time time {
+    font-size: 14px;
+  }
+  .golf-club-group-name {
+    gap: 8px;
+    padding-right: 0;
+  }
+  .golf-club-group-name strong {
+    max-width: 100px;
+  }
+  .golf-club-group-name small {
+    display: none;
+  }
+  .golf-club-avatar-stack .golf-club-avatar:not(:first-child) {
+    display: none;
+  }
+  .golf-club-group-name .golf-club-mobile-status {
+    display: table;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--primary);
+  }
+  .golf-club-group-name .golf-club-mobile-status[data-status="On the tee"],
+  .golf-club-group-name .golf-club-mobile-status[data-status="Checked in"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .golf-club-tee-actions {
+    gap: 4px;
+  }
+  .golf-club-tee-actions button {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    padding: 4px;
+  }
+  .golf-club-party {
+    grid-template-columns: 1fr;
+  }
+  .golf-club-hour small {
+    font-size: 10px;
+  }
+  .golf-club-course-groups {
+    display: flex;
+    max-height: 100%;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .golf-club-course-groups > .golf-club-card {
+    flex: none;
+  }
+}

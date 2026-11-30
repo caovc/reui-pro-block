@@ -1,6 +1,6 @@
 # Bricklane
 
-Independent implementations of **ReUI Pro Blocks and Templates**, built with React, TypeScript, Tailwind CSS and official open-source ReUI components. Bricklane uses an original logo, name and locally authored demo illustrations. The catalog includes **688 blocks across 79 categories and 7 groups**, including the historical Deploy Board, alongside **23 template workspaces**. See the [current catalog](docs/CATALOG.md) and [development and verification record](docs/plans/continuous-replication-execution.md).
+Independent implementations of **ReUI Pro Blocks and Templates**, built with React, TypeScript, Tailwind CSS and official open-source ReUI components. Bricklane uses an original logo, name and locally authored demo illustrations. The catalog includes **688 blocks across 79 categories and 7 groups**, including the historical Deploy Board, alongside **24 template workspaces**. See the [current catalog](docs/CATALOG.md) and [development and verification record](docs/plans/continuous-replication-execution.md).
 
 > Bricklane recreates the public previews using shared layout families. The repository contains the independent implementations and assets listed in the [provenance notes](THIRD_PARTY_NOTICES.md).
 
@@ -14,12 +14,12 @@ Independent implementations of **ReUI Pro Blocks and Templates**, built with Rea
 - Light/dark theme, preview accent and radius customization
 - Persistent favorites and hash deep links compatible with GitHub Pages
 - Stateful local demo interactions (no paid APIs or backend required)
-- 23 full-page template workspaces with category filters, search, live thumbnails, and direct routes at `#/templates/:id`
+- 24 full-page template workspaces with category filters, search, live thumbnails, and direct routes at `#/templates/:id`
 - Template source viewer and runnable ZIP exports, including the selected template family's local dependencies
 
 ## Templates
 
-Open `#/templates` from the top navigation or sidebar. The collection covers Robot Fleet, Merchant, Strata, Margin, Signal, Mesh, Flowly, Echo, Verve, Limelight, Manifest, Lucent, Overture, Atlas, Tempo, Miro, Cohort, Filespace, Roster, Pulse, Surge, Filebox and Flux. Each template opens in its own workspace. The preview toolbar provides a return link, source view, theme switch and public reference link.
+Open `#/templates` from the top navigation or sidebar. The collection covers Golf Robot Fleet, Robot Fleet, Merchant, Strata, Margin, Signal, Mesh, Flowly, Echo, Verve, Limelight, Manifest, Lucent, Overture, Atlas, Tempo, Miro, Cohort, Filespace, Roster, Pulse, Surge, Filebox and Flux. Each template opens in its own workspace. The preview toolbar provides a return link, source view, theme switch and public reference link.
 
 These are independent React implementations based on the public previews. They preserve the main visual structure and provide local demo interactions. They are not the original premium projects or complete replacements for their server-side features: authentication, AI responses, invitations, email delivery, and production data services require your own backend. Laravel/Next.js/TanStack server architecture is not reproduced.
 

@@ -687,6 +687,17 @@ export function templateImplementationTargets(template: {
     filebox: "drive",
   };
   const secondaryModules: Record<string, string[]> = {
+    "golf-robot-fleet": [
+      "golf-robot-fleet-operations",
+      "golf-robot-fleet-operations-requests",
+      "golf-robot-fleet-operations-robots",
+      "golf-robot-fleet-operations-course",
+      "golf-robot-fleet-club",
+      "golf-robot-fleet-club-tee-sheet",
+      "golf-robot-fleet-club-members",
+      "golf-robot-fleet-club-shop",
+      "golf-robot-fleet-admin",
+    ],
     "robot-fleet": [
       "robot-fleet-dashboard",
       "robot-fleet-missions",

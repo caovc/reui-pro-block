@@ -12,6 +12,17 @@ export interface TemplateMeta {
 }
 export const templates: TemplateMeta[] = [
   {
+    id: "golf-robot-fleet",
+    name: "Golf Robot Fleet",
+    category: "Dashboard",
+    subtitle: "Golf club operations",
+    description: "Coordinate course service, monitor holes and dispatch the club’s robot fleet.",
+    reference: "https://golf-robot-fleet.reui.io/",
+    family: "workflow",
+    standaloneEntry: true,
+    features: ["Course map", "Service requests", "Robot dispatch"],
+  },
+  {
     id: "robot-fleet",
     name: "Robot Fleet",
     category: "Dashboard",

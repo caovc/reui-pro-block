@@ -1,0 +1,885 @@
+.golf-shop-layout {
+  min-width: 0;
+}
+.golf-shop-main-card {
+  height: 100%;
+  overflow: hidden;
+}
+.golf-shop-main-scroll,
+.golf-shop-rows-scroll {
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff25 transparent;
+}
+.golf-shop-main-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Keep each section at its content height inside the scrolling sales column. */
+.golf-shop-main-scroll > .golf-shop-section {
+  flex: none;
+}
+.golf-shop-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+.golf-shop-main-card > .golf-club-card-body > .golf-shop-section {
+  flex: 1;
+}
+.golf-shop-section .golf-club-list-header {
+  flex: none;
+  min-height: 36px;
+  margin-bottom: 0;
+  padding: 0 4px 0 12px;
+}
+.golf-shop-section .golf-club-list-header .golf-shop-choices {
+  padding: 2px;
+}
+.golf-shop-section .golf-club-list-header button {
+  height: 32px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.golf-shop-section .golf-club-list-header button svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-shop-section small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-shop-footer {
+  flex: none;
+  border-radius: 999px;
+  background: #ffffff05;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 20px;
+}
+.golf-shop-footer strong {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.golf-shop-chart-key {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-left: auto;
+}
+.golf-shop-chart-key b {
+  color: var(--primary);
+  font-weight: 400;
+}
+.golf-shop-chart-stats {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  grid-template-rows: repeat(2, 22px);
+  grid-auto-flow: column;
+  padding: 4px 12px;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.golf-shop-chart-stats span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.golf-shop-chart-stats span:nth-child(3),
+.golf-shop-chart-stats span:nth-child(4) {
+  border-left: 1px dashed var(--border);
+  padding-left: 16px;
+}
+.golf-shop-chart-stats strong {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.golf-shop-chart-stats svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-shop-hour-chart {
+  position: relative;
+  flex: none;
+  height: 244px;
+  margin-inline: 8px;
+  padding-bottom: 22px;
+}
+.golf-shop-hour-chart [data-slot="chart"] {
+  width: 100%;
+  height: 222px;
+  aspect-ratio: auto;
+}
+.golf-shop-hour-buttons {
+  position: absolute;
+  inset: 8px 8px 0;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+}
+.golf-shop-hour-buttons button {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 11px;
+  cursor: pointer;
+}
+.golf-shop-hour-buttons button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.golf-shop-category-list {
+  display: grid;
+  gap: 10px;
+  padding: 0 12px;
+}
+.golf-shop-category-list li > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.golf-shop-category-list strong,
+.golf-shop-category-list b {
+  font-weight: 500;
+}
+.golf-shop-category-list span {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.golf-shop-category-track {
+  height: 4px;
+  background: #ffffff08;
+  border-radius: 9px;
+  margin-top: 5px;
+}
+.golf-shop-category-track span {
+  margin-left: 0;
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #91a396;
+}
+.golf-shop-sales-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+  gap: 12px;
+  min-height: 0;
+}
+.golf-shop-sales-list {
+  min-width: 0;
+  padding: 0 4px;
+}
+.golf-shop-sales-list > li:not(.golf-shop-now):not(.golf-shop-empty) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.golf-shop-now {
+  font-size: 11px;
+  margin: 0 8px 8px;
+  padding: 4px 8px;
+  width: fit-content;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.golf-shop-sale-row {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding: 10px 8px;
+  color: var(--foreground);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.golf-shop-sale-row[aria-pressed="true"] {
+  background: #ffffff07;
+}
+.golf-shop-sale-row time {
+  width: 60px;
+  flex: none;
+  line-height: 18px;
+}
+.golf-shop-sale-row > span:not(.golf-club-avatar):not([data-slot="badge"]) {
+  min-width: 0;
+  flex: 1;
+}
+.golf-shop-sale-row strong,
+.golf-shop-sale-detail strong {
+  display: block;
+  font-weight: 500;
+}
+.golf-shop-sale-row small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 18px;
+}
+.golf-shop-sale-row > b {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.golf-shop-sale-row [data-slot="badge"] {
+  display: none;
+}
+.golf-shop-sale-detail {
+  align-self: start;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #ffffff03;
+  padding: 12px;
+}
+.golf-shop-sale-detail header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.golf-shop-sale-detail h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 auto 0 0;
+}
+.golf-shop-customer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-block: 12px;
+}
+.golf-shop-sale-detail small {
+  display: block;
+  line-height: 17px;
+}
+.golf-shop-sale-detail dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  font-size: 12px;
+  padding: 12px 0;
+  border-block: 1px dashed var(--border);
+}
+.golf-shop-sale-detail dt {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+.golf-shop-sale-detail dd {
+  margin: 0;
+}
+.golf-shop-sale-detail li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding-block: 12px;
+  font-size: 12px;
+}
+.golf-shop-sale-detail li b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.golf-shop-sale-detail p {
+  margin: 0;
+  padding-top: 10px;
+  font-size: 12px;
+  border-top: 1px dashed var(--border);
+  color: var(--muted-foreground);
+}
+.golf-shop-desktop-scopes {
+  margin-left: auto;
+}
+.golf-shop-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 12px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-shop-group-heading > span:not([data-slot="badge"]) {
+  flex: 1;
+  border-top: 1px dashed var(--border);
+}
+.golf-shop-stock-columns,
+.golf-shop-stock-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px 64px 74px 86px 28px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+}
+.golf-shop-stock-columns {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.golf-shop-stock-row {
+  min-height: 56px;
+  font-size: 12px;
+}
+.golf-shop-stock-row > span:nth-child(2),
+.golf-shop-stock-row > strong,
+.golf-shop-stock-row > small {
+  text-align: right;
+}
+.golf-shop-stock-name {
+  min-width: 0;
+}
+.golf-shop-stock-name strong,
+.golf-shop-stock-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.golf-shop-stock-name strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-shop-stock-track {
+  height: 4px;
+  background: #ffffff08;
+  border-radius: 4px;
+}
+.golf-shop-stock-track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.golf-shop-low {
+  color: #facc15;
+}
+.golf-shop-out {
+  color: #ff8ba7;
+}
+.golf-shop-rental-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 120px auto 80px;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.golf-shop-rental-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-shop-rental-row small {
+  display: block;
+  line-height: 18px;
+}
+.golf-shop-rental-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.golf-shop-rental-player strong,
+.golf-shop-rental-due strong {
+  font-size: 12px;
+}
+.golf-shop-rental-phone {
+  display: none !important;
+}
+.golf-shop-rental-row button {
+  border-radius: 999px;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.golf-shop-icon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: #ffffff05;
+  color: var(--muted-foreground);
+}
+.golf-shop-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.golf-shop-highlights .golf-club-next-list {
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+.golf-shop-highlights .golf-club-next-list li > div {
+  min-width: 0;
+}
+.golf-shop-highlights .golf-club-next-list strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.golf-shop-highlights .golf-club-next-list button {
+  flex: none;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.golf-shop-highlights .golf-club-metrics dd {
+  display: flex;
+  font-size: 28px;
+  line-height: 34px;
+}
+.golf-shop-highlights .golf-club-metrics dd.golf-club-lime {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+.golf-shop-highlights .golf-club-metrics dd [data-slot="chart"] {
+  max-width: 70px;
+}
+.golf-shop-pro-switch {
+  display: none;
+}
+.golf-shop-lessons-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 6px;
+  padding-inline: 2px;
+}
+.golf-shop-lessons-table th:first-child {
+  width: 56px;
+}
+.golf-shop-lessons-table th {
+  padding: 4px;
+  font-weight: 400;
+  text-align: left;
+}
+.golf-shop-lessons-table thead th {
+  padding: 0 4px 4px;
+  vertical-align: top;
+}
+.golf-shop-lessons-table th strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-shop-lessons-table th small {
+  display: block;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+.golf-shop-lessons-table tbody th {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-shop-lessons-table tr[data-current="true"] th,
+.golf-shop-lessons-table tr[data-current="true"] th small {
+  color: var(--primary);
+}
+/* The public lesson book uses 56px cards separated by 6px. */
+.golf-shop-lessons-table td {
+  height: 56px;
+  padding: 0;
+}
+.golf-shop-lesson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 56px;
+  border-radius: 16px;
+  background: #ffffff05;
+  padding: 10px;
+}
+.golf-shop-lesson > div {
+  min-width: 0;
+  flex: 1;
+}
+.golf-shop-lesson strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.golf-shop-lesson small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.golf-shop-lesson[data-status="Completed"] {
+  opacity: 0.65;
+}
+.golf-shop-lessons-table tr[data-current="true"] .golf-shop-lesson {
+  border: 1px solid #c8f54266;
+}
+.golf-shop-open-hour {
+  display: flex;
+  width: 100%;
+  height: 56px;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.golf-shop-open-hour svg {
+  width: 14px;
+  height: 14px;
+}
+.golf-shop-not-booked {
+  padding: 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+.golf-shop-empty {
+  padding: 20px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.golf-shop-error {
+  margin: 0;
+  font-size: 12px;
+  color: #ff8ba7;
+}
+.golf-shop-dialog {
+  width: min(480px, calc(100vw - 32px));
+}
+.golf-shop-sale-dialog {
+  width: min(608px, calc(100vw - 32px));
+}
+.golf-shop-dialog form {
+  min-width: 0;
+}
+.golf-shop-dialog [data-slot="dialog-description"] {
+  margin-top: 8px;
+}
+.golf-shop-form-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.golf-shop-choices {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.golf-shop-choices label {
+  flex: none;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.golf-shop-shelf-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.golf-shop-shelf-heading > span {
+  flex: none;
+}
+.golf-shop-sale-picker li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.golf-shop-sale-picker li:nth-child(even) {
+  background: #ffffff03;
+}
+.golf-shop-sale-picker li > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.golf-shop-sale-picker strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-shop-sale-picker small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-shop-sale-picker [data-slot="number-field"] {
+  width: 80px;
+  flex: none;
+}
+.golf-shop-sale-picker [data-slot="number-field-group"] {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  height: 30px;
+  gap: 0;
+}
+.golf-shop-sale-picker [data-slot="number-field-input"] {
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+}
+.golf-shop-sale-picker [data-slot="number-field-increment"],
+.golf-shop-sale-picker [data-slot="number-field-decrement"] {
+  width: 24px;
+  min-width: 24px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  padding: 2px;
+}
+.golf-shop-sale-picker svg {
+  width: 12px;
+  height: 12px;
+}
+.golf-shop-cart {
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+.golf-shop-cart p {
+  margin: 0 0 10px;
+}
+.golf-shop-cart li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 24px;
+}
+.golf-shop-cart li strong {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.golf-shop-dialog [data-slot="dialog-footer"] > p {
+  flex: 1;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  padding-inline: 8px;
+  line-height: 16px;
+}
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .golf-shop-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .golf-shop-rental-row {
+    grid-template-columns: 120px minmax(0, 1fr) 80px;
+  }
+  .golf-shop-rental-due,
+  .golf-shop-rental-badge {
+    display: none;
+  }
+  .golf-shop-sales-layout {
+    grid-template-columns: 1fr;
+  }
+  .golf-shop-stock-columns,
+  .golf-shop-stock-row {
+    grid-template-columns: minmax(0, 1fr) 46px 48px 54px 48px 24px;
+    gap: 8px;
+  }
+}
+@media (max-width: 1023px) {
+  .golf-shop-page {
+    overflow-y: auto;
+  }
+  .golf-shop-layout {
+    flex: none;
+    min-height: 100%;
+  }
+  .golf-shop-page .golf-club-title p {
+    line-height: 22px;
+  }
+  .golf-shop-page .golf-club-title {
+    min-height: 52px;
+    gap: 6px;
+  }
+  .golf-shop-content {
+    flex: none;
+    overflow: visible;
+  }
+  .golf-shop-main-card {
+    height: auto;
+    padding: 16px;
+  }
+  .golf-shop-main-scroll,
+  .golf-shop-rows-scroll {
+    overflow: visible;
+  }
+  .golf-shop-main-card > .golf-club-card-body > .golf-shop-section {
+    flex: none;
+  }
+  .golf-shop-main-scroll {
+    gap: 20px;
+  }
+  .golf-shop-section {
+    gap: 12px;
+  }
+  .golf-shop-desktop-scopes,
+  .golf-shop-chart-key,
+  .golf-shop-desktop-book {
+    display: none !important;
+  }
+  .golf-shop-hour-chart {
+    height: 220px;
+    margin-inline: 8px;
+  }
+  .golf-shop-hour-chart [data-slot="chart"] {
+    height: 220px;
+  }
+  .golf-shop-hour-buttons {
+    inset: 8px 8px 22px;
+  }
+  .golf-shop-hour-buttons button > span:not(.sr-only) {
+    display: none;
+  }
+  .golf-shop-chart-stats {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 24px);
+    grid-auto-flow: row;
+    gap: 4px;
+  }
+  .golf-shop-chart-stats span:nth-child(3),
+  .golf-shop-chart-stats span:nth-child(4) {
+    border: 0;
+    padding-left: 0;
+  }
+  .golf-shop-footer {
+    border-radius: 18px;
+  }
+  .golf-shop-sales-layout {
+    grid-template-columns: 1fr;
+  }
+  .golf-shop-sale-row {
+    gap: 8px;
+  }
+  .golf-shop-sale-row .golf-club-avatar {
+    display: none;
+  }
+  .golf-shop-sale-row time {
+    width: 52px;
+  }
+  .golf-shop-stock-columns,
+  .golf-shop-stock-row {
+    grid-template-columns: minmax(0, 1fr) 46px 48px 24px;
+    gap: 10px;
+  }
+  .golf-shop-stock-columns > span:nth-child(3),
+  .golf-shop-stock-columns > span:nth-child(5),
+  .golf-shop-stock-columns > span:nth-child(6),
+  .golf-shop-stock-row > .golf-shop-stock-track,
+  .golf-shop-stock-row > small {
+    display: none;
+  }
+  .golf-shop-stock-row {
+    min-height: 56px;
+  }
+  .golf-shop-stock-row > span:nth-child(2) {
+    text-align: right;
+  }
+  .golf-shop-stock-row > .golf-shop-stock-name {
+    display: block;
+  }
+  .golf-shop-rental-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 58px;
+  }
+  .golf-shop-rental-player,
+  .golf-shop-rental-due,
+  .golf-shop-rental-badge,
+  .golf-shop-rental-desktop {
+    display: none !important;
+  }
+  .golf-shop-rental-phone {
+    display: block !important;
+  }
+  .golf-shop-rental-phone {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .golf-shop-rental-row > div:first-child {
+    min-width: 0;
+  }
+  .golf-shop-pro-switch {
+    display: block;
+  }
+  .golf-shop-pro-switch > .golf-shop-choices {
+    display: flex;
+    width: fit-content;
+    padding: 2px;
+  }
+  .golf-shop-lessons-table [data-mobile-active="false"] {
+    display: none;
+  }
+  .golf-shop-lessons-table th small {
+    font-size: 11px;
+  }
+  .golf-shop-form-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .golf-shop-shelf-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .golf-shop-sale-picker li {
+    padding-inline: 0;
+  }
+  .golf-shop-dialog [data-slot="dialog-footer"] {
+    flex-wrap: wrap;
+  }
+  .golf-shop-dialog [data-slot="dialog-footer"] > p {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+  .golf-shop-highlights {
+    display: flex;
+    flex: none;
+  }
+  .golf-shop-highlights .golf-club-card {
+    flex: none;
+  }
+  .golf-shop-highlights .golf-club-next-list {
+    overflow: visible;
+  }
+  .golf-shop-highlights .golf-club-metrics dd {
+    font-size: 28px;
+  }
+  .golf-shop-highlights .golf-club-metrics dd.golf-club-lime {
+    font-size: 12px;
+  }
+}

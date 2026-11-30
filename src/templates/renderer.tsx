@@ -10,6 +10,7 @@ const Strata = lazy(() => import("./workflow/strata"));
 const Signal = lazy(() => import("./workflow/signal"));
 const Margin = lazy(() => import("./workflow/margin"));
 const dedicatedTemplates: Partial<Record<string, ComponentType>> = {
+  "golf-robot-fleet": lazy(() => import("./workflow/golf-robot-fleet")),
   "robot-fleet": lazy(() => import("./workflow/robot-fleet")),
   merchant: lazy(() => import("./business/merchant")),
   strata: Strata,

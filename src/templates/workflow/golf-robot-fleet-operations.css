@@ -1,0 +1,1492 @@
+.golf-ops {
+  position: absolute;
+  z-index: 5;
+  inset: 140px 24px 24px 84px;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--foreground);
+}
+.golf-ops-layout {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: 44px minmax(0, 1fr);
+  gap: 20px 12px;
+}
+.golf-ops-heading {
+  padding-inline: 16px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.golf-ops-heading h1 {
+  flex: none;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 30px;
+}
+.golf-ops-heading p {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.golf-ops-heading a,
+.golf-ops-panel a,
+.golf-ops-request-expanded a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.golf-ops a:hover {
+  color: var(--primary);
+}
+.golf-ops svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.golf-ops-tabs {
+  width: 100%;
+  height: 44px !important;
+  gap: 2px;
+  border-radius: 999px;
+  background: #102316cc;
+  padding: 4px;
+}
+.golf-ops-tabs [data-slot="tabs-trigger"] {
+  height: 36px;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.golf-ops-tabs [aria-selected="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none;
+}
+.golf-ops-content,
+.golf-ops-aside {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  border-radius: 22px;
+  scrollbar-color: #ffffff25 transparent;
+  scrollbar-width: thin;
+}
+.golf-ops-content {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+}
+.golf-ops-aside {
+  grid-column: 2;
+  grid-row: 2;
+}
+.golf-ops-aside > button {
+  flex: none;
+  margin-top: auto;
+}
+.golf-ops-panel.golf-panel {
+  flex: none;
+  border: 0;
+  border-radius: 22px;
+  background: #102316cc;
+  padding: 16px;
+  box-shadow: none;
+}
+.golf-ops-panel > [data-slot="frame-panel"] {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.golf-ops-panel > [data-slot="frame-panel"]::before {
+  display: none;
+}
+.golf-ops-panel-heading {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.golf-ops-panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.35px;
+}
+.golf-ops h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-ops p {
+  margin-block: 0;
+}
+.golf-ops small,
+.golf-ops-muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+.golf-ops-content .golf-ops-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.golf-ops-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.golf-ops-metric > span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-metric strong {
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+.golf-ops-metric small {
+  display: block;
+}
+.golf-ops-badge {
+  width: fit-content;
+  max-width: 100%;
+  flex: none;
+  gap: 4px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: #bfd6bf0b;
+  padding: 3px 8px;
+  color: #b3c2b6;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: normal;
+}
+.golf-ops-badge-good {
+  background: #bcd95315;
+  color: #cee480;
+}
+.golf-ops-badge-late {
+  background: #e8c06b18;
+  color: #e4c888;
+}
+.golf-ops-badge-bad {
+  background: #f09c9015;
+  color: #efb3a8;
+}
+.golf-ops-toolbar,
+.golf-ops-choices {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.golf-ops-toolbar > .golf-accent:last-child {
+  margin-left: auto;
+}
+.golf-ops-toolbar button,
+.golf-ops-choices button,
+.golf-ops-panel-heading button,
+.golf-ops-open {
+  min-height: 30px;
+  height: auto;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-choices {
+  gap: 4px;
+}
+.golf-ops-choices button {
+  color: var(--muted-foreground);
+}
+.golf-ops-choices [aria-pressed="true"] {
+  background: #ffffff0c;
+  color: var(--foreground);
+}
+.golf-ops-filter {
+  border: 0;
+  background: #06170b77;
+  color: var(--muted-foreground);
+}
+.golf-ops-filter strong {
+  color: var(--foreground);
+  font-weight: 400;
+}
+.golf-ops-search {
+  position: relative;
+  display: block;
+  min-width: 160px;
+  flex: 1;
+}
+.golf-ops-search > svg {
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  color: var(--muted-foreground);
+}
+.golf-ops-search input {
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: #07190e99;
+  padding-left: 36px;
+  font-size: 12px;
+}
+.golf-ops-footnote,
+.golf-ops-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-footnote a,
+.golf-ops-footer button {
+  margin-left: auto;
+}
+.golf-ops-point-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 16px;
+}
+.golf-ops-point {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #07190e55;
+  padding: 14px;
+}
+.golf-ops-point header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.golf-ops-point strong {
+  font-weight: 400;
+}
+.golf-ops-point > small {
+  display: block;
+  margin-block: 4px 16px;
+}
+.golf-ops-point-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.golf-ops-point-metrics > div {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+}
+.golf-ops-point-metrics span {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-ops-point-metrics strong {
+  text-align: right;
+  font-size: 12px;
+}
+.golf-ops-point p {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-list {
+  display: flex;
+  flex-direction: column;
+}
+.golf-ops-request-row + .golf-ops-request-row,
+.golf-ops-linked-row + .golf-ops-linked-row {
+  border-top: 1px solid var(--border);
+}
+.golf-ops-request-line {
+  display: grid;
+  min-height: 84px;
+  grid-template-columns: 24px minmax(110px, 1.5fr) auto minmax(100px, 1fr) 65px 65px 60px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+}
+.golf-ops-request-line > a:not(.golf-ops-open),
+.golf-ops-request-line > span:not(.golf-ops-badge) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 12px;
+}
+.golf-ops-request-line strong {
+  font-size: 14px;
+  font-weight: 400;
+}
+.golf-ops-expand {
+  width: 24px;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  color: var(--muted-foreground);
+}
+.golf-ops-expand[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.golf-ops-request-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 12px 20px 34px;
+}
+.golf-ops-steps {
+  width: 100%;
+  gap: 4px;
+  padding-block: 8px;
+}
+.golf-ops-steps [data-slot="stepper-item"] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.golf-ops-steps [data-slot="stepper-indicator"] {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  font-size: 11px;
+}
+.golf-ops-steps [data-slot="stepper-title"] {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-steps [data-slot="stepper-description"] {
+  min-height: 16px;
+  font-size: 11px;
+}
+.golf-ops-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+.golf-ops-detail-grid > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.golf-ops-detail-grid span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-detail-grid strong {
+  font-weight: 400;
+}
+.golf-ops-order-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-block: 1px solid var(--border);
+  padding-block: 16px;
+}
+.golf-ops-order-line strong {
+  font-weight: 400;
+}
+.golf-ops-order-line > span:last-child {
+  margin-left: auto;
+}
+.golf-ops-linked-row {
+  display: flex !important;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+}
+.golf-ops-linked-row > span:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+.golf-ops-linked-row strong {
+  font-size: 13px;
+  font-weight: 400;
+}
+.golf-ops-linked-row > span:not(:first-child) {
+  flex: none;
+  font-size: 12px;
+}
+.golf-ops-dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  font-size: 12px;
+}
+.golf-ops-dl dt {
+  color: var(--muted-foreground);
+}
+.golf-ops-dl dd {
+  margin: 0;
+  text-align: right;
+}
+.golf-ops-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 1px solid #a5c17d33;
+  padding-left: 20px;
+}
+.golf-ops-week-bars {
+  display: flex;
+  height: 210px;
+  align-items: flex-end;
+  gap: 16px;
+}
+.golf-history-matrix {
+  display: flex;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+.golf-history-matrix > button {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0;
+  color: var(--foreground);
+  font: inherit;
+}
+.golf-history-matrix svg {
+  width: 100%;
+  max-width: 56px;
+  height: 210px;
+}
+.golf-history-matrix strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.golf-history-matrix span {
+  font-size: 12px;
+}
+.golf-history-matrix small {
+  font-size: 11px;
+}
+.golf-ops-history-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.golf-ops-top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+.golf-ops-top-item > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+.golf-ops-top-item strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-top-item > span {
+  min-width: 45px;
+  text-align: right;
+}
+.golf-ops-top-item small {
+  display: block;
+  font-size: 11px;
+}
+.golf-ops-top-item [data-slot="progress-indicator"] {
+  background: #b4c2b7;
+}
+.golf-ops-kind-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.golf-ops-kind-table th {
+  font-weight: 400;
+  text-align: left;
+}
+.golf-ops-kind-table thead {
+  color: var(--muted-foreground);
+}
+.golf-ops-kind-table td {
+  text-align: right;
+}
+.golf-ops-kind-table tr {
+  height: 48px;
+  border-bottom: 1px solid var(--border);
+}
+.golf-ops-week-bars button {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+.golf-ops-week-bars button > span {
+  width: 100%;
+  max-width: 70px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(#b7d874bb, #71935555);
+}
+.golf-ops-week-bars strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-menu-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-block: 12px;
+  font-size: 16px;
+}
+.golf-ops-menu-row {
+  display: grid;
+  min-height: 90px;
+  grid-template-columns: minmax(160px, 2fr) repeat(4, minmax(52px, 1fr)) 32px;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+  padding-block: 12px;
+}
+.golf-ops-menu-row > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.golf-ops-menu-row > div:first-child > button {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+}
+.golf-ops-menu-row small {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.golf-ops-menu-row > span {
+  font-size: 16px;
+}
+.golf-ops-robot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 16px;
+}
+.golf-ops-robot-card {
+  display: flex !important;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 12px !important;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #06180b4d;
+  padding: 16px;
+}
+.golf-ops-robot-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.golf-ops-robot-card header > div {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+.golf-ops-robot-card strong {
+  font-size: 15px;
+  font-weight: 400;
+}
+.golf-ops-robot-card p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-robot-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffffff08;
+}
+.golf-ops-robot-task {
+  min-height: 34px;
+}
+.golf-ops [data-slot="progress"] {
+  gap: 5px;
+}
+.golf-ops [data-slot="progress"] > span {
+  width: 100%;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-align: right;
+}
+.golf-ops [data-slot="progress-track"] {
+  height: 3px;
+  background: #ffffff0d;
+}
+.golf-ops-bay-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.golf-ops-bay {
+  display: flex;
+  min-height: 166px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed #ffffff1c;
+  border-radius: 14px;
+  padding: 12px 7px;
+  text-align: center;
+}
+.golf-ops-bay.occupied {
+  border-style: solid;
+  background: #ffffff04;
+}
+.golf-ops-bay > span:first-child {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-ops-bay > a {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 12px;
+}
+.golf-ops-bay > small {
+  font-size: 10px;
+}
+.golf-ops-bay [data-slot="progress"] {
+  width: 100%;
+}
+.golf-ops-bay button {
+  height: 24px;
+  margin-top: auto;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.golf-ops-battery-chart {
+  min-width: 0;
+  height: 180px;
+}
+.golf-ops-battery-chart > div {
+  height: 180px !important;
+}
+.golf-ops-care-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.golf-ops-care-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #06180b44;
+  padding: 16px;
+}
+.golf-ops-care-list header,
+.golf-ops-care-list footer,
+.golf-ops-care-issue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.golf-ops-care-list header > a {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.golf-ops-care-list footer {
+  margin-top: auto;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-ops-care-list footer > span {
+  flex: 1;
+}
+.golf-ops-care-list footer button {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.golf-ops-care-issue {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.golf-ops-care-issue > div {
+  flex: 1;
+}
+.golf-ops-course-map {
+  position: relative;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  border-radius: 14px;
+  background-position: center;
+  background-size: 100% 100%;
+}
+.golf-ops-course-map > button {
+  position: absolute;
+  display: grid;
+  width: 25px;
+  min-width: 0;
+  height: 25px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #dff6d288;
+  border-radius: 50%;
+  background: #c8f446;
+  padding: 0;
+  color: #10220b;
+  font-size: 11px;
+  font-weight: 500;
+}
+.golf-ops-course-map > button.restricted {
+  border-color: #e8b978;
+  background: #edc278;
+}
+.golf-ops-pin-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.golf-ops-pin-grid > button {
+  display: flex;
+  height: auto;
+  min-height: 110px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #07190e44;
+  padding: 12px;
+  text-align: left;
+}
+.golf-ops-pin-grid > button > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.golf-ops-pin-grid strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-pin-grid small {
+  font-size: 10px;
+}
+.golf-ops-pin-grid > button > svg {
+  display: none;
+}
+.golf-ops-pin-hole {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #c8f44615;
+  color: var(--primary);
+  font-size: 12px;
+}
+.golf-ops-closure-list {
+  display: flex;
+  flex-direction: column;
+}
+.golf-ops-closure-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 14px;
+}
+.golf-ops-closure-list article + article {
+  border-top: 1px solid var(--border);
+}
+.golf-ops-closure-list header,
+.golf-ops-closure-list footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.golf-ops-closure-list header button {
+  height: auto;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+}
+.golf-ops-closure-list p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-closure-list footer button {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.golf-ops-weather {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 8px;
+}
+.golf-ops-weather > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+}
+.golf-ops-weather svg {
+  color: #adbaa0;
+}
+.golf-ops-weather strong {
+  font-size: 20px;
+  font-weight: 400;
+}
+.golf-ops-gantt {
+  height: 510px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.golf-ops-gantt > [data-slot="gantt"] {
+  height: 100%;
+  background: #07190e44;
+  font-size: 11px;
+}
+.golf-ops-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.golf-ops-hole-range {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+  gap: 4px;
+}
+.golf-ops-hole-range span {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff05;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.golf-ops-hole-range [data-active="true"] {
+  background: #c8f44622;
+  color: var(--primary);
+}
+.golf-ops-ground-robot {
+  display: flex !important;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+}
+.golf-ops-ground-robot > span:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+.golf-ops-ground-robot strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.golf-ops-ground-robot > span {
+  font-size: 11px;
+}
+.golf-ops-work-list article {
+  position: relative;
+  padding: 14px 0;
+}
+.golf-ops-work-list article + article {
+  border-top: 1px solid var(--border);
+}
+.golf-ops-work-list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 90px;
+}
+.golf-ops-work-list header button {
+  height: auto;
+  padding: 0;
+  text-align: left;
+  white-space: normal;
+}
+.golf-ops-work-list article > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.golf-ops-work-list article > button {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.golf-ops-work-list blockquote {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-holes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.golf-ops-holes-grid .golf-ops-panel {
+  padding: 14px;
+}
+.golf-ops-holes-grid .golf-ops-panel-heading {
+  align-items: flex-start;
+}
+.golf-ops-holes-grid h2 {
+  font-size: 16px;
+}
+.golf-ops-hole-stat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.golf-ops-hole-stat .golf-ops-metric strong {
+  font-size: 22px;
+}
+.golf-ops-holes-grid button {
+  height: auto;
+  justify-content: flex-start;
+  padding: 0;
+  font-size: 12px;
+}
+.golf-ops-holes-grid p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-ops-empty {
+  padding: 32px 16px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.golf-ops-error {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  border: 1px solid #d99d8055;
+  border-radius: 12px;
+  background: #332318;
+  padding: 10px 14px;
+  color: #edc5b1;
+}
+.golf-ops-error button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.golf-ops-dialog.golf-dialog {
+  max-height: min(90dvh, 850px);
+  overflow-y: auto;
+  background: #112519;
+  color: #edf3ee;
+}
+.golf-ops-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.golf-ops-form-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.golf-ops-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.golf-ops-field > span,
+.golf-ops-field > label {
+  font-size: 13px;
+  font-weight: 400;
+}
+.golf-ops-field [data-slot="select-trigger"],
+.golf-ops-field > input,
+.golf-ops-field > button {
+  width: 100%;
+  min-height: 36px;
+  border-color: #ffffff1c;
+  border-radius: 8px;
+  background: #07170e77;
+  color: #edf3ee;
+}
+.golf-ops-field [data-slot="number-field-group"] {
+  border-color: #ffffff1c;
+  background: #07170e77;
+  color: #edf3ee;
+}
+.golf-ops-form fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.golf-ops-form legend {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.golf-ops-form label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.golf-ops-form footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.golf-ops-form-error {
+  border: 1px solid #d99d8055;
+  border-radius: 8px;
+  background: #332318;
+  padding: 10px;
+  color: #edc5b1;
+  font-size: 13px;
+}
+
+.golf-ops-panel-heading {
+  border: 1px solid #ffffff05;
+  border-radius: 999px;
+  background: #ffffff03;
+  padding: 6px 12px;
+}
+.golf-ops-panel-heading h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.golf-ops-point {
+  background: #ffffff09;
+  border: 0;
+  min-height: 166px;
+  padding: 16px;
+}
+.golf-ops-point header {
+  justify-content: space-between;
+}
+.golf-ops-point-metrics [data-slot="progress"] {
+  display: block;
+  width: 100%;
+}
+.golf-ops-point-metrics [data-slot="progress-track"] {
+  height: 4px;
+}
+.golf-ops-point-metrics > div:first-child [data-slot="progress-indicator"] {
+  background: #b8c2b9;
+}
+.golf-ops-point-metrics .slow [data-slot="progress-indicator"] {
+  background: #e4c054;
+}
+.golf-ops-point > small {
+  margin-bottom: 20px;
+}
+.golf-ops-robot-card {
+  background: #ffffff09;
+  border: 0;
+  gap: 12px !important;
+}
+.golf-ops-robot-card header > div {
+  gap: 5px;
+}
+.golf-ops-robot-card header > div > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.golf-ops-robot-card header p {
+  margin: 0;
+  font-size: 11px;
+}
+.golf-ops-robot-card header .golf-ops-badge {
+  align-self: flex-start;
+}
+.golf-ops-robot-bottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px dashed #ffffff13;
+  padding-top: 12px;
+}
+.golf-ops-robot-task {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.golf-ops-robot-bottom [data-slot="progress"] {
+  display: flex;
+  width: 66px;
+  flex: none;
+  flex-direction: column-reverse;
+}
+.golf-ops-aside .golf-ops-metric {
+  border-radius: 20px;
+  background: #ffffff06;
+  padding: 16px;
+}
+
+@media (max-width: 1240px) and (min-width: 1024px) {
+  .golf-ops-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .golf-ops-request-line {
+    grid-template-columns: 20px minmax(100px, 1fr) auto 66px;
+  }
+  .golf-ops-request-line > span:not(.golf-ops-badge) {
+    display: none;
+  }
+  .golf-ops-robot-grid,
+  .golf-ops-point-grid {
+    grid-template-columns: 1fr;
+  }
+  .golf-ops-pin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .golf-ops-bay-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .golf-ops-menu-row {
+    grid-template-columns: minmax(100px, 2fr) repeat(2, minmax(45px, 1fr)) 32px;
+  }
+  .golf-ops-menu-sold,
+  .golf-ops-menu-revenue {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .golf-history-matrix {
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .golf-history-matrix svg {
+    height: 180px;
+  }
+  .golf-history-matrix strong {
+    font-size: 12px;
+  }
+  .golf-history-matrix small {
+    font-size: 9px;
+  }
+  .golf-ops-history-breakdown {
+    grid-template-columns: 1fr;
+  }
+  .golf-ops {
+    position: absolute;
+    inset: 76px 0 0;
+    min-height: 0;
+    gap: 10px;
+    overflow-y: auto;
+    padding: 12px 12px 40px;
+  }
+  .golf-ops-layout {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .golf-ops-heading {
+    min-height: 42px;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-inline: 4px;
+  }
+  .golf-ops-heading h1 {
+    font-size: 22px;
+  }
+  .golf-ops-heading p {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 11px;
+    white-space: normal;
+  }
+  .golf-ops-tabs {
+    flex: none;
+  }
+  .golf-ops-content,
+  .golf-ops-aside {
+    overflow: visible;
+  }
+  .golf-ops-content {
+    gap: 12px;
+  }
+  .golf-ops-aside {
+    gap: 12px;
+  }
+  .golf-ops-panel.golf-panel {
+    border-radius: 20px;
+    padding: 14px;
+  }
+  .golf-ops-panel-heading h2 {
+    font-size: 17px;
+  }
+  .golf-ops-panel > [data-slot="frame-panel"] {
+    gap: 14px;
+  }
+  .golf-ops-point-grid {
+    grid-template-columns: 1fr;
+  }
+  .golf-ops-point {
+    padding: 12px;
+  }
+  .golf-ops-point header {
+    align-items: center;
+    flex-direction: row;
+  }
+  .golf-ops-point header > strong {
+    font-size: 12px;
+  }
+  .golf-ops-point-metrics strong {
+    font-size: 12px;
+  }
+  .golf-ops-footnote a {
+    margin-left: 0;
+  }
+  .golf-ops-content .golf-ops-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .golf-ops-request-line {
+    min-height: 106px;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 6px 8px;
+  }
+  .golf-ops-request-line > .golf-ops-request-member {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .golf-ops-request-line > span:not(.golf-ops-request-member):not(.golf-ops-badge) {
+    display: none;
+  }
+  .golf-ops-request-line > button:last-child,
+  .golf-ops-request-line > a:last-child {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .golf-ops-request-line strong {
+    font-size: 13px;
+  }
+  .golf-ops-request-expanded {
+    padding-inline: 0;
+  }
+  .golf-ops-steps [data-slot="stepper-title"] {
+    font-size: 10px;
+  }
+  .golf-ops-steps [data-slot="stepper-description"] {
+    font-size: 9px;
+  }
+  .golf-ops-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .golf-ops-linked-row {
+    gap: 8px;
+  }
+  .golf-ops-linked-row > .golf-ops-badge {
+    max-width: 78px;
+    font-size: 10px;
+  }
+  .golf-ops-week-bars {
+    height: 180px;
+    gap: 10px;
+  }
+  .golf-ops-menu-row {
+    grid-template-columns: minmax(110px, 1fr) 50px 50px 28px;
+    gap: 10px;
+  }
+  .golf-ops-menu-sold,
+  .golf-ops-menu-revenue {
+    display: none;
+  }
+  .golf-ops-menu-row > div:first-child > button {
+    font-size: 13px;
+  }
+  .golf-ops-menu-row > span {
+    font-size: 14px;
+  }
+  .golf-ops-robot-grid {
+    grid-template-columns: 1fr;
+  }
+  .golf-ops-robot-card {
+    padding: 12px;
+  }
+  .golf-ops-robot-card header {
+    gap: 7px;
+  }
+  .golf-ops-robot-card header > svg:last-child {
+    display: none;
+  }
+  .golf-ops-robot-card strong {
+    font-size: 13px;
+  }
+  .golf-ops-robot-card small {
+    font-size: 10px;
+  }
+  .golf-ops-robot-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .golf-ops-robot-task {
+    min-height: 0;
+  }
+  .golf-ops-bay-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .golf-ops-care-list {
+    grid-template-columns: 1fr;
+  }
+  .golf-ops-course-map {
+    aspect-ratio: 1.55;
+  }
+  .golf-ops-course-map > button {
+    width: 21px;
+    height: 21px;
+    font-size: 10px;
+  }
+  .golf-ops-pin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .golf-ops-pin-grid > button {
+    min-height: 100px;
+    padding: 10px;
+  }
+  .golf-ops-holes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .golf-ops-holes-grid .golf-ops-panel {
+    padding: 12px;
+  }
+  .golf-ops-holes-grid .golf-ops-panel-heading {
+    flex-wrap: wrap;
+  }
+  .golf-ops-hole-stat .golf-ops-metric strong {
+    font-size: 19px;
+  }
+  .golf-ops-work-list header {
+    padding-right: 0;
+  }
+  .golf-ops-work-list header > button {
+    font-size: 13px;
+  }
+  .golf-ops-work-list article > p {
+    padding-right: 65px;
+    gap: 6px 12px;
+  }
+  .golf-ops-work-list article > button {
+    top: auto;
+    bottom: 10px;
+  }
+  .golf-ops-hole-range {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .golf-ops-gantt {
+    height: 490px;
+  }
+  .golf-ops-form fieldset {
+    grid-template-columns: 1fr;
+  }
+}

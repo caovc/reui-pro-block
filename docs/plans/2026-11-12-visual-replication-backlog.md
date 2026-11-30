@@ -27,6 +27,12 @@ The Robot Fleet workspace includes Dashboard, Robots, Missions, Live Map, Mainte
 
 The 390px Sera Robots page previously clipped Open alerts and Add robot inside the grid while the document itself still measured 390px. Both controls now fit inside the 318px-wide content area. Network access to the street basemap was unavailable during verification. The map switches to a labelled original schematic with 18 robot markers, service zones and a keyboard-accessible robot list. Actual downloads from both foundations built under strict TypeScript and served independently.
 
+## Golf Robot Fleet dashboard
+
+The public club preview and the local template have ten destinations. The workspace covers the dashboard, tee sheet, members, events, shop, requests, robots, course, alerts and settings. The desktop rail and phone header link to the same profile. The club ledger connects shop transactions, member accounts and the dashboard. In both downloaded starters, completing a member sale changed the dashboard count from 65 to 66 and the sale survived a reload on the Members page.
+
+The mobile review found a clipped operations page that could not scroll past the header, a resolved alert whose timestamp reduced its text column to 115px, and dark shop dialogs that inherited dark text from the host page. The alert layout now puts the timestamp in the phone metadata row. The shop lesson cards now match the public 56px card height and 62px row spacing. Sales by hour, By category and Latest sales use a common scroll area. The chart and category bars are contained within their own sections and all 65 receipts can be reached using the outer scrollbar.
+
 ## November 30 catalog review
 
 - All 687 public blocks across 79 categories have matching local names. The local catalog also retains Deploy Board. This comparison covers catalog entries. Visual and interaction checks are recorded separately for each reviewed surface.
