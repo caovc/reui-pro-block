@@ -4,6 +4,7 @@ import type { BlockMeta } from "@/data/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 const Application = lazy(() => import("./application"));
+const FlowCanvas = lazy(() => import("./application/flow-gantt-flow"));
 const Data = lazy(() => import("./data"));
 const Commerce = lazy(() => import("./commerce"));
 class PreviewBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
@@ -39,7 +40,11 @@ export function BlockRenderer({ block }: { block: BlockMeta }) {
           </div>
         }
       >
-        <Family block={block} />
+        {block.group === "application" && block.category === "flow" ? (
+          <FlowCanvas key={block.id} block={block} />
+        ) : (
+          <Family block={block} />
+        )}
       </Suspense>
     </PreviewBoundary>
   );
