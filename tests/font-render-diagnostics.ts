@@ -148,6 +148,12 @@ export async function attachFontRenderDiagnostics(
     // Capture the original layout synchronously before any CDP/asset I/O awaits.
     const before = await sample();
     evidence.before = before;
+    let loadedFontResources: {
+      url: string;
+      type: string;
+      mimeType: string;
+      contentSize?: number;
+    }[] = [];
     const client = await page.context().newCDPSession(page);
     try {
       await client.send("DOM.enable");
@@ -156,14 +162,30 @@ export async function attachFontRenderDiagnostics(
       const { nodeId } = await client.send("DOM.querySelector", { nodeId: root.nodeId, selector });
       evidence.platformFonts = await client.send("CSS.getPlatformFontsForNode", { nodeId });
       evidence.browser = await client.send("Browser.getVersion");
+      // The site's growing asset set can fill the browser's 250-entry
+      // Performance buffer before a lazily used font arrives. The loaded
+      // frame resource tree retains the real response without fetching it
+      // again or changing that buffer, the font, or the measured layout.
+      await client.send("Page.enable");
+      const { frameTree } = await client.send("Page.getResourceTree");
+      loadedFontResources = frameTree.resources.filter(
+        (resource) => resource.type === "Font" && !resource.failed && !resource.canceled,
+      );
+      evidence.loadedFontResources = loadedFontResources;
     } catch (error) {
       evidence.cdpError = String(error);
     } finally {
       await client.detach();
     }
     evidence.after = await sample();
+    const fontUrls = [
+      ...new Set([
+        ...before.resources.map(({ url }) => url),
+        ...loadedFontResources.map(({ url }) => url),
+      ]),
+    ];
     evidence.buildFontFiles = await Promise.all(
-      before.resources.map(async ({ url }) => {
+      fontUrls.map(async (url) => {
         const fileName = basename(new URL(url).pathname);
         try {
           const bytes = await readFile(join(process.cwd(), "dist", "assets", fileName));
