@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Box,
   CalendarDays,
@@ -23,10 +23,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   BrandScorecardPlot,
+  BrandScorecardAxis,
   type BrandPlotMode,
   type BrandPlotMetric,
   type BrandPlotPoint,
 } from "./grid-advanced-brand-scorecard-plots";
+import {
+  readBrandMonthlyMetrics,
+  summarizeBrandMonths,
+  type BrandMonthlyMetric,
+} from "./grid-advanced-brand-scorecard-metrics";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,6 +95,13 @@ const compactCurrency = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
+function formatBrandPlotValue(metric: BrandMonthlyMetric, value: number, compact = false) {
+  return metric.endsWith("Bps")
+    ? merchPercent(value)
+    : compact
+      ? compactCurrency.format(value / 100)
+      : merchMoney(value);
+}
 function BrandMetricValue({ metric, value }: { metric: MerchMetric; value: number | null }) {
   const full = merchMetricLabel(metric, value);
   return value !== null && metric.unit === "money" ? (
@@ -102,21 +115,14 @@ function BrandMetricValue({ metric, value }: { metric: MerchMetric; value: numbe
 }
 const brandPlotMetricLabels: Record<BrandPlotMetric, string> = {
   "weekly-net": "Weekly net sales ranges",
-  net: "Net sales",
-  margin: "Gross margin",
-  discount: "Markdown rate",
+  netCents: "Net Sales",
+  growthBps: "Growth on LY",
+  marginBps: "Gross Margin",
+  markdownBps: "Markdown",
+  returnBps: "Return Rate",
+  sellThroughBps: "Sell-through",
+  profitPerStyleCents: "Profit per Style",
 };
-function monthlyValue(lines: MerchLine[], month: string, metric: BrandPlotMetric) {
-  const reading = readMerchLines(lines, month);
-  if (!reading.observed) return null;
-  return metric === "margin"
-    ? reading.marginBps
-    : metric === "discount"
-      ? reading.grossCents - reading.returnedCents > 0
-        ? Math.round((reading.discountCents / (reading.grossCents - reading.returnedCents)) * 10000)
-        : null
-      : reading.netCents;
-}
 function brandPlotPoints(
   lines: MerchLine[],
   months: string[],
@@ -137,36 +143,83 @@ function brandPlotPoints(
           ]
         : [];
     });
-  return months.flatMap((month, index) => {
-    const value = monthlyValue(lines, month, metric);
+  if (metric === "weekly-net") return [];
+  return readBrandMonthlyMetrics(lines, months).flatMap((reading) => {
+    const value = reading[metric];
     return value === null
       ? []
-      : [{ id: month, label: merchMonthLabel(month), value, x: 0.5 + ((index % 3) - 1) * 0.12 }];
+      : [
+          {
+            id: reading.month,
+            label: `${merchMonthLabel(reading.month)}${reading.complete ? "" : " (partial recorded month)"}`,
+            value,
+            x: 0.5,
+          },
+        ];
   });
 }
-function brandPlotDomain(
-  lines: MerchLine[],
-  months: string[],
-  mode: BrandPlotMode,
-  metric: BrandPlotMetric,
-): [number, number] {
-  const values =
-    mode === "styles"
-      ? brandPlotPoints(lines, months, mode, metric).map((point) => point.value)
-      : months.flatMap((month) =>
-          [...new Set(lines.map((line) => line.brandId))].flatMap((brandId) => {
-            const value = monthlyValue(
-              lines.filter((line) => line.brandId === brandId),
-              month,
-              metric,
-            );
-            return value === null ? [] : [value];
-          }),
-        );
+function brandPlotScale(values: number[]) {
   const low = Math.min(0, ...values),
     high = Math.max(0, ...values);
   const pad = Math.max(1, (high - low) * 0.1);
-  return [low < 0 ? low - pad : 0, high + pad];
+  const minimum = low < 0 ? low - pad : 0;
+  const maximum = high + pad;
+  const rough = (maximum - minimum) / 3;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const steps = [1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10, 15, 20];
+  for (const factor of steps) {
+    const step = magnitude * factor;
+    if (step < rough) continue;
+    const start = Math.floor(minimum / step) * step;
+    if (start + step * 3 < maximum) continue;
+    const ticks = Array.from({ length: 4 }, (_, index) => start + step * index);
+    return { domain: [ticks[0], ticks[3]] as [number, number], ticks };
+  }
+  const ticks = Array.from({ length: 4 }, (_, index) => minimum + rough * index);
+  return { domain: [minimum, maximum] as [number, number], ticks };
+}
+
+function BrandMonthSummary({
+  lines,
+  months,
+  metric,
+}: {
+  lines: MerchLine[];
+  months: string[];
+  metric: BrandMonthlyMetric;
+}) {
+  const summary = summarizeBrandMonths(readBrandMonthlyMetrics(lines, months), metric);
+  const labels = [
+    { stat: "high", label: "Highest", value: summary.high, months: summary.highMonths },
+    { stat: "median", label: "Median", value: summary.median, months: [] },
+    { stat: "low", label: "Lowest", value: summary.low, months: summary.lowMonths },
+  ];
+  return (
+    <div
+      className="brand-scorecard-plot-summary"
+      data-brand-summary="portfolio"
+      data-metric={metric}
+    >
+      {labels.map((item) => (
+        <span key={item.label} data-stat={item.stat} data-value={item.value ?? undefined}>
+          {item.label}
+          {item.months.length ? `, ${item.months.map(merchMonthLabel).join(", ")}` : ""}
+          <strong
+            title={
+              item.value === null ? "No recorded data" : formatBrandPlotValue(metric, item.value)
+            }
+          >
+            {item.value === null ? "—" : formatBrandPlotValue(metric, item.value, true)}
+          </strong>
+        </span>
+      ))}
+      {!summary.complete && (
+        <small>
+          {summary.count} of {summary.expectedCount} recorded months
+        </small>
+      )}
+    </div>
+  );
 }
 
 const fields: FilterField[] = [
@@ -198,7 +251,7 @@ export default function BrandScorecard() {
   const { book, commit, undo, message, canUndo } = useMerchBook();
   const mobile = useIsMobile(640);
   const [mode, setMode] = useState<BrandPlotMode>("months");
-  const [plotMetric, setPlotMetric] = useState<BrandPlotMetric>("weekly-net");
+  const [plotMetric, setPlotMetric] = useState<BrandPlotMetric>("markdownBps");
   const [month, setMonth] = useState(reviewMonths.at(-1)!);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState(createFilterQuery);
@@ -247,8 +300,21 @@ export default function BrandScorecard() {
           ? readingOf(b).netCents - readingOf(a).netCents
           : (readingOf(b).marginBps ?? -Infinity) - (readingOf(a).marginBps ?? -Infinity),
     );
-  const plotDomain = brandPlotDomain(book.lines, observedMonths, mode, plotMetric);
-  const stylePoints = brandPlotPoints(book.lines, observedMonths, "styles", plotMetric);
+  const plotReadings = useMemo(() => {
+    const index = reviewMonths.indexOf(month);
+    const months = reviewMonths.slice(Math.max(0, index - 11), index + 1);
+    return new Map(
+      book.brands.map((brand) => {
+        const lines = book.lines.filter((line) => line.brandId === brand.id);
+        return [brand.id, { lines, points: brandPlotPoints(lines, months, mode, plotMetric) }];
+      }),
+    );
+  }, [book.brands, book.lines, month, mode, plotMetric]);
+  const plotScale = brandPlotScale(
+    [...plotReadings.values()].flatMap((reading) => reading.points.map((point) => point.value)),
+  );
+  const stylePoints =
+    mode === "styles" ? [...plotReadings.values()].flatMap((reading) => reading.points) : [];
   const rows = merchMetrics
     .filter((metric) => section === "all" || metric.section === section)
     .map((metric) => ({ id: metric.id, metric }));
@@ -263,22 +329,40 @@ export default function BrandScorecard() {
       header: () => (
         <div className="brand-scorecard-leading">
           <div className="brand-scorecard-leading__choice">
-            {mode === "months" ? (
-              <MerchChoice
-                id="brand-chart-metric"
-                label="Chart metric"
-                value={plotMetric}
-                onChange={(value) => setPlotMetric(value as BrandPlotMetric)}
-                options={Object.entries(brandPlotMetricLabels).map(([value, label]) => ({
-                  value,
-                  label,
-                }))}
-              />
-            ) : (
-              <span>Profit per product line</span>
-            )}
+            <MerchChoice
+              id="brand-chart-metric"
+              label="Chart metric"
+              value={plotMetric}
+              onChange={(value) => {
+                setPlotMetric(value as BrandPlotMetric);
+                setMode("months");
+              }}
+              displayValue={mode === "styles" ? "Profit per Style" : undefined}
+              onConfirmCurrent={mode === "styles" ? () => setMode("months") : undefined}
+              options={Object.entries(brandPlotMetricLabels).map(([value, label]) => ({
+                value,
+                label,
+              }))}
+            />
           </div>
-          <div className="brand-scorecard-leading__summary">
+          <div
+            className="brand-scorecard-leading__summary"
+            data-has-plot-axis={
+              mode === "styles" || plotMetric !== "weekly-net" ? "true" : undefined
+            }
+          >
+            {(mode === "styles" || plotMetric !== "weekly-net") && (
+              <BrandScorecardAxis
+                domain={plotScale.domain}
+                ticks={plotScale.ticks}
+                metric={mode === "styles" ? "profitPerStyleCents" : plotMetric}
+                label={
+                  mode === "styles"
+                    ? "Recorded gross profit by product line"
+                    : brandPlotMetricLabels[plotMetric]
+                }
+              />
+            )}
             <strong>
               Portfolio{" "}
               <span title={merchMoney(portfolio.netCents)}>
@@ -286,7 +370,10 @@ export default function BrandScorecard() {
                 <span className="sr-only">{merchMoney(portfolio.netCents)}</span>
               </span>
             </strong>
-            <small>Rows: {merchMonthLabel(month)}</small>
+            <small>
+              <span className="brand-scorecard-summary-period-label">Rows: </span>
+              {merchMonthLabel(month)}
+            </small>
             <div className="brand-scorecard-portfolio-stats">
               <span>
                 Gross margin<strong>{merchPercent(portfolio.marginBps)}</strong>
@@ -339,19 +426,16 @@ export default function BrandScorecard() {
           </Tooltip>
           <div className="brand-scorecard-brand-plot">
             <BrandScorecardPlot
-              lines={book.lines.filter((line) => line.brandId === brand.id)}
+              lines={plotReadings.get(brand.id)!.lines}
               months={observedMonths}
               mode={mode}
               metric={plotMetric}
               label={brand.name}
-              domain={plotDomain}
-              points={brandPlotPoints(
-                book.lines.filter((line) => line.brandId === brand.id),
-                observedMonths,
-                mode,
-                plotMetric,
-              )}
+              domain={plotScale.domain}
+              ticks={plotScale.ticks}
+              points={plotReadings.get(brand.id)!.points}
               metricLabel={brandPlotMetricLabels[plotMetric]}
+              color={`var(--brand-scorecard-color-${(book.brands.indexOf(brand) % 8) + 1})`}
             />
             <span className="brand-scorecard-goal">Goal {merchPercent(brand.targetMarginBps)}</span>
           </div>
@@ -438,38 +522,43 @@ export default function BrandScorecard() {
             <strong>Portfolio</strong>
             <span>{book.brands.length} brands</span>
           </div>
-          <div className="brand-scorecard-plot-summary">
-            {mode === "styles" ? (
-              <>
-                <span>
-                  Product lines<strong>{stylePoints.length}</strong>
-                </span>
-                <span>
-                  At a loss<strong>{stylePoints.filter((point) => point.value < 0).length}</strong>
-                </span>
-                <span>
-                  Best recorded line
-                  <strong>
-                    {stylePoints.length
-                      ? merchMoney(Math.max(...stylePoints.map((point) => point.value)))
-                      : "—"}
-                  </strong>
-                </span>
-              </>
-            ) : (
-              <>
-                <span>
-                  Plot period<strong>{observedMonths.length} months</strong>
-                </span>
-                <span>
-                  Through<strong>{merchMonthLabel(month)}</strong>
-                </span>
-                <span>
-                  Metric<strong>{brandPlotMetricLabels[plotMetric]}</strong>
-                </span>
-              </>
-            )}
-          </div>
+          {mode === "months" && plotMetric !== "weekly-net" ? (
+            <BrandMonthSummary lines={book.lines} months={observedMonths} metric={plotMetric} />
+          ) : (
+            <div className="brand-scorecard-plot-summary">
+              {mode === "styles" ? (
+                <>
+                  <span>
+                    Product lines<strong>{stylePoints.length}</strong>
+                  </span>
+                  <span>
+                    At a loss
+                    <strong>{stylePoints.filter((point) => point.value < 0).length}</strong>
+                  </span>
+                  <span>
+                    Best recorded line
+                    <strong>
+                      {stylePoints.length
+                        ? merchMoney(Math.max(...stylePoints.map((point) => point.value)))
+                        : "—"}
+                    </strong>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    Plot period<strong>{observedMonths.length} months</strong>
+                  </span>
+                  <span>
+                    Through<strong>{merchMonthLabel(month)}</strong>
+                  </span>
+                  <span>
+                    Metric<strong>{brandPlotMetricLabels[plotMetric]}</strong>
+                  </span>
+                </>
+              )}
+            </div>
+          )}
           <div />
         </div>
       ),

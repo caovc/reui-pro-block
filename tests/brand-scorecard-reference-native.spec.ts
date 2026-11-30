@@ -267,6 +267,10 @@ for (const primitive of ["radix", "base"] as const) {
       baseURL,
     }, info) => {
       const root = await open(page, baseURL, primitive, width, style);
+      const weeklyMetric = root.getByRole("combobox", { name: "Chart metric", exact: true });
+      await weeklyMetric.click();
+      await page.getByRole("option", { name: "Weekly net sales ranges", exact: true }).click();
+      await expect(weeklyMetric).toContainText("Weekly net sales ranges");
       const initial = await geometry(root);
       await info.attach("brand-initial-layout", {
         body: JSON.stringify(initial, null, 2),

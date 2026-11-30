@@ -145,6 +145,10 @@ for (const primitive of ["radix", "base"] as const) {
     baseURL,
   }, info) => {
     const root = await open(page, baseURL, primitive, 25);
+    const weeklyMetric = root.getByRole("combobox", { name: "Chart metric", exact: true });
+    await weeklyMetric.click();
+    await page.getByRole("option", { name: "Weekly net sales ranges", exact: true }).click();
+    await expect(weeklyMetric).toContainText("Weekly net sales ranges");
     await expect(root.getByRole("img", { name: /trading range/ })).toHaveCount(4);
     await root.getByRole("button", { name: "Add brand", exact: true }).click();
     const editor = page.getByRole("dialog", { name: "New brand", exact: true });
@@ -203,6 +207,10 @@ for (const primitive of ["radix", "base"] as const) {
     baseURL,
   }, info) => {
     const root = await open(page, baseURL, primitive, 25, true, "sera");
+    const weeklyMetric = root.getByRole("combobox", { name: "Chart metric", exact: true });
+    await weeklyMetric.click();
+    await page.getByRole("option", { name: "Weekly net sales ranges", exact: true }).click();
+    await expect(weeklyMetric).toContainText("Weekly net sales ranges");
     await root.getByRole("textbox", { name: "Search brands", exact: true }).fill("Northfork Goods");
     await expect(root.getByRole("img", { name: /trading range/ })).toHaveCount(1);
     const before = await downloaded(page, "Export scorecard");

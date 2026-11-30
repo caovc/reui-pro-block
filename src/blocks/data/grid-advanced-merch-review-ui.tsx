@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 // Adaptations of MIT ReUI free c-chart-2/c-chart-13 patterns, backed by the
 // existing ChartContainer and Recharts Bar/Area components; no paid geometry.
 import {
@@ -168,21 +168,61 @@ export function MerchChoice({
   value,
   onChange,
   options,
+  displayValue,
+  onConfirmCurrent,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  displayValue?: ReactNode;
+  onConfirmCurrent?: (value: string) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const confirmation = useRef<object | null>(null);
+  function rememberCurrent(event: SyntheticEvent) {
+    if (!onConfirmCurrent) return;
+    const option = event.target instanceof Element ? event.target.closest('[role="option"]') : null;
+    if (option?.getAttribute("data-state") !== "checked") return;
+    const activation = {};
+    confirmation.current = activation;
+    // Only a close committed by the native Select during this activation counts.
+    // Typeahead spaces, ordinary dismissal and cancelled presses keep their mode.
+    // Browsers can run microtasks between capture and bubble listeners. Keep
+    // this activation until the complete native event dispatch has finished.
+    setTimeout(() => {
+      if (confirmation.current === activation) confirmation.current = null;
+    }, 0);
+  }
   return (
     <Field className="min-w-0">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select value={value} onValueChange={onChange}>
+      <Select
+        value={value}
+        open={open}
+        onValueChange={(next) => {
+          confirmation.current = null;
+          onChange(next);
+        }}
+        onOpenChange={(open) => {
+          const confirmed = !open && confirmation.current !== null;
+          confirmation.current = null;
+          setOpen(open);
+          if (confirmed) onConfirmCurrent?.(value);
+        }}
+      >
         <SelectTrigger id={id} className="w-full">
-          <SelectValue />
+          <SelectValue>{displayValue}</SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent
+          onPointerUpCapture={rememberCurrent}
+          onClickCapture={rememberCurrent}
+          onKeyDownCapture={(event) => {
+            confirmation.current = null;
+            if (event.key === "Enter" || event.key === " ") rememberCurrent(event);
+          }}
+        >
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
