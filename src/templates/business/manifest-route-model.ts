@@ -3,8 +3,9 @@ const pagePaths: Record<string, string> = {
   Dashboard: "",
   Orders: "/orders",
   Products: "/products",
-  // Existing local pages remain reachable; their original submenus are unaudited.
   Inventory: "/inventory",
+  "Reorder queue": "/inventory/reorder",
+  "Purchase orders": "/inventory/purchase-orders",
   Customers: "/customers",
   Categories: "/categories",
   Promotions: "/promotions",
@@ -64,7 +65,7 @@ export function readManifestRoute(hash: string): ManifestRoute {
 export function manifestPageHref(hash: string, page: string): string {
   const route = readManifestRoute(hash);
   if (!route.owned) return hash;
-  const label = page === "Settings" ? "General" : page;
+  const label = page === "Settings" ? "General" : page === "Stock ledger" ? "Inventory" : page;
   const path =
     label === "New product" ? "/products/new" : (pagePaths[label] ?? sectionPaths[label]);
   if (path === undefined) return hash;

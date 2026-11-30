@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Financial grid review
+
+On the desktop Fourplex Pro Forma grid the public reference showed 27 body rows. The matching Bricklane build showed 21. Missing items include debt service, cash ROI and four returns details covering total return, net cash flow, equity and appreciation. Nine per-row calculation basis selectors and four Add line controls were also absent. The follow-up covers calculations, editable rows and actions in both foundations. The public Pages hostname was unavailable from the review environment. The local comparison used a build whose application sources and dependency manifests were checked against deployed commit `ec07cb0`.
+
 ## Merchant dashboard
 
 The local catalog now has nine Dashboard templates and 22 templates overall. Merchant includes the public sign-in screen, Home, two Plan, two Assortment, two Buying, two Stores, Promo and five Settings pages. Robot Fleet and Golf Robot Fleet are still separate catalog gaps.
@@ -20,7 +24,7 @@ The local catalog now has nine Dashboard templates and 22 templates overall. Mer
 - All 687 public blocks across 79 categories have matching local names. The local catalog also retains Deploy Board. This comparison covers catalog entries. Visual and interaction checks are recorded separately for each reviewed surface.
 - At the time of the inventory, the public Dashboard category contained 11 templates and Bricklane contained eight. The three additions were [Merchant](https://reui.io/template/merchant-retail), [Robot Fleet](https://reui.io/template/robot-fleet) and [Golf Robot Fleet](https://reui.io/template/golf-robot-fleet). The other categories match in count with nine SaaS, two E-commerce and two Landing templates. These dashboards are tracked separately. The Merchant section above records subsequent progress.
 
-- On both reference widths Manifest’s Inventory button reveals Stock ledger, Reorder queue and Purchase orders. Its Stock ledger filters by category, supplier, location and status and distinguishes on-hand, allocated and available units. The current local Inventory link opens a product table with price, stock and rating columns. A separate Lucent Services issue affected the closed section indicator at both widths. The local menu now points right when collapsed and down when expanded. Tests measure the actual SVG path in each state. Seven navigation cases passed per foundation, including keyboard activation, focus restoration, the phone drawer and service details.
+- On both reference widths Manifest’s Inventory button reveals Stock ledger, Reorder queue and Purchase orders. Its Stock ledger filters by category, supplier, location and status and distinguishes on-hand, allocated and available units. The earlier local Inventory link opened a product table. The three inventory routes now use a shared stock ledger with 70 initial SKUs. On both foundations a dashboard restock moved the Merino Ribbed Beanie from 28 to 38 units in the detail and the dashboard row. Catalog edits and purchase-order receipts also update the dashboard and ledger. Across both foundations, eight styles, two widths and three routes, all 96 filter controls were reachable and restored keyboard focus after Escape. A separate Lucent Services issue affected the closed section indicator at both widths. The local menu now points right when collapsed and down when expanded. Tests measure the actual SVG path in each state. Seven navigation cases passed per foundation, including keyboard activation, focus restoration, the phone drawer and service details.
 
 ## November 28 review
 

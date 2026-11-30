@@ -69,6 +69,15 @@ import { SurgeBreadcrumb, SurgeSidebarAccount } from "./surge-shell-chrome";
 import { ManifestAuth } from "./manifest-auth";
 import { ManifestDashboard } from "./manifest-dashboard";
 import { useManifestRoute } from "./manifest-route";
+import { ManifestInventory, ManifestInventoryBreadcrumb } from "./manifest-inventory";
+import {
+  createManifestCommerceState,
+  manifestInventoryProducts,
+  manifestInventoryCatalog,
+  restockManifestProduct,
+  saveManifestCatalogProduct,
+  type ManifestInventoryBook,
+} from "./manifest-inventory-model";
 
 type Product = {
   name: string;
@@ -167,11 +176,31 @@ export default function CommerceTemplate({ id }: { id: string }) {
       else routing.navigate(null);
     }
   };
-  const [products, setProducts] = useState(initial);
+  const [commerceProducts, setProducts] = useState(initial);
+  const [manifestStore, setManifestStore] = useState(() =>
+    createManifestCommerceState(initial, catalogSeed),
+  );
+  const manifestInventory = manifestStore.book;
+  const setManifestInventory = (
+    update: ManifestInventoryBook | ((current: ManifestInventoryBook) => ManifestInventoryBook),
+  ) => {
+    setManifestStore((current) => ({
+      ...current,
+      book: typeof update === "function" ? update(current.book) : update,
+    }));
+  };
+  const products =
+    id === "manifest"
+      ? manifestInventoryProducts(manifestInventory, manifestStore.products)
+      : commerceProducts;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All products");
   const [create, setCreate] = useState(false);
-  const [catalog, setCatalog] = useState(catalogSeed);
+  const [commerceCatalog, setCatalog] = useState(catalogSeed);
+  const catalog =
+    id === "manifest"
+      ? manifestInventoryCatalog(manifestInventory, manifestStore.catalog)
+      : commerceCatalog;
   const [editing, setEditing] = useState<CatalogProduct | undefined>();
   const [editor, setEditor] = useState(false);
   const productEditorVisible =
@@ -436,7 +465,7 @@ export default function CommerceTemplate({ id }: { id: string }) {
           ? "Products"
           : orderEditor
             ? "Orders"
-            : id === "surge" && active === "Inventory"
+            : (id === "surge" || id === "manifest") && active === "Inventory"
               ? "Stock ledger"
               : id === "surge" && active === "Customers"
                 ? "All customers"
@@ -456,7 +485,12 @@ export default function CommerceTemplate({ id }: { id: string }) {
               Customers: ["All customers", "Groups"],
               Settings: Object.values(commerceSettingsNavigation),
             }
-          : { Settings: Object.values(commerceSettingsNavigation) }
+          : id === "manifest"
+            ? {
+                Inventory: ["Stock ledger", "Reorder queue", "Purchase orders"],
+                Settings: Object.values(commerceSettingsNavigation),
+              }
+            : { Settings: Object.values(commerceSettingsNavigation) }
       }
       topWrapper={id === "surge" || id === "manifest" || settingsLabel ? "div" : "span"}
       top={
@@ -470,6 +504,16 @@ export default function CommerceTemplate({ id }: { id: string }) {
                   (productEditorVisible ? "Products" : orderEditor ? "Orders" : active))
             }
             href={surgeRouting.href}
+            onNavigate={setActive}
+          />
+        ) : id === "manifest" &&
+          !accountRouting.section &&
+          !routing.section &&
+          ["Inventory", "Reorder queue", "Purchase orders"].includes(active) ? (
+          <ManifestInventoryBreadcrumb
+            storeName={generalSettings.headerName}
+            page={active}
+            href={manifestRouting.href}
             onNavigate={setActive}
           />
         ) : id === "manifest" ? (
@@ -582,9 +626,24 @@ export default function CommerceTemplate({ id }: { id: string }) {
             else if (id === "manifest" && manifestRouting.createProduct) setActive("Products");
           }}
           onSave={(p) => {
-            setCatalog((rows) =>
-              editing ? rows.map((r) => (r === editing ? p : r)) : [p, ...rows],
-            );
+            if (id === "manifest") {
+              const operationId = `catalog-save:${crypto.randomUUID()}`;
+              try {
+                saveManifestCatalogProduct(manifestStore, p, editing, operationId);
+                setManifestStore((current) =>
+                  saveManifestCatalogProduct(current, p, editing, operationId),
+                );
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : "Could not save the inventory product.",
+                );
+                return;
+              }
+            } else {
+              setCatalog((rows) =>
+                editing ? rows.map((r) => (r === editing ? p : r)) : [p, ...rows],
+              );
+            }
             setEditor(false);
             setActive("Products");
           }}
@@ -618,6 +677,15 @@ export default function CommerceTemplate({ id }: { id: string }) {
             orderUsage={{ count: orders.length, label: "Orders in this preview" }}
           />
         )
+      ) : id === "manifest" &&
+        ["Inventory", "Reorder queue", "Purchase orders"].includes(active) ? (
+        <ManifestInventory
+          key={active}
+          page={active}
+          book={manifestInventory}
+          onCommit={setManifestInventory}
+          href={manifestRouting.href}
+        />
       ) : id === "surge" && active === "Purchase orders" ? (
         <SurgePurchaseOrders
           model={purchaseOrders}
@@ -1040,10 +1108,31 @@ export default function CommerceTemplate({ id }: { id: string }) {
               </p>
               <Button
                 onClick={() => {
-                  setProducts((x) =>
-                    x.map((p) => (p.sku === detail.sku ? { ...p, stock: p.stock + 10 } : p)),
-                  );
-                  setDetail({ ...detail, stock: detail.stock + 10 });
+                  if (id === "manifest") {
+                    const operationId = `dashboard-restock:${crypto.randomUUID()}`;
+                    try {
+                      const next = restockManifestProduct(
+                        manifestStore,
+                        detail.sku,
+                        10,
+                        operationId,
+                      );
+                      setManifestStore((current) =>
+                        restockManifestProduct(current, detail.sku, 10, operationId),
+                      );
+                      setDetail(manifestInventoryProducts(next.book, [detail])[0]);
+                    } catch (error) {
+                      toast.error(
+                        error instanceof Error ? error.message : "Could not restock this product.",
+                      );
+                      return;
+                    }
+                  } else {
+                    setProducts((x) =>
+                      x.map((p) => (p.sku === detail.sku ? { ...p, stock: p.stock + 10 } : p)),
+                    );
+                    setDetail({ ...detail, stock: detail.stock + 10 });
+                  }
                   toast.success("10 units added to inventory");
                 }}
               >

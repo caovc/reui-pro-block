@@ -744,6 +744,8 @@ export function templateImplementationTargets(template: {
       "commerce-settings-records",
       "manifest-auth",
       "manifest-dashboard",
+      "manifest-inventory",
+      "manifest-inventory-forms",
     ],
     miro: [
       "miro-settings",
