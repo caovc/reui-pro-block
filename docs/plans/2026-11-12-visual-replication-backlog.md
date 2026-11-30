@@ -6,6 +6,13 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## November 30 catalog review
+
+- All 687 public blocks across 79 categories have matching local names. The local catalog also retains Deploy Board. This comparison covers catalog entries. Visual and interaction checks are recorded separately for each reviewed surface.
+- The public Dashboard category now contains 11 templates and Bricklane contains eight. The missing entries are [Merchant](https://reui.io/template/merchant-retail), [Robot Fleet](https://reui.io/template/robot-fleet) and [Golf Robot Fleet](https://reui.io/template/golf-robot-fleet). The other categories match in count with nine SaaS, two E-commerce and two Landing templates. Each missing dashboard needs its own implementation, reference comparison and downloadable project.
+
+- On both reference widths Manifest’s Inventory button reveals Stock ledger, Reorder queue and Purchase orders. Its Stock ledger filters by category, supplier, location and status and distinguishes on-hand, allocated and available units. The current local Inventory link opens a product table with price, stock and rating columns. Lucent also has a separate disclosure-indicator difference. The public closed Services section shows a right-pointing chevron, and the local closed section shows a downward chevron.
+
 ## November 28 review
 
 - The Sera 320px Quick Entry invitation flow was the only failed case in Actions run `45554925051`. A closing assignee picker still made its parent consume Escape. Holding its native exit animation reproduced the issue on both foundations. The same check found the issue in Create Project's status picker. Each fix is scoped to the dialog consuming the picker.
@@ -74,7 +81,7 @@ and unavailable backend services are intentional boundaries.
 
 - The revised scorecard opens on Markdown. The two foundations render all three monthly marks against a shared scale. Confirming the already checked option from Styles returns to Months with pointer or keyboard, and dismissing the selector keeps Styles selected. In Nova, all four labels fit inside the scale SVG at 390px and 1440px and align with every brand grid line. The first metric row starts at y=395 and y=327 respectively. The local ledger supplies seven monthly measures. Weekly ranges remain available as an additional choice.
 
-- A phone follow-up remains for the existing scorecard headers. At 390px in Sera the two-line brand buttons truncate several names. The buttons retain the full accessible name and a tooltip. The rightmost Spread caption also truncates in Nova and Sera. These observations concern the brand and spread headers beside the monthly plots.
+- At 390px the Sera brand buttons lost letters to preset padding and tracking, and the rightmost Spread sorting control exceeded its column in Sera and Nova. The corrected headers preserve the original columns, show the complete labels and keep the tooltip and sort controls usable. Six of eight cases reproduced clipping on the previous build. All eight passed on the repaired build, including scrolling to the last column, opening a brand review, returning keyboard focus and restoring the original sort order.
 
 ## November 25 review
 

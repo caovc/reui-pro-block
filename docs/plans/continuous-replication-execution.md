@@ -12,6 +12,10 @@
 
 - 两库八种样式分别在 390px 和 1440px 通过了全部 32 项计分板验收。另有 4 项账本补充检查、46 项相关浏览器回归和 477 项工具测试通过。两库各下载了 Brand Scorecard 和 Category Margin 两个独立项目，18 项源码与下载检查、四份严格构建及四项独立项目浏览器检查全部通过。严格构建复用了已核对版本的依赖。
 
+- 月度计分板已推送至 `ec07cb0`。后续修正了 Sera 品牌按钮和最右侧 Spread 控件的裁切。两库在 390px、1440px 的 Nova 和 Sera 共八项首次通过。测试覆盖实际横向滚动、完整文字、品牌详情和三次排序恢复，另有 22 项相邻回归通过。[月度计分板 Actions](https://github.com/caovc/reui-pro-block/actions/runs/46358575070)
+
+- 官网 79 类、687 个 Block 在本地均有同名条目。官网新增了三个 Dashboard，模板总数升至 24。Merchant 的公开首页、规划、选品、采购、门店、促销和设置均可访问；Robot Fleet 和 Golf Robot Fleet 分别有自己的 Dashboard 和业务路由，三个模板独立跟踪。
+
 ## 11 月 28 日接续
 
 - `0a01840` 的 Actions `45552159237` 和 Pages 部署 `8049898823` 成功。后续提交 `f0b68b0` 的 Actions `45554925051` 共 3,331 项浏览器用例通过、一项失败，部署跳过。失败发生在 Radix、Sera、320px 的 Quick Entry 邀请流程，按 Escape 后父对话框仍然打开。
