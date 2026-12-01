@@ -193,6 +193,12 @@ const currency = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+// The public previews use different arrow spacing and viewport padding per primitive.
+const tooltipPlacement =
+  import.meta.env.MODE === "base-ui"
+    ? { sideOffset: -6, collisionPadding: 5 }
+    : { sideOffset: 0, collisionPadding: 0 };
+
 function placeholderLink(event: MouseEvent<HTMLAnchorElement>) {
   // Public plan links are '#'. Keep the gallery's hash route while returning to the top.
   event.preventDefault();
@@ -252,8 +258,7 @@ function PlanColumn({ plan, period }: { plan: Plan; period: BillingPeriod }) {
                 </TooltipTrigger>
                 <TooltipContent
                   side="top"
-                  sideOffset={-6}
-                  collisionPadding={5}
+                  {...tooltipPlacement}
                   className="reui-reference ssp-tooltip"
                 >
                   {feature.hint}
