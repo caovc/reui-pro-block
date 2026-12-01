@@ -573,7 +573,6 @@ export function SessionBooking() {
                       className="sr-button sr-small"
                       variant={slot === value ? "default" : "outline"}
                       aria-pressed={slot === value}
-                      disabled={booked}
                       onClick={() => {
                         setSlot(value);
                         setBooked(false);
