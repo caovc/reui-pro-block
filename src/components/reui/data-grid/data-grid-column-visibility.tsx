@@ -21,15 +21,17 @@ function DataGridColumnVisibility<TData extends object>({
   table,
   trigger,
   children,
+  onOpenChange,
 }: {
   table: Table<DataGridFeatures, TData>;
   trigger: ReactElement<Record<string, unknown>>;
   children?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { i18n } = useDataGrid();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[150px]">
         <DropdownMenuGroup>

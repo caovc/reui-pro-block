@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   createMerchBook,
   type MerchBook,
-  type MerchMetric,
+  type MerchMetricDisplay,
 } from "./grid-advanced-merch-review-model";
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -16,7 +16,7 @@ export const merchMonthLabel = (month: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }).format(
     new Date(`${month}-01T00:00:00Z`),
   );
-export function merchMetricLabel(metric: MerchMetric, value: number | null) {
+export function merchMetricLabel(metric: MerchMetricDisplay, value: number | null) {
   return value === null
     ? "—"
     : metric.unit === "money"
@@ -25,7 +25,11 @@ export function merchMetricLabel(metric: MerchMetric, value: number | null) {
         ? merchPercent(value)
         : metric.unit === "weeks"
           ? `${value.toFixed(1)} wk`
-          : new Intl.NumberFormat("en-US").format(value);
+          : metric.unit === "rating"
+            ? value.toFixed(1)
+            : metric.unit === "rank"
+              ? `${value}${value % 100 >= 11 && value % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][value % 10] ?? "th")}`
+              : new Intl.NumberFormat("en-US").format(value);
 }
 
 export function useMerchBook() {

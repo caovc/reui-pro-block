@@ -258,6 +258,15 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     if (block.category === "schedule" && ["schedule-1", "schedule-8"].includes(block.id)) {
       return paths("application", "schedule-agendas", "schedule");
     }
+    if (
+      block.category === "schedule" &&
+      ["schedule-2", "schedule-3", "schedule-9"].includes(block.id)
+    ) {
+      return [
+        ...paths("application", "schedule-booking", "schedule"),
+        "src/blocks/application/schedule-booking.css",
+      ];
+    }
     return paths("application", application[block.category]);
   }
   if (block.group === "ecommerce" || block.group === "marketing") {
@@ -455,12 +464,16 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
           : [
               ...paths("data", `${module}-plots`),
               `src/blocks/data/${module}-metrics.ts`,
+              `src/blocks/data/${module}-body.ts`,
+              `src/blocks/data/${module}-activity.ts`,
+              `src/blocks/data/${module}-format.ts`,
               `src/blocks/data/${module}.css`,
             ]),
         ...paths("data", "grid-advanced-merch-review-ui", "grid-advanced-model-grid"),
         "src/blocks/data/grid-advanced-merch-review-model.ts",
         "src/blocks/data/grid-advanced-merch-review-state.ts",
         "src/blocks/data/grid-advanced-merch-review.css",
+        "src/blocks/data/grid-advanced-merch-activity-fixtures.ts",
       ];
     }
     if (block.category === "advanced") {

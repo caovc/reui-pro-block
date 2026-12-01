@@ -1,4 +1,8 @@
 import type { FilterNode } from "@/components/reui/filters/filters-types";
+import {
+  createMerchActivity,
+  type MerchActivityMonth,
+} from "./grid-advanced-merch-activity-fixtures.ts";
 
 // Original Bricklane merchandising fixtures and local review logic.
 // Cents and basis points are integers; aggregate rates are revenue weighted.
@@ -26,6 +30,7 @@ export type MerchMonth = {
 export type MerchPromotion = { id: string; month: string; label: string; discountBps: number };
 export type MerchLine = {
   id: string;
+  activity?: MerchActivityMonth[];
   name: string;
   department: ReviewDepartment;
   brandId: string;
@@ -42,7 +47,7 @@ export type MerchBrand = {
   call: ReviewCall;
 };
 export type MerchBook = { brands: MerchBrand[]; lines: MerchLine[] };
-export type MerchDraft = Omit<MerchLine, "id" | "months" | "promotions"> & {
+export type MerchDraft = Omit<MerchLine, "id" | "months" | "promotions" | "activity"> & {
   current: Omit<MerchMonth, "weeklyNetCents">;
 };
 
@@ -148,6 +153,7 @@ export function createMerchBook(): MerchBook {
       return {
         id,
         name: products[brandIndex][departmentIndex],
+        activity: createMerchActivity(ordinal, reviewMonths),
         department,
         brandId: brand.id,
         targetMarginBps: brand.targetMarginBps,
@@ -296,6 +302,7 @@ export function saveMerchLine(book: MerchBook, id: string | null, draft: MerchDr
     ),
   };
   const next: MerchLine = {
+    ...(existing?.activity ? { activity: existing.activity } : {}),
     id: id ?? `line-${Math.max(0, ...book.lines.map((line) => Number(line.id.slice(5)) || 0)) + 1}`,
     name: draft.name.trim(),
     department: draft.department,
@@ -380,7 +387,16 @@ export const merchMetrics = [
   },
 ] as const;
 export type MerchMetric = (typeof merchMetrics)[number];
-export function merchStanding(metric: MerchMetric, value: number | null, reference: number | null) {
+export type MerchMetricDisplay = {
+  label: string;
+  unit: MerchMetric["unit"] | "rating" | "rank";
+  better: MerchMetric["better"];
+};
+export function merchStanding(
+  metric: MerchMetricDisplay,
+  value: number | null,
+  reference: number | null,
+) {
   if (value === null || reference === null || metric.better === "neutral" || value === reference)
     return "neutral";
   return (metric.better === "higher" ? value > reference : value < reference)

@@ -553,3 +553,178 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
+
+/* Section summaries share the leading cell, preserving the existing chart/header
+   width. Native ReUI tree expansion owns which financial rows are rendered. */
+.brand-scorecard .brand-scorecard-body-label {
+  position: relative;
+  min-height: 19px;
+  padding-inline-start: 40%;
+}
+.brand-scorecard .brand-scorecard-section-summary {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-start: -8px;
+  z-index: 1;
+  width: 40%;
+  border-inline-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--border);
+  background: color-mix(in srgb, var(--brand-scorecard-color-1) 5%, var(--background));
+  color: var(--foreground);
+  white-space: normal;
+}
+.brand-scorecard [data-section="Margin"] .brand-scorecard-section-summary {
+  background: color-mix(in srgb, var(--brand-scorecard-color-3) 5%, var(--background));
+}
+.brand-scorecard [data-section="Customers"] .brand-scorecard-section-summary {
+  background: color-mix(in srgb, var(--brand-scorecard-color-2) 5%, var(--background));
+}
+.brand-scorecard [data-section="Stock"] .brand-scorecard-section-summary {
+  background: color-mix(in srgb, var(--brand-scorecard-color-4) 5%, var(--background));
+}
+.brand-scorecard .brand-scorecard-section-toggle {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  min-width: 0;
+}
+.brand-scorecard
+  .brand-scorecard-section-summary
+  .brand-scorecard-section-toggle
+  > button[data-slot="button"][data-size="sm"],
+.brand-scorecard
+  .brand-scorecard-body-label
+  button.brand-scorecard-metric-button[data-slot="button"][data-size="sm"] {
+  min-height: 19px;
+  height: 19px;
+  max-width: 100%;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  line-height: 16.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+.brand-scorecard .brand-scorecard-section-detail {
+  display: grid;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 14px;
+}
+.brand-scorecard .brand-scorecard-metric-caption {
+  display: block;
+  padding-block: 1px;
+  white-space: nowrap;
+}
+.brand-scorecard .brand-scorecard-leading__choice [data-slot="field"] {
+  flex: 1;
+  width: 0;
+}
+.brand-scorecard button.brand-scorecard-rank[data-slot="button"][data-size="icon-xs"] {
+  flex: 0 0 24px;
+  min-width: 24px;
+  width: 24px;
+  height: 28px;
+  padding: 4px;
+}
+.brand-scorecard .brand-scorecard-rank[aria-pressed="true"] {
+  background: var(--accent);
+}
+.brand-scorecard .brand-scorecard-leading__call {
+  justify-content: space-between;
+  padding-block: 0;
+}
+.brand-scorecard button.brand-scorecard-fold-all[data-slot="button"][data-size="icon-xs"] {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  padding: 2px;
+}
+.brand-scorecard-data-note {
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 16px;
+}
+.brand-scorecard [data-slot="data-grid-table"] tfoot td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  background: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+.brand-scorecard [data-slot="data-grid-table"] tfoot td:first-child {
+  text-align: left;
+}
+@media (max-width: 639px) {
+  .brand-scorecard .brand-scorecard-body-label {
+    padding-inline-start: 0;
+  }
+  .brand-scorecard .brand-scorecard-section-summary {
+    position: static;
+    float: inline-start;
+    width: 20px;
+    height: 20px !important;
+    margin-inline-start: -5px;
+    margin-block-start: -1px;
+    border: 0;
+    background: transparent;
+  }
+  .brand-scorecard .brand-scorecard-section-toggle {
+    height: 20px;
+  }
+  .brand-scorecard .brand-scorecard-section-toggle > button {
+    display: none;
+  }
+  .brand-scorecard [data-summary="true"] .brand-scorecard-metric-caption {
+    font-weight: 600;
+  }
+  .brand-scorecard [data-slot="data-grid-table-row-expand"] > button {
+    width: 20px;
+    height: 20px;
+  }
+  .brand-scorecard .brand-scorecard-leading__choice {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .brand-scorecard .brand-scorecard-leading__call > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.brand-scorecard .brand-scorecard-leading__choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+}
+.brand-scorecard .brand-scorecard-leading__choice [data-slot="field"] {
+  width: 100%;
+}
+.brand-scorecard-summary-period-count {
+  display: none;
+}
+@media (max-width: 639px) {
+  .brand-scorecard-summary-period-count {
+    display: inline;
+  }
+}
+
+/* Give the outer header grid a shrinkable track as well as its two controls. */
+.brand-scorecard-leading {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 639px) {
+  .brand-scorecard .brand-scorecard-summary-period-label {
+    display: none;
+  }
+}

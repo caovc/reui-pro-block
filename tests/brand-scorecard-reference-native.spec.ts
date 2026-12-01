@@ -10,24 +10,44 @@ const expect = baseExpect.configure({ timeout: 5000 });
 test.describe.configure({ timeout: 30000, retries: 0 });
 test.use({ colorScheme: "light", deviceScaleFactor: 1, actionTimeout: 5000, trace: "on" });
 const metrics = [
+  "salesRank",
   "netCents",
-  "profitCents",
+  "growthBps",
+  "orders",
+  "averageOrderCents",
+  "marginRank",
   "marginBps",
-  "attainmentBps",
-  "soldUnits",
+  "markdownBps",
   "returnBps",
+  "profitPerStyleCents",
+  "customersRank",
+  "newCustomers",
+  "repeatOrdersBps",
+  "reviewRating",
+  "stockRank",
   "sellThroughBps",
-  "coverWeeks",
+  "agedStockBps",
+  "stockCostCents",
 ];
 const labels = [
-  "Net sales",
-  "Gross profit",
-  "Gross margin",
-  "Sales to plan",
-  "Units kept",
-  "Return rate",
+  "Sales rank",
+  "Net Sales",
+  "Growth on LY",
+  "Orders",
+  "Average Order",
+  "Margin rank",
+  "Gross Margin",
+  "Markdown",
+  "Return Rate",
+  "Profit per Style",
+  "Customers rank",
+  "New Customers",
+  "Repeat Orders",
+  "Review Rating",
+  "Stock rank",
   "Sell-through",
-  "Stock cover",
+  "Aged Stock",
+  "Stock at Cost",
 ];
 const brands = ["bracken", "fieldnote", "mossvale", "northfork"];
 const faults = new WeakMap<Page, string[]>();
@@ -483,7 +503,7 @@ for (const primitive of ["radix", "base"] as const) {
       expect(await bodySnapshot(root)).toEqual(before);
       await expect(range).toHaveAttribute("aria-label", originalAria!);
       if (initial.viewport.scrollHeight > initial.viewport.clientHeight + 1) {
-        const last = root.locator('tbody tr[data-row-id="coverWeeks"]');
+        const last = root.locator('tbody tr[data-row-id="stockCostCents"]');
         const viewport = root
           .locator('[data-slot="data-grid-scroll-area"] [data-slot="scroll-area-viewport"]')
           .first();

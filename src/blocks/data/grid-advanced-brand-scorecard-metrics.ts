@@ -1,7 +1,10 @@
 import { readMerchLines, type MerchLine } from "./grid-advanced-merch-review-model.ts";
 import { readCategoryPeriod } from "./grid-advanced-category-margin-metrics.ts";
 
+import { readBrandActivity } from "./grid-advanced-brand-scorecard-activity.ts";
+
 export type BrandMonthlyMetric =
+  | Exclude<keyof ReturnType<typeof readBrandActivity>, "complete">
   | "netCents"
   | "growthBps"
   | "marginBps"
@@ -14,6 +17,7 @@ export type BrandMonthlyMetric =
 // merchandising model. A partial scope stays identifiable; missing is not zero.
 export function readBrandMonthlyMetrics(lines: MerchLine[], months: string[]) {
   return [...new Set(months)].sort().map((month) => {
+    const { complete: _activityComplete, ...activity } = readBrandActivity(lines, [month]);
     const reading = readMerchLines(lines, month);
     const period = readCategoryPeriod(lines, [month]);
     const eligibleGrossCents = reading.grossCents - reading.returnedCents;
@@ -23,6 +27,7 @@ export function readBrandMonthlyMetrics(lines: MerchLine[], months: string[]) {
         .map((line) => line.id),
     ).size;
     return {
+      ...activity,
       month,
       observed: reading.observed,
       complete: period.complete,

@@ -225,7 +225,7 @@ for (const primitive of ["radix", "base"] as const) {
           .locator('[data-slot="data-grid-scroll-area"] [data-slot="scroll-area-viewport"]')
           .first();
         const originalBody = await body(root);
-        expect(originalBody.length).toBe(8);
+        expect(originalBody.length).toBe(18);
         const originalPageScroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
         const originalHeaderY = await root
           .locator("thead")

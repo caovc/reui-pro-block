@@ -22,14 +22,24 @@ const originalBook = createMerchBook();
 const selectedMonths = reviewMonths.slice(-12);
 const originalBrands = [...originalBook.brands].sort((a, b) => a.name.localeCompare(b.name));
 const metricIds = [
+  "salesRank",
   "netCents",
-  "profitCents",
+  "growthBps",
+  "orders",
+  "averageOrderCents",
+  "marginRank",
   "marginBps",
-  "attainmentBps",
-  "soldUnits",
+  "markdownBps",
   "returnBps",
+  "profitPerStyleCents",
+  "customersRank",
+  "newCustomers",
+  "repeatOrdersBps",
+  "reviewRating",
+  "stockRank",
   "sellThroughBps",
-  "coverWeeks",
+  "agedStockBps",
+  "stockCostCents",
 ];
 const monthLabel = (month: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }).format(

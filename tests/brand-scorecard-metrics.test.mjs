@@ -10,6 +10,16 @@ import {
   reviewMonths,
 } from "../src/blocks/data/grid-advanced-merch-review-model.ts";
 
+const absentActivity = {
+  orders: null,
+  averageOrderCents: null,
+  newCustomers: null,
+  repeatOrdersBps: null,
+  reviewRating: null,
+  agedStockBps: null,
+  stockCostCents: null,
+};
+
 function record(month, grossCents, discountCents, returnedCents, costCents) {
   return {
     month,
@@ -44,6 +54,7 @@ test("markdown and margin weight actual cash and remove returns before calculati
   ];
   assert.deepEqual(readBrandMonthlyMetrics(lines, ["2026-01"]), [
     {
+      ...absentActivity,
       month: "2026-01",
       observed: true,
       complete: true,
@@ -67,6 +78,7 @@ test("zero sales, zero markdown, missing months and partial line history remain 
   const readings = readBrandMonthlyMetrics(lines, ["2026-03", "2026-01", "2026-02", "2026-01"]);
   assert.deepEqual(readings, [
     {
+      ...absentActivity,
       month: "2026-01",
       observed: true,
       complete: true,
@@ -79,6 +91,7 @@ test("zero sales, zero markdown, missing months and partial line history remain 
       profitPerStyleCents: 0,
     },
     {
+      ...absentActivity,
       month: "2026-02",
       observed: true,
       complete: false,
@@ -91,6 +104,7 @@ test("zero sales, zero markdown, missing months and partial line history remain 
       profitPerStyleCents: 2000,
     },
     {
+      ...absentActivity,
       month: "2026-03",
       observed: false,
       complete: false,
@@ -218,6 +232,7 @@ test("original trailing twelve months reconcile brand cash to portfolio with com
     "returnBps",
     "sellThroughBps",
     "profitPerStyleCents",
+    ...Object.keys(absentActivity),
   ]) {
     const summary = summarizeBrandMonths(portfolio, metric);
     assert.equal(summary.count, 12);

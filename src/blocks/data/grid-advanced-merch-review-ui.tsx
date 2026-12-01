@@ -57,7 +57,7 @@ import {
   type MerchBrand,
   type MerchDraft,
   type MerchLine,
-  type MerchMetric,
+  type MerchMetricDisplay,
   type ReviewCall,
   type ReviewDepartment,
 } from "./grid-advanced-merch-review-model";
@@ -119,7 +119,7 @@ export function MerchMove({
   );
 }
 
-export function MerchSpread({ metric, values }: { metric: MerchMetric; values: number[] }) {
+export function MerchSpread({ metric, values }: { metric: MerchMetricDisplay; values: number[] }) {
   if (!values.length) return <span>—</span>;
   const minimum = Math.min(...values),
     maximum = Math.max(...values);

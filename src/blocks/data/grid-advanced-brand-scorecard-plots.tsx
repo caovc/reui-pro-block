@@ -1,3 +1,4 @@
+import { formatBrandPlotValue } from "./grid-advanced-brand-scorecard-format";
 import {
   CartesianGrid,
   ReferenceLine,
@@ -11,7 +12,7 @@ import { ChartContainer } from "@/components/ui/chart";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MerchRangeBand } from "./grid-advanced-merch-review-ui";
 import { type MerchLine } from "./grid-advanced-merch-review-model";
-import { merchMoney, merchPercent } from "./grid-advanced-merch-review-state";
+import { merchMoney } from "./grid-advanced-merch-review-state";
 import {
   readBrandMonthlyMetrics,
   summarizeBrandMonths,
@@ -26,15 +27,6 @@ import { merchMonthLabel } from "./grid-advanced-merch-review-state";
 export type BrandPlotMetric = "weekly-net" | BrandMonthlyMetric;
 export type BrandPlotMode = "months" | "styles";
 export type BrandPlotPoint = { id: string; label: string; value: number; x: number };
-function formatBrandPlotValue(metric: BrandPlotMetric, value: number) {
-  return metric.endsWith("Bps") ? merchPercent(value) : merchMoney(value);
-}
-const compactCurrency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 export function BrandScorecardAxis({
   domain,
   ticks,
@@ -46,8 +38,7 @@ export function BrandScorecardAxis({
   metric: BrandPlotMetric;
   label: string;
 }) {
-  const format = (value: number) =>
-    metric.endsWith("Bps") ? merchPercent(value) : compactCurrency.format(value / 100);
+  const format = (value: number) => formatBrandPlotValue(metric, value, true);
   return (
     <div
       className="brand-scorecard-axis"

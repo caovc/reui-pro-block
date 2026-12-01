@@ -181,7 +181,7 @@ for (const primitive of ["radix", "base"] as const) {
     );
     const csv = await downloaded(page, "Export scorecard");
     expect(csv.split("\r\n")[0]).toBe('"Section","Metric","Month","Portfolio","Pine Reach"');
-    expect(csv.split("\r\n").find((line) => line.includes('"Gross margin"'))).toMatch(/,"6000"$/);
+    expect(csv.split("\r\n").find((line) => line.includes('"Gross Margin"'))).toMatch(/,"6000"$/);
     await root.getByRole("button", { name: "Review Pine Reach", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Pine Reach", exact: true });
     await expect(sheet).toContainText("60.0%");
