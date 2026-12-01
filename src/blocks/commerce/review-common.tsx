@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -128,18 +129,12 @@ export function ReviewComposer({
   const [rating, setRating] = useState(5);
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        className={className}
-        onClick={() => {
-          setSaved(false);
-          setOpen(true);
-        }}
-      >
-        {label}
-      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm" className={className} onClick={() => setSaved(false)}>
+            {label}
+          </Button>
+        </DialogTrigger>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{saved ? "Your review is saved" : "Write a review"}</DialogTitle>

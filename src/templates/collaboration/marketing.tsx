@@ -4,6 +4,16 @@ import { LimelightTestimonials } from "./limelight-testimonials";
 import { portraitAssets } from "./photo-assets";
 import { useState, useRef, useId } from "react";
 import { Scrollspy } from "@/components/reui/scrollspy";
+// Official free ReUI c-frame-1 composition (MIT, Keenthemes).
+// https://reui.io/r/radix-nova/c-frame-1.json
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/reui/frame";
 import {
   ArrowRight,
   Workflow,
@@ -100,11 +110,13 @@ function Console({ cue = 0 }: { cue?: number }) {
         <div className="ct-console-main">
           {tab === "Overview" && !cue ? (
             <>
-              <div className="ct-console-panel">
-                <div className="ct-between">
+              <Frame dense className="ct-console-overview">
+                <FrameHeader className="ct-console-overview-header">
                   <div>
-                    <b>Operations overview</b>
-                    <p>Throughput, latency, and what is waiting on a person.</p>
+                    <FrameTitle>Operations overview</FrameTitle>
+                    <FrameDescription>
+                      Throughput, latency, and what is waiting on a person.
+                    </FrameDescription>
                   </div>
                   <ToggleGroup
                     type="single"
@@ -122,15 +134,17 @@ function Console({ cue = 0 }: { cue?: number }) {
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                </div>
-                <ConsoleMetrics period={period} />
-                <div className="ct-console-foot">
+                </FrameHeader>
+                <FramePanel>
+                  <ConsoleMetrics period={period} />
+                </FramePanel>
+                <FrameFooter className="ct-console-foot">
                   Every delta compares with the previous {period.toLowerCase()}.
                   <button type="button" onClick={() => setTab("Runs")}>
                     View runs →
                   </button>
-                </div>
-              </div>
+                </FrameFooter>
+              </Frame>
               <div className="ct-console-lower">
                 <div className="ct-console-panel">
                   <b>Throughput</b>

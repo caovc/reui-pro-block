@@ -111,6 +111,44 @@ for (const primitive of ["radix", "base"] as const) {
     test.describe(`${primitive} ${width}px`, () => {
       test.use({ viewport: { width, height: width === 390 ? 844 : 1000 } });
 
+      test("Limelight overview keeps its first metrics and period controls in the first viewport", async ({
+        page,
+        baseURL,
+      }, info) => {
+        const issues = await open(page, baseURL, primitive);
+        await page.evaluate(() => document.fonts.ready);
+        const console = page.locator("#lime-home .ct-console");
+        const title = console.getByText("Operations overview", { exact: true });
+        const period = console.getByRole(primitive === "radix" ? "radiogroup" : "group", {
+          name: "Console period",
+          exact: true,
+        });
+        const titleBox = (await title.boundingBox())!;
+        const periodBox = (await period.boundingBox())!;
+        expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(periodBox.x);
+        expect(Math.abs(titleBox.y - periodBox.y)).toBeLessThanOrEqual(4);
+
+        const metrics = console.locator(".ct-console-stats strong");
+        await expect(metrics).toHaveCount(4);
+        for (let index = 0; index < (width === 390 ? 2 : 4); index++) {
+          const box = (await metrics.nth(index).boundingBox())!;
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+        }
+        await evidence(page, info, "overview-first-viewport");
+        const month = choice(period, primitive, "Month");
+        await month.click();
+        await selected(month, primitive);
+        await expect(metrics).toContainText(["251,580", "41", "221ms", "0.11%"]);
+        await month.press("ArrowRight");
+        const year = choice(period, primitive, "Year");
+        await expect(year).toBeFocused();
+        await year.press("Space");
+        await selected(year, primitive);
+        await expect(metrics).toContainText(["2,852,270", "44", "236ms", "0.19%"]);
+        expect(issues).toEqual([]);
+      });
+
       test("Limelight native period and billing groups preserve required selections and values", async ({
         page,
         baseURL,

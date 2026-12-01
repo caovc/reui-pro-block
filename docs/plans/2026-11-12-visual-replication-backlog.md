@@ -6,6 +6,12 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## December 1 review
+
+- Review 3's latest reviews started at y=670 on both 390px previews, compared with y=630 on the public reference. The corrected local section starts at y=632. The desktop screenshots were unchanged. Using the existing ReUI DialogTrigger for the shared composer also restores keyboard focus to the opener on Radix. Twelve native cases covered dismissal, reopening and saving on both foundations.
+- On the Sera 390px meeting scheduler, the footer had 300px of space and the Schedule meeting button extended 38px past its right edge on both foundations. Allowing the existing ReUI footer to wrap keeps the full label and both pointer targets inside it. All 32 combinations of foundation, style and viewport passed the booking and keyboard checks.
+- The Limelight landing page now shows its first two metric values at 390×844. The console reuses the free ReUI Frame with its native period selector aligned beside the title. See [the desktop and phone comparison](../qa/2026-12-01-limelight-console-overview.md).
+
 ## Financial grid review
 
 On the desktop Fourplex Pro Forma grid the public reference showed 27 body rows. The matching Bricklane build showed 21. Missing items include debt service, cash ROI and four returns details covering total return, net cash flow, equity and appreciation. Nine per-row calculation basis selectors and four Add line controls were also absent. A row-by-row review found that the last public body row is an empty spacer. The replacement has all 26 labelled rows in matching order and a separate Total ROI footer. Debt service, cash ROI, equity and appreciation derive from the same editable financial model. The public Pages hostname was unavailable from the review environment. The local comparison used a build whose application sources and dependency manifests were checked against deployed commit `ec07cb0`.

@@ -55,11 +55,11 @@ export function RatingSummaryReviews() {
     return a.daysAgo - b.daysAgo;
   });
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14 sm:px-6" data-review-variant="3">
+    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14" data-review-variant="3">
       <ReviewHeading title="Customer reviews" />
-      <div className="grid items-start gap-10 md:grid-cols-[288px_minmax(0,1fr)] md:gap-12">
-        <Frame variant="ghost" spacing="xs">
-          <FramePanel className="space-y-4 p-4 shadow-none">
+      <div className="grid items-start gap-8 md:grid-cols-[288px_minmax(0,1fr)] md:gap-12">
+        <Frame variant="ghost" spacing="xs" className="max-md:bg-transparent max-md:p-0">
+          <FramePanel className="space-y-4 p-4 shadow-none max-md:p-3">
             <div className="space-y-2" data-rating-summary>
               <div className="flex items-baseline gap-2">
                 <strong className="text-5xl font-semibold tracking-tight" data-review-average>
