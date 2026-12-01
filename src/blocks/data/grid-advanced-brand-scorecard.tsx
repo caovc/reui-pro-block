@@ -100,6 +100,7 @@ import {
   type BrandBodyRow as MetricRow,
 } from "./grid-advanced-brand-scorecard-body";
 import type { ExpandedState } from "./grid-advanced-model-grid";
+import { useBrandTooltipPlacement } from "./grid-advanced-brand-scorecard-tooltip";
 // Actual free ReUI c-toggle-group-5 adapter retains native roving focus and pressed state.
 
 function BrandReviewTrigger({
@@ -113,12 +114,11 @@ function BrandReviewTrigger({
   columnsOpen: boolean;
   columnsEpoch: number;
 }) {
-  const [tooltip, setTooltip] = useState({ open: false, columnsEpoch });
+  const { tooltip, setOpen, triggerRef, contentRef } = useBrandTooltipPlacement(columnsEpoch);
   const dismissedByEscape = useRef(false);
   // Rearranging columns can reveal a different trigger under a stationary
   // pointer. Resume its tooltip only after a new pointer move or focus action.
-  const allowedColumnsEpoch = useRef(columnsEpoch);
-  const setOpen = (open: boolean) => setTooltip({ open, columnsEpoch });
+  const allowedColumnsEpoch = useRef(0);
   const dismiss = () => {
     dismissedByEscape.current = true;
     setOpen(false);
@@ -138,6 +138,7 @@ function BrandReviewTrigger({
       >
         <TooltipTrigger asChild>
           <Button
+            ref={triggerRef}
             variant="ghost"
             className="merch-brand-open"
             onKeyDownCapture={(event) => {
@@ -148,10 +149,15 @@ function BrandReviewTrigger({
             onBlur={() => {
               dismissedByEscape.current = false;
             }}
-            onFocusCapture={() => {
-              if (!columnsOpen) {
+            onFocusCapture={(event) => {
+              if (
+                !columnsOpen &&
+                event.target === event.currentTarget &&
+                event.relatedTarget !== event.currentTarget
+              ) {
+                dismissedByEscape.current = false;
                 allowedColumnsEpoch.current = columnsEpoch;
-                if (!dismissedByEscape.current) setOpen(true);
+                setOpen(true);
               }
             }}
             onPointerLeave={() => {
@@ -183,7 +189,15 @@ function BrandReviewTrigger({
             <span>{brand.name}</span>
           </Button>
         </TooltipTrigger>
-        <TooltipContent className="brand-scorecard-brand-tooltip" onEscapeKeyDown={dismiss}>
+        <TooltipContent
+          ref={contentRef}
+          side={tooltip.side}
+          align={tooltip.align}
+          sideOffset={tooltip.sideOffset}
+          collisionPadding={4}
+          className="brand-scorecard-brand-tooltip"
+          onEscapeKeyDown={dismiss}
+        >
           {brand.name}
         </TooltipContent>
       </Tooltip>

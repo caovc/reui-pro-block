@@ -467,6 +467,7 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
               `src/blocks/data/${module}-body.ts`,
               `src/blocks/data/${module}-activity.ts`,
               `src/blocks/data/${module}-format.ts`,
+              `src/blocks/data/${module}-tooltip.ts`,
               `src/blocks/data/${module}.css`,
             ]),
         ...paths("data", "grid-advanced-merch-review-ui", "grid-advanced-model-grid"),

@@ -29,7 +29,13 @@ for (const primitive of ["radix", "base"] as const) {
       route: `${primitive === "base" ? "./base/" : "./"}#/block/data-grid/advanced/data-grid-advanced-25?${preset}`,
       defaultPath: `${scorecard}.tsx`,
       selectedPath: body,
-      requiredFiles: [body, activity, observations, `${scorecard}-format.ts`],
+      requiredFiles: [
+        body,
+        activity,
+        observations,
+        `${scorecard}-format.ts`,
+        `${scorecard}-tooltip.ts`,
+      ],
     };
     const { dialog, choice } = await openSource(page, target, "archive");
     const { files } = await captureOriginalArchive(page, target, dialog, info);
