@@ -79,3 +79,57 @@ for (const primitive of ["radix", "base"] as const) {
     });
   }
 }
+
+for (const primitive of ["radix", "base"] as const) {
+  for (const [style, width] of [
+    ["nova", 320],
+    ["sera", 320],
+    ["sera", 390],
+  ] as const) {
+    test(`Pulse ${primitive} ${style} ${width} keeps all category titles clear of the article close button`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const preset = encodeURIComponent(JSON.stringify({ primitive, style, mode: "light" }));
+      const path = primitive === "base" ? "./base/" : "./";
+      await page.goto(`${path}#/template-preview/pulse?preset=${preset}&article=kb-refund`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      const groups = page
+        .getByRole("region", { name: "Article categories" })
+        .getByRole("navigation");
+      await expect(groups).toHaveCount(6);
+      for (const group of await groups.all()) {
+        const link = group.getByRole("link").first();
+        await link.press("Enter");
+        const title = dialog.locator('[data-slot="sheet-title"]');
+        const close = dialog.getByRole("button", { name: "Close", exact: true });
+        await expect(title).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await expect
+          .poll(
+            () =>
+              dialog.evaluate((node) => {
+                const heading = node.querySelector('[data-slot="sheet-title"]')!;
+                const close = node
+                  .querySelector('[data-slot="sheet-close"]')!
+                  .getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(heading);
+                const lines = [...range.getClientRects()];
+                return lines.length > 0 && lines.every((line) => line.right + 4 <= close.left);
+              }),
+            { message: (await title.textContent()) ?? "Article header" },
+          )
+          .toBe(true);
+        await close.click();
+        await expect(dialog).toBeHidden();
+        await expect(link).toBeFocused();
+      }
+    });
+  }
+}

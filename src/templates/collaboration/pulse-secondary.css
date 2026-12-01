@@ -120,6 +120,10 @@
 .ct-kb-links a:hover svg {
   color: inherit;
 }
+.ct-reference-sheet:has(.ct-kb-article) .ct-sheet-heading {
+  /* Leave room for the close button and its inset across foundation styles. */
+  padding-inline-end: 3.75rem;
+}
 .ct-reference-sheet:has(.ct-kb-article) .ct-sheet-footer {
   flex-wrap: wrap;
   gap: 8px;
