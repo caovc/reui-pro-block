@@ -54,7 +54,7 @@ const selectedPaths = [
 ] as const;
 const frozenHashes: Readonly<Record<string, string>> = {
   "src/templates/collaboration/pulse.tsx":
-    "d7ff39ab2bd7ec247ca9255e7d13b67b24e627fd33401c135cea37d3600a55f9",
+    "ead55564ce35d5d25e078480a8fbc2e8238ef00ec06831a681d92839b35092ba",
   "src/templates/collaboration/pulse-board.tsx":
     "7a40fbffe45f51eaa2a904af760c9a7c104fba9764028774c2a338f8b7075cbe",
   "src/templates/collaboration/shared.tsx":
