@@ -309,10 +309,10 @@ for (const primitive of ["radix", "base"] as const) {
       );
       for (const row of initial.rows) {
         for (const line of row.lineBoxes) {
-          expect(line.x).toBeGreaterThanOrEqual(row.cell.x - 0.5);
-          expect(line.right).toBeLessThanOrEqual(row.cell.right + 0.5);
-          expect(line.y).toBeGreaterThanOrEqual(row.y - 0.5);
-          expect(line.bottom).toBeLessThanOrEqual(row.bottom + 0.5);
+          expect(line.x, row.label).toBeGreaterThanOrEqual(row.cell.x - 0.5);
+          expect(line.right, row.label).toBeLessThanOrEqual(row.cell.right + 0.5);
+          expect(line.y, row.label).toBeGreaterThanOrEqual(row.y - 0.5);
+          expect(line.bottom, row.label).toBeLessThanOrEqual(row.bottom + 0.5);
         }
       }
       const months = root.getByRole("button", { name: "Months", exact: true });

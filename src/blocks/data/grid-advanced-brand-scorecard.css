@@ -668,13 +668,20 @@
   .brand-scorecard .brand-scorecard-body-label {
     padding-inline-start: 0;
   }
+  .brand-scorecard .brand-scorecard-body-label[data-summary="true"] {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    min-height: 20px;
+    margin-block: -3px;
+    margin-inline: -8px;
+  }
   .brand-scorecard .brand-scorecard-section-summary {
     position: static;
-    float: inline-start;
+    float: none;
     width: 20px;
     height: 20px !important;
-    margin-inline-start: -5px;
-    margin-block-start: -1px;
+    margin: 0;
     border: 0;
     background: transparent;
   }
@@ -685,7 +692,11 @@
     display: none;
   }
   .brand-scorecard [data-summary="true"] .brand-scorecard-metric-caption {
+    min-width: 0;
+    padding-block: 0;
+    line-height: 12px;
     font-weight: 600;
+    white-space: normal;
   }
   .brand-scorecard [data-slot="data-grid-table-row-expand"] > button {
     width: 20px;
