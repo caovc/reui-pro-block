@@ -49,9 +49,17 @@ for (const primitive of ["radix", "base"] as const) {
         if (width === 390) {
           expect(bounds.x).toBe(primitive === "base" ? 5 : 0);
         } else {
-          expect(
-            Math.abs(bounds.x + bounds.width / 2 - (anchor.x + anchor.width / 2)),
-          ).toBeLessThan(0.5);
+          // Floating UI snaps to physical pixels. At DPR 1 an exact half-pixel
+          // centre has two equally near integer positions; CSS width serialization
+          // can make either one the runtime's rounded result.
+          expect(await page.evaluate(() => devicePixelRatio)).toBe(1);
+          const centeredX = anchor.x + (anchor.width - bounds.width) / 2;
+          const nearestDistance = Math.min(
+            centeredX - Math.floor(centeredX),
+            Math.ceil(centeredX) - centeredX,
+          );
+          expect(Number.isInteger(bounds.x)).toBe(true);
+          expect(Math.abs(bounds.x - centeredX)).toBe(nearestDistance);
         }
       };
 
