@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import {
   ArrowUpRight,
+  BadgeCheck,
   BookOpen,
   Copy,
   CreditCard,
@@ -8,6 +9,7 @@ import {
   Info,
   LifeBuoy,
   Link,
+  Lock,
   Puzzle,
   Rocket,
   ShieldCheck,
@@ -18,7 +20,10 @@ import { IconTile } from "@/components/reui/icon-tile";
 import { Alert, AlertDescription } from "@/components/reui/alert";
 import { Badge } from "@/components/reui/badge";
 import { Scrollspy } from "@/components/reui/scrollspy";
-import { Avatar, Button, ReferenceSheet } from "./shared";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SheetTitle } from "@/components/ui/sheet";
+import { demoAvatar } from "@/lib/demo-artwork";
+import { Button, ReferenceSheet } from "./shared";
 import { Button as ReuiButton } from "./free/drive-button";
 import { pulseArticleHref } from "./pulse-knowledge-location";
 import { knowledgeCategories, type KnowledgeArticle } from "./pulse-knowledge-data";
@@ -159,6 +164,15 @@ export function PulseKnowledgeBase({
       {!categories.length && <p className="ct-muted py-8">No articles match your search.</p>}
       <ReferenceSheet
         title={`Knowledge base${category ? ` / ${category.title}` : ""}`}
+        header={
+          <SheetTitle className="ct-kb-breadcrumb">
+            <BookOpen size={14} aria-hidden="true" />
+            <span>
+              Knowledge base <span className="px-1">/</span>{" "}
+              <span className="text-foreground">{category?.title}</span>
+            </span>
+          </SheetTitle>
+        }
         open={!!article}
         onClose={() => setArticleId("")}
         onCloseAutoFocus={restoreArticleFocus}
@@ -172,18 +186,26 @@ export function PulseKnowledgeBase({
               scrollRef.current = node?.parentElement || null;
             }}
           >
-            <BookOpen className="ct-muted" size={20} />
-            <h2>{article.title}</h2>
-            <div className="ct-toolbar">
-              <Badge variant="outline">Internal only</Badge>
-              <Badge variant="success-light">Verified</Badge>
-            </div>
-            <div className="ct-kb-author">
-              <Avatar name="Priya Patel" />
-              <span>
-                Priya Patel <small>Updated 4 days ago</small>
-              </span>
-            </div>
+            <header className="ct-kb-article-heading">
+              <h2>{article.title}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="warning-light">
+                  <Lock aria-hidden="true" /> Internal only
+                </Badge>
+                <Badge variant="success-light">
+                  <BadgeCheck aria-hidden="true" /> Verified
+                </Badge>
+              </div>
+              <div className="ct-kb-author">
+                <Avatar className="size-5" aria-hidden="true">
+                  <AvatarImage src={demoAvatar("Priya Patel")} alt="" />
+                  <AvatarFallback>P</AvatarFallback>
+                </Avatar>
+                <span>Priya Patel</span>
+                <span aria-hidden="true">·</span>
+                <span>Updated 4 days ago</span>
+              </div>
+            </header>
             <p className="ct-kb-summary">{article.summary}</p>
             <nav aria-label="In this article" className="ct-kb-toc">
               <h3>IN THIS ARTICLE</h3>

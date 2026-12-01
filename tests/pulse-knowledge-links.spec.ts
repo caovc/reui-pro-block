@@ -24,6 +24,22 @@ for (const primitive of ["radix", "base"] as const) {
       ).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
 
+      const breadcrumb = dialog.locator('[data-slot="sheet-title"]');
+      await expect(breadcrumb.locator('svg[aria-hidden="true"]')).toBeVisible();
+      const articleHeading = dialog.locator("article header");
+      for (const label of ["Internal only", "Verified"]) {
+        const badge = articleHeading.getByText(label, { exact: true });
+        await expect(badge.locator('svg[aria-hidden="true"]')).toBeVisible();
+      }
+      const author = await articleHeading.getByText("Priya Patel", { exact: true }).boundingBox();
+      const date = await articleHeading
+        .getByText("Updated 4 days ago", { exact: true })
+        .boundingBox();
+      expect(author).not.toBeNull();
+      expect(date).not.toBeNull();
+      expect(date!.x).toBeGreaterThan(author!.x + author!.width);
+      expect(Math.abs(date!.y - author!.y)).toBeLessThanOrEqual(1);
+
       await expect(dialog.getByRole("button", { name: "Copy article text" })).toHaveAttribute(
         "data-variant",
         "default",

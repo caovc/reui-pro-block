@@ -124,6 +124,19 @@
   /* Leave room for the close button and its inset across foundation styles. */
   padding-inline-end: 3.75rem;
 }
+.ct-sheet-heading [data-slot="sheet-title"].ct-kb-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.ct-kb-breadcrumb > svg {
+  flex-shrink: 0;
+}
 .ct-reference-sheet:has(.ct-kb-article) .ct-sheet-footer {
   flex-wrap: wrap;
   gap: 8px;
@@ -142,22 +155,26 @@
   font-size: 14px;
   line-height: 23px;
 }
-.ct-kb-article > h2 {
-  font-size: 23px;
-  line-height: 30px;
+.ct-kb-article-heading {
+  display: grid;
+  gap: 12px;
+  margin: -20px -20px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.ct-kb-article-heading h2 {
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
-  margin: 14px 0;
 }
 .ct-kb-author {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 20px 0;
-}
-.ct-kb-author small {
-  display: block;
+  gap: 4px 6px;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 19px;
 }
 .ct-kb-summary {
   background: var(--muted);
