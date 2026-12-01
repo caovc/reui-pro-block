@@ -18,6 +18,8 @@ test.describe.configure({ retries: 0 });
 const defaultPath = "src/templates/workflow/tempo.tsx";
 const implementationPaths = [
   "src/templates/workflow/tempo.tsx",
+  "src/templates/workflow/boards.tsx",
+  "src/templates/workflow/tempo-board.css",
   "src/templates/workflow/workflow-shell.tsx",
   "src/templates/workflow/tempo-chrome.tsx",
   "src/templates/workflow/tempo-chrome.css",

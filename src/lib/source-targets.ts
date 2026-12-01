@@ -892,6 +892,7 @@ export function templateImplementationTargets(template: {
       "workflow-account-menu",
     ],
     tempo: [
+      "boards",
       "ai-operations",
       "workflow-account-settings",
       "workflow-account-menu",
@@ -1007,6 +1008,7 @@ export function templateImplementationTargets(template: {
       : []),
     ...(template.id === "tempo"
       ? [
+          "src/templates/workflow/tempo-board.css",
           "src/templates/workflow/tempo-notifications-data.ts",
           "src/templates/workflow/tempo-chrome.css",
           "src/templates/workflow/tempo-usage.css",

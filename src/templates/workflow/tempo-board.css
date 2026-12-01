@@ -1,0 +1,148 @@
+.wf-reui .wf-board-toolbar.tempo-board-toolbar {
+  height: auto;
+  min-height: 32px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.tempo-board-toolbar > p {
+  flex: 1;
+  min-width: 0;
+}
+
+.tempo-board-toolbar > button {
+  flex: none;
+}
+
+.wf-root.wf-reui .wf-main:has(.wf-tempo-board) .wf-content {
+  padding: 0 18px 16px;
+}
+
+.wf-native-board.wf-tempo-board {
+  gap: 18px;
+}
+
+.wf-native-board.wf-tempo-board > .wf-board-column {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.wf-native-board.wf-tempo-board > .wf-board-column > header {
+  margin-bottom: 8px;
+}
+
+.wf-native-board.wf-tempo-board .wf-board-column > [data-slot="kanban-column-content"] {
+  gap: 8px;
+}
+
+.wf-native-board.wf-tempo-board .wf-board-card {
+  margin-bottom: 0;
+}
+
+.wf-tempo-board .wf-board-card .wf-board-card-frame {
+  border: 0 !important;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wf-tempo-board .wf-board-card .wf-board-card-meta {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tempo-board-task-labels {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tempo-board-task-labels > small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wf-tempo-board .wf-board-card-meta .wf-status {
+  height: 20px;
+  font-size: 12px;
+}
+
+.wf-tempo-board .wf-board-card .wf-board-card-meta > .wf-status:last-child {
+  margin-left: 0;
+  color: var(--foreground);
+  background: transparent;
+  border-color: var(--border);
+  gap: 6px;
+}
+
+.wf-tempo-board .wf-board-card-meta > .wf-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.wf-tempo-board .wf-board-card-meta > [data-status="todo"]::before {
+  background: #8b5cf6;
+}
+
+.wf-tempo-board .wf-board-card-meta > [data-status="in-progress"]::before {
+  background: var(--foreground);
+}
+
+.wf-tempo-board .wf-board-card-meta > [data-status="review"]::before {
+  background: #f59e0b;
+}
+
+.wf-tempo-board .wf-board-card-meta > [data-status="done"]::before {
+  background: #10b981;
+}
+
+.wf-tempo-board .wf-board-card .wf-board-card-frame > [data-slot="frame-panel"] {
+  min-height: 140px;
+  gap: 0;
+}
+
+.wf-tempo-board .wf-board-card .wf-board-card-frame strong {
+  margin-top: 12px;
+  min-height: 40px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.wf-tempo-board .wf-board-card-frame .tempo-board-task-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  gap: 8px;
+}
+
+.wf-tempo-board .tempo-board-task-footer > .wf-person {
+  min-width: 0;
+  max-width: none;
+  flex: 1;
+  gap: 6px;
+}
+
+.tempo-board-task-metrics,
+.tempo-board-task-completion {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.tempo-board-task-date {
+  gap: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 400;
+}
+
+.tempo-board-task-completion {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}

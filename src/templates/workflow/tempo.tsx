@@ -42,6 +42,7 @@ import { toast } from "sonner";
 import { WorkflowGrid, type WorkflowField } from "./grid";
 import { Person } from "./controls";
 import { ProjectBoard, DeliverableForm } from "./boards";
+import "./tempo-board.css";
 const seed = [
   {
     id: "TASK-2053",
@@ -497,21 +498,19 @@ export default function Tempo() {
         <WorkspaceSettings />
       ) : (
         <>
-          <div
-            className={`wf-page-heading ${taskView === "Board" ? "wf-board-toolbar" : taskView === "Calendar" ? "wf-calendar-heading" : ""}`}
-          >
-            <div>
-              {taskView === "Board" ? (
-                <p>24 tasks across 5 columns</p>
-              ) : (
+          {taskView !== "Board" && (
+            <div
+              className={`wf-page-heading ${taskView === "Calendar" ? "wf-calendar-heading" : ""}`}
+            >
+              <div>
                 <h1>Tasks – {taskView}</h1>
-              )}
+              </div>
+              <Button onClick={() => setNewTask(true)}>
+                <Plus />
+                New task
+              </Button>
             </div>
-            <Button onClick={() => setNewTask(true)}>
-              <Plus />
-              New task
-            </Button>
-          </div>
+          )}
           {taskView === "List" ? (
             taskTable
           ) : taskView === "Board" ? (
@@ -519,6 +518,7 @@ export default function Tempo() {
               kind="tempo"
               createOpen={newTask}
               onCreateClose={() => setNewTask(false)}
+              onCreate={() => setNewTask(true)}
             />
           ) : (
             <TempoCalendar />

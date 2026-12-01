@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CalendarDays, GripVertical } from "lucide-react";
-import { Input, Status } from "./shared";
+import { CalendarDays, GripVertical, Plus } from "lucide-react";
+import { Button, Input, Status } from "./shared";
 import { SideForm, Choice, Person, DateChoice } from "./controls";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -298,14 +298,58 @@ function MeshTaskFooter({ task }: { task: Task }) {
   );
 }
 
+function TempoTaskFooter({ task }: { task: Task }) {
+  const progress = Math.max(0, Math.min(100, task.progress));
+  const ringColor =
+    progress >= 75 ? "text-emerald-500" : progress >= 40 ? "text-amber-500" : "text-rose-500";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(task.date)
+    ? new Date(`${task.date}T12:00:00`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+      })
+    : task.date;
+
+  return (
+    <footer className="tempo-board-task-footer">
+      <Person name={task.owner} />
+      <div className="tempo-board-task-metrics">
+        <Badge variant="outline" className="tempo-board-task-date">
+          <CalendarDays className="size-3.5" aria-hidden="true" />
+          <span>{date}</span>
+        </Badge>
+        <span
+          className="tempo-board-task-completion"
+          role="progressbar"
+          aria-label={`${task.name} completion`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
+          <ProgressCircle
+            value={progress}
+            size={20}
+            strokeWidth={2.5}
+            trackClassName="text-border"
+            indicatorClassName={`${ringColor} motion-reduce:transition-none`}
+            aria-hidden="true"
+          />
+          <span>{progress}%</span>
+        </span>
+      </div>
+    </footer>
+  );
+}
+
 export function ProjectBoard({
   kind,
   createOpen,
   onCreateClose,
+  onCreate,
 }: {
   kind: "mesh" | "tempo";
   createOpen: boolean;
   onCreateClose: () => void;
+  onCreate?: () => void;
 }) {
   const [tasks, setTasks] = useState<Task[]>(() =>
     kind === "mesh"
@@ -342,33 +386,39 @@ export function ProjectBoard({
       : ["Backlog", "Todo", "In Progress", "Review", "Done"],
   );
   const groups = Object.fromEntries(columns.map((c) => [c, tasks.filter((t) => t.status === c)]));
-  function card(t: Task, i = 0) {
+  function card(t: Task) {
     return (
       <Frame dense className="wf-board-card-frame">
         <FramePanel>
           <div className="wf-board-card-meta">
-            <Status>{kind === "mesh" ? t.tag : t.priority}</Status>
-            <small>{kind === "mesh" ? t.reference : t.id}</small>
+            {kind === "tempo" ? (
+              <div className="tempo-board-task-labels">
+                <Badge
+                  variant={
+                    t.priority === "Urgent"
+                      ? "destructive-light"
+                      : t.priority === "High"
+                        ? "warning-light"
+                        : t.priority === "Medium"
+                          ? "info-light"
+                          : "secondary"
+                  }
+                >
+                  {t.priority}
+                </Badge>
+                <small>{t.id}</small>
+                <small>{t.tag}</small>
+              </div>
+            ) : (
+              <>
+                <Status>{t.tag}</Status>
+                <small>{t.reference}</small>
+              </>
+            )}
             <Status>{kind === "mesh" ? t.health || "Not started" : t.status}</Status>
           </div>
-          {kind === "tempo" && <small className="wf-muted">{t.tag}</small>}
           <strong className={t.status === "Done" ? "wf-completed" : ""}>{t.name}</strong>
-          {kind === "mesh" ? (
-            <MeshTaskFooter task={t} />
-          ) : (
-            <footer>
-              <Person name={t.owner} index={i} />
-              <span className="wf-date-chip">
-                <CalendarDays className="size-3" />
-                {t.date}
-              </span>
-              <span
-                className="wf-board-progress"
-                style={{ "--progress": `${t.progress}%` } as React.CSSProperties}
-              />
-              <span>{t.progress}%</span>
-            </footer>
-          )}
+          {kind === "mesh" ? <MeshTaskFooter task={t} /> : <TempoTaskFooter task={t} />}
         </FramePanel>
       </Frame>
     );
@@ -387,14 +437,14 @@ export function ProjectBoard({
           </KanbanColumnHandle>
         </header>
         <KanbanColumnContent value={column}>
-          {groups[column].map((task, taskIndex) => (
+          {groups[column].map((task) => (
             <KanbanItem value={task.id} key={task.id}>
               {preview ? (
-                <div className="wf-board-card">{card(task, taskIndex + index)}</div>
+                <div className="wf-board-card">{card(task)}</div>
               ) : (
                 <KanbanItemHandle asChild>
                   <button type="button" className="wf-board-card" onClick={() => setSelected(task)}>
-                    {card(task, taskIndex + index)}
+                    {card(task)}
                   </button>
                 </KanbanItemHandle>
               )}
@@ -423,11 +473,25 @@ export function ProjectBoard({
 
   return (
     <>
-      <div className={`wf-board-head ${kind === "mesh" ? "sr-only" : ""}`}>
-        <p>
-          {tasks.length} tasks across {columns.length} columns
-        </p>
-      </div>
+      {kind === "tempo" && (
+        <div className="wf-page-heading wf-board-toolbar tempo-board-toolbar">
+          <h1 className="sr-only">Task board</h1>
+          <p role="status">
+            {tasks.length} tasks across {columns.length} columns
+          </p>
+          <Button onClick={onCreate}>
+            <Plus aria-hidden="true" />
+            New task
+          </Button>
+        </div>
+      )}
+      {kind === "mesh" && (
+        <div className="wf-board-head sr-only">
+          <p>
+            {tasks.length} tasks across {columns.length} columns
+          </p>
+        </div>
+      )}
       <Kanban
         value={groups}
         getItemValue={(t) => t.id}
@@ -465,17 +529,13 @@ export function ProjectBoard({
             }
             const task = tasks.find((entry) => entry.id === value);
             if (!task) return null;
-            const columnIndex = columns.indexOf(task.status);
-            const taskIndex = groups[task.status].indexOf(task);
             return (
               <div
                 className={`wf-root wf-${kind}-board wf-board-drag-preview`}
                 data-drag-preview="item"
                 inert
               >
-                <div className="wf-board-card">
-                  {card(task, kind === "mesh" ? taskIndex + columnIndex : 0)}
-                </div>
+                <div className="wf-board-card">{card(task)}</div>
               </div>
             );
           }}

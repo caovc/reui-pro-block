@@ -8,6 +8,9 @@ and unavailable backend services are intentional boundaries.
 
 ## December 1 review
 
+- On Tempo’s public Tasks → Board route the heading reads “Task board” and the summary sits above the five lanes. The local page showed a fixed task count after creating a task. At 320px and 390px its New task control wrapped below a 33px toolbar, where the board covered part of the control. The public cards keep their short metadata on the same line when space permits.
+- In the corrected Nova board the first two Backlog cards measure 158px and 140px, with an 8px gap. The first card starts at x=279 on desktop and x=29 on phone, matching the reference. The Nova New task button measures about 106px versus 102px on the public page; its full caption and both edge hit targets fit.
+
 - Overture’s public waitlist exposes a keyboard skip link on the first Tab and sets email-specific autocomplete and mobile keyboard hints. Both Bricklane foundations initially focused the catalog link. On a 320px Sera phone, a valid 60-character email local part also placed the signup confirmation at x=−66.95, clipping the address. The comparison exercised invalid email on the public form and used local fixture signups to check confirmation.
 - Schedule 9’s public booking preview allowed switching from 9:00 to 9:45 after confirming a 45-minute session. Both Bricklane foundations disabled every time button after confirmation. A separate keyboard audit found that choosing a different month or year updated the calendar but lost the native select trigger’s focus.
 
