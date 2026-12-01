@@ -48,7 +48,8 @@
 .wf-tempo-board .wf-board-card .wf-board-card-meta {
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  /* Space-between supplies the natural gap. Keep its minimum small enough for wider fonts. */
+  column-gap: 2px;
 }
 
 .tempo-board-task-labels {
@@ -117,7 +118,7 @@
 .wf-tempo-board .wf-board-card-frame .tempo-board-task-footer {
   margin-top: auto;
   padding-top: 16px;
-  gap: 8px;
+  gap: 6px;
 }
 
 .wf-tempo-board .tempo-board-task-footer > .wf-person {
