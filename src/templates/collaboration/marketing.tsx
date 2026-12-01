@@ -252,8 +252,21 @@ function Wallpaper() {
 function Overture() {
   const [joined, setJoined] = useState(false);
   const [email, setEmail] = useState("");
+  const mainId = useId();
+  const mainRef = useRef<HTMLElement>(null);
   return (
     <div className="ct-overture">
+      <Button asChild variant="secondary" className="ct-overture-skip">
+        <a
+          href={`#${mainId}`}
+          onClick={(event) => {
+            event.preventDefault();
+            mainRef.current?.focus();
+          }}
+        >
+          Skip to content
+        </a>
+      </Button>
       <Wallpaper />
       <div className="ct-overture-shade" />
       <header>
@@ -275,7 +288,7 @@ function Overture() {
           </a>
         </div>
       </header>
-      <main>
+      <main id={mainId} ref={mainRef} tabIndex={-1}>
         <span className="ct-early">
           <span />
           Early access 40% discount
@@ -317,6 +330,12 @@ function Overture() {
               <Input
                 aria-label="Email Address"
                 type="email"
+                name="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

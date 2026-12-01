@@ -526,7 +526,7 @@ export function SessionBooking() {
           <FrameTitle role="heading" aria-level={2}>
             Schedule a session
           </FrameTitle>
-          <div className="sr-session-durations" aria-label="Session duration">
+          <div className="sr-session-durations flex-wrap" aria-label="Session duration">
             {[15, 30, 45, 60, 90].map((value) => (
               <Button
                 className="sr-button sr-tiny"

@@ -8,6 +8,9 @@ and unavailable backend services are intentional boundaries.
 
 ## December 1 review
 
+- Overture’s public waitlist exposes a keyboard skip link on the first Tab and sets email-specific autocomplete and mobile keyboard hints. Both Bricklane foundations initially focused the catalog link. On a 320px Sera phone, a valid 60-character email local part also placed the signup confirmation at x=−66.95, clipping the address. The comparison exercised invalid email on the public form and used local fixture signups to check confirmation.
+- Schedule 9’s public booking preview allowed switching from 9:00 to 9:45 after confirming a 45-minute session. Both Bricklane foundations disabled every time button after confirmation. A separate keyboard audit found that choosing a different month or year updated the calendar but lost the native select trigger’s focus.
+
 - Review 3's latest reviews started at y=670 on both 390px previews, compared with y=630 on the public reference. The corrected local section starts at y=632. The desktop screenshots were unchanged. Using the existing ReUI DialogTrigger for the shared composer also restores keyboard focus to the opener on Radix. Twelve native cases covered dismissal, reopening and saving on both foundations.
 - On the Sera 390px meeting scheduler, the footer had 300px of space and the Schedule meeting button extended 38px past its right edge on both foundations. Allowing the existing ReUI footer to wrap keeps the full label and both pointer targets inside it. All 32 combinations of foundation, style and viewport passed the booking and keyboard checks.
 - The Limelight landing page now shows its first two metric values at 390×844. The console reuses the free ReUI Frame with its native period selector aligned beside the title. See [the desktop and phone comparison](../qa/2026-12-01-limelight-console-overview.md).

@@ -762,6 +762,7 @@
   border-top: 1px solid var(--lime-border);
   padding-top: 25px;
 }
+/* Overture: native controls, viewport-centered hero and responsive waitlist. */
 .ct-overture {
   position: relative;
   isolation: isolate;
@@ -771,6 +772,18 @@
   overflow: hidden;
   font-family: "Geist Variable", sans-serif;
 }
+.ct-overture .ct-overture-skip {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 4;
+  transform: translateY(calc(-100% - 12px));
+  background: #f7f7f7;
+  color: #111;
+}
+.ct-overture .ct-overture-skip:focus {
+  transform: translateY(0);
+}
 .ct-overture header {
   height: 65px;
   border-bottom: 1px solid #ffffff0d;
@@ -779,8 +792,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 max(30px, calc((100vw - 1216px) / 2));
+  padding-block: 0;
   background: #000b;
+  padding-inline: max(16px, calc((100vw - 1216px) / 2));
 }
 .ct-overture header > a {
   display: flex;
@@ -820,92 +834,121 @@
 .ct-overture main {
   position: relative;
   z-index: 2;
-  max-width: 900px;
-  margin: 160px auto 0;
-  padding: 0 24px 160px;
   text-align: center;
   display: flex;
   align-items: center;
   flex-direction: column;
+  max-width: 1280px;
+  min-height: calc(100dvh - var(--template-toolbar-height, 0px) - 73px);
+  margin: 0 auto;
+  padding: 40px 16px 56px;
+  justify-content: flex-start;
 }
-.ct-early {
+.ct-overture .ct-early {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
   background: #1a1a1acc;
   border: 1px solid #3b3b3b;
   border-radius: 25px;
-  font-size: 14px;
-  padding: 8px 12px;
   color: #ddd;
+  margin: 0;
+  padding: 6px 12px;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
 }
-.ct-early > span {
+.ct-overture .ct-early > span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #8b80ff;
 }
 .ct-overture h1 {
-  font-size: 50px;
-  line-height: 1.25;
-  letter-spacing: -0.7px;
   font-weight: 600;
-  margin-top: 45px;
+  width: 100%;
+  max-width: 1024px;
+  margin-top: 32px;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: 0;
 }
 .ct-overture main > p {
-  max-width: 510px;
-  font-size: 18px;
-  line-height: 1.6;
   color: #bdbdbd;
-  margin-top: 28px;
+  width: 100%;
+  max-width: 576px;
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 28px;
+  text-wrap: balance;
 }
-.ct-feature-pills {
+.ct-overture .ct-feature-pills {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 28px 0 58px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  margin: 28px 0 56px;
 }
-.ct-feature-pills > span {
+.ct-overture .ct-feature-pills > span {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
   border: 1px solid #303030;
   border-radius: 25px;
   background: #0d0d0daa;
-  padding: 9px 14px;
   color: #ddd;
+  width: 200px;
+  height: 32px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  justify-content: flex-start;
 }
-.ct-waitlist {
-  width: 400px;
-  max-width: 100%;
+.ct-overture .ct-waitlist {
   display: flex;
-  gap: 5px;
-  align-items: center;
   background: #090909;
   border: 1px solid #3a3a3a;
-  border-radius: 30px;
   padding: 4px;
+  width: min(400px, 100%);
+  max-width: 100%;
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border-radius: 32px;
 }
-.ct-waitlist input {
+.ct-overture .ct-waitlist input {
   background: transparent;
   border: 0;
   color: #fff;
   box-shadow: none;
   min-width: 0;
+  height: 40px;
+  padding-inline: 20px;
+  width: 100%;
 }
-.ct-waitlist button {
+.ct-overture .ct-waitlist button {
   background: #5132ff;
   color: #fff;
   border-radius: 25px;
+  height: 40px;
+  padding-block: 0;
+  width: 100%;
+  padding-inline: 16px;
 }
 .ct-overture main > small {
+  max-width: 100%;
   color: #b8b8b8;
   font-size: 12px;
   margin-top: 16px;
+  overflow-wrap: anywhere;
+  width: min(400px, 100%);
+  line-height: 16px;
 }
-.ct-wait-success {
+.ct-overture .ct-wait-success {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -914,34 +957,127 @@
   width: 100%;
   font-size: 13px;
 }
-.ct-wait-count {
-  position: absolute;
+.ct-overture .ct-wait-count {
   z-index: 2;
-  bottom: 40px;
-  right: 40px;
   display: flex;
   align-items: center;
-  gap: 10px;
   border: 1px solid #292929;
   background: #080808;
-  border-radius: 14px;
-  padding: 14px;
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 12px;
 }
-.ct-wait-count > span {
+.ct-overture .ct-wait-count > span {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
   border-radius: 50%;
   background: #242424;
   color: #aaa;
+  width: 32px;
+  height: 32px;
 }
-.ct-wait-count small {
+.ct-overture .ct-wait-count small {
   display: block;
   color: #888;
+  margin-top: 0;
   font-size: 12px;
-  margin-top: 3px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.ct-overture .ct-desktop-break {
+  display: block;
+}
+.ct-overture .ct-wait-count b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+@media (min-width: 640px) {
+  .ct-overture header {
+    padding-inline: max(24px, calc((100vw - 1216px) / 2));
+  }
+  .ct-overture main {
+    padding: 56px 24px 72px;
+  }
+  .ct-overture .ct-early {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .ct-overture main > p {
+    font-size: 18px;
+  }
+  .ct-overture .ct-feature-pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .ct-overture .ct-feature-pills > span {
+    width: auto;
+    height: 38px;
+    padding: 8px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    justify-content: normal;
+  }
+  .ct-overture .ct-waitlist {
+    height: 50px;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 30px;
+  }
+  .ct-overture .ct-waitlist button {
+    width: auto;
+    min-width: 144px;
+  }
+}
+@media (min-width: 768px) {
+  .ct-overture main {
+    padding: 72px 24px;
+    justify-content: center;
+  }
+  .ct-overture .ct-early {
+    margin-top: -120px;
+  }
+  .ct-overture h1 {
+    width: auto;
+    margin-top: 44px;
+    font-size: 48px;
+    line-height: 60px;
+  }
+  .ct-overture main > p {
+    max-width: 672px;
+  }
+  .ct-overture .ct-wait-count {
+    right: 40px;
+    bottom: 40px;
+    padding: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .ct-overture header {
+    padding-inline: max(32px, calc((100vw - 1216px) / 2));
+  }
+  .ct-overture main {
+    padding: 80px 32px;
+  }
+  .ct-overture h1 {
+    font-size: 50.4px;
+    line-height: 63px;
+  }
+}
+@media (max-height: 720px) {
+  .ct-overture .ct-wait-count {
+    position: absolute;
+  }
+}
+@media (max-height: 720px) and (max-width: 767px) {
+  .ct-overture main {
+    padding-bottom: 88px;
+  }
 }
 .ct-wallpaper {
   position: absolute;
@@ -1152,12 +1288,6 @@
   .ct-lime-section h2 {
     font-size: 36px;
   }
-  .ct-overture h1 {
-    font-size: 40px;
-  }
-  .ct-overture main {
-    margin-top: 120px;
-  }
   .ct-wallpaper {
     grid-template-columns: repeat(4, 1fr);
     inset: -40px -350px -300px;
@@ -1271,45 +1401,9 @@
   .ct-integration-row code {
     display: none;
   }
-  .ct-overture header {
-    padding: 0 20px;
-  }
-  .ct-overture main {
-    margin-top: 75px;
-    padding: 0 20px 140px;
-  }
-  .ct-overture h1 {
-    font-size: 34px;
-    margin-top: 32px;
-    letter-spacing: -0.7px;
-  }
-  .ct-desktop-break {
-    display: none;
-  }
-  .ct-overture main > p {
-    font-size: 16px;
-  }
-  .ct-feature-pills {
-    gap: 7px;
-    margin-bottom: 35px;
-  }
-  .ct-feature-pills > span {
-    font-size: 12px;
-    padding: 8px 10px;
-  }
-  .ct-waitlist {
-    width: 100%;
-  }
-  .ct-wait-count {
-    bottom: 25px;
-    right: 20px;
-  }
   .ct-wallpaper {
     grid-template-columns: repeat(3, 1fr);
     inset: -40px -350px -300px;
-  }
-  .ct-overture main > small {
-    line-height: 1.6;
   }
   .ct-lime-rates ul {
     gap: 15px;
@@ -1357,26 +1451,6 @@
 }
 .ct-overture-shade {
   background: radial-gradient(ellipse at 50% 45%, #000e 0%, #000c 45%, #0008 100%);
-}
-.ct-overture h1 {
-  font-size: 50.4px;
-  line-height: 63px;
-  letter-spacing: 0;
-}
-.ct-overture main {
-  margin-top: 160px;
-}
-.ct-waitlist {
-  height: 50px;
-  padding: 4px;
-  width: 400px;
-}
-.ct-waitlist input {
-  height: 40px;
-}
-.ct-waitlist button {
-  height: 40px;
-  padding: 0 20px;
 }
 .ct-lime-hero h1 {
   font-weight: 600;
@@ -1486,10 +1560,6 @@
   .ct-lime-rates article {
     padding: 32px !important;
   }
-  .ct-overture h1 {
-    font-size: 40px;
-    line-height: 1.25;
-  }
 }
 @media (max-width: 540px) {
   .ct-lime-hero h1 {
@@ -1499,31 +1569,10 @@
   .ct-lime-section h2 {
     font-size: 32px;
   }
-  .ct-overture main {
-    margin-top: 75px;
-  }
-  .ct-overture h1 {
-    font-size: 34px;
-  }
   .ct-wallpaper {
     inset: -70px -350px auto;
     width: calc(100% + 700px);
   }
-}
-
-.ct-early {
-  padding: 6px 12px;
-  line-height: 20px;
-}
-.ct-overture h1 {
-  margin-top: 44px;
-}
-.ct-feature-pills > span {
-  padding: 7px 14px;
-}
-.ct-feature-pills {
-  margin-top: 28px;
-  margin-bottom: 56px;
 }
 .ct-wall-tile {
   border: 1px solid #ffffff18;
@@ -2064,85 +2113,5 @@
   .ct-console-overview .ct-console-stats small {
     font-size: 10px;
     white-space: nowrap;
-  }
-}
-@media (max-width: 540px) {
-  .ct-overture main {
-    margin-top: 40px;
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-bottom: 80px;
-  }
-  .ct-overture .ct-early {
-    font-size: 12px;
-    line-height: 20px;
-    padding: 3px 10px;
-  }
-  .ct-overture h1 {
-    font-size: 20px;
-    line-height: 26px;
-    letter-spacing: 0;
-    margin-top: 32px;
-    max-width: 350px;
-  }
-  .ct-overture main > p {
-    font-size: 14px;
-    line-height: 28px;
-    margin-top: 24px;
-  }
-  .ct-feature-pills {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 8px;
-    margin-top: 24px;
-    margin-bottom: 52px;
-  }
-  .ct-feature-pills > span {
-    width: 200px;
-    height: 32px;
-    padding: 6px 14px;
-    justify-content: flex-start;
-    font-size: 12px;
-  }
-  .ct-waitlist {
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: 32px;
-    width: calc(100% + 8px);
-    max-width: none;
-    padding: 4px;
-  }
-  .ct-waitlist input {
-    width: 100%;
-    height: 44px;
-    padding-left: 18px;
-  }
-  .ct-waitlist button {
-    width: 100%;
-    height: 40px;
-  }
-  .ct-overture main > small {
-    font-size: 12px;
-    line-height: 20px;
-    margin-top: 16px;
-  }
-  .ct-wait-count {
-    bottom: 14px;
-    right: 12px;
-    padding: 6px 8px;
-    gap: 8px;
-    border-radius: 12px;
-  }
-  .ct-wait-count > span {
-    width: 28px;
-    height: 28px;
-  }
-  .ct-wait-count b {
-    font-size: 16px;
-  }
-  .ct-wait-count small {
-    margin-top: 0;
   }
 }
