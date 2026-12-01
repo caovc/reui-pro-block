@@ -118,14 +118,21 @@
 .wf-tempo-board .wf-board-card-frame .tempo-board-task-footer {
   margin-top: auto;
   padding-top: 16px;
-  gap: 6px;
+  gap: 4px;
 }
 
 .wf-tempo-board .tempo-board-task-footer > .wf-person {
   min-width: 0;
   max-width: none;
   flex: 1;
-  gap: 6px;
+  gap: 4px;
+}
+
+.wf-tempo-board .tempo-board-task-footer > .wf-person > span:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  line-height: 14px;
 }
 
 .tempo-board-task-metrics,
@@ -137,6 +144,7 @@
 }
 
 .tempo-board-task-date {
+  padding-inline: 4px;
   gap: 4px;
   background: var(--background);
   color: var(--foreground);
