@@ -1,5 +1,5 @@
 import { GitHubMark as Github } from "@/components/icons/github-mark";
-import { useId, useState, type MouseEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -94,6 +94,37 @@ function PreviewButton({
   );
 }
 
+const baseFaq = import.meta.env.MODE === "base-ui";
+
+// The installed Base accordion handles disclosure but leaves navigation between headers to consumers.
+function focusFaqQuestion(event: KeyboardEvent<HTMLDivElement>) {
+  if (!(event.target instanceof HTMLButtonElement) || event.defaultPrevented) return;
+  const triggers = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-slot="accordion-trigger"]'),
+  );
+  const index = triggers.indexOf(event.target);
+  if (index < 0) return;
+  let next: number;
+  switch (event.key) {
+    case "Home":
+      next = 0;
+      break;
+    case "End":
+      next = triggers.length - 1;
+      break;
+    case "ArrowUp":
+      next = (index + triggers.length - 1) % triggers.length;
+      break;
+    case "ArrowDown":
+      next = (index + 1) % triggers.length;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  triggers[next].focus();
+}
+
 type Question = { q: string; answer: string };
 function AnswerList({
   items,
@@ -119,6 +150,7 @@ function AnswerList({
   return multiple ? (
     <Accordion
       type="multiple"
+      onKeyDown={cards && baseFaq ? focusFaqQuestion : undefined}
       defaultValue={[items[0].q]}
       className={cards ? "rm-answer-cards" : "rm-answer-list"}
     >
@@ -157,14 +189,20 @@ export function FAQ({ block }: BlockProps) {
             </div>
             <div className="rm-intro-support">
               <p>Not covered here? A real engineer answers implementation questions directly.</p>
-              <PreviewButton small>
-                <MessageSquareText />
-                Talk to support
-              </PreviewButton>
+              <Button asChild variant="outline" className="rm-button rm-button-small">
+                <a href="#" onClick={stayInPreview}>
+                  <MessageSquareText />
+                  Talk to support
+                </a>
+              </Button>
             </div>
           </aside>
           <div className="rm-faq-questions">
-            <Tabs value={topic} onValueChange={setTopic}>
+            <Tabs
+              value={topic}
+              onValueChange={setTopic}
+              activationMode={baseFaq ? "manual" : "automatic"}
+            >
               <TabsList
                 variant="line"
                 aria-label="Filter questions by topic"

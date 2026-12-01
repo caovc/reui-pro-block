@@ -12,8 +12,8 @@ test("Pulse knowledge base has six categories and eighteen independent runbooks"
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await openPulse(page, "Knowledge Base");
   await expect(page.locator(".ct-kb-category")).toHaveCount(6);
-  await expect(page.locator(".ct-kb-links button")).toHaveCount(18);
-  await page.getByRole("button", { name: "How refunds are processed", exact: true }).click();
+  await expect(page.locator(".ct-kb-links a")).toHaveCount(18);
+  await page.getByRole("link", { name: "How refunds are processed", exact: true }).click();
   const article = page.getByRole("dialog");
   await expect(article.getByRole("heading", { name: "How refunds are processed" })).toBeVisible();
   await expect(
@@ -31,7 +31,7 @@ test("Pulse knowledge base has six categories and eighteen independent runbooks"
   expect((await attachment).suggestedFilename()).toBe("bricklane-refund-approval-matrix.csv");
   await page.keyboard.press("Escape");
   await page
-    .getByRole("button", { name: "Rotating an API key without downtime", exact: true })
+    .getByRole("link", { name: "Rotating an API key without downtime", exact: true })
     .click();
   await expect(
     article.getByRole("heading", { name: "Revoke the old key", exact: true }),

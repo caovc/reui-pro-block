@@ -4,6 +4,9 @@
 
 ## 12 月 1 日接续
 
+- Category Tabs FAQ 保留 ReUI Tabs 和 Accordion。Base 的方向键移动分类焦点，Enter 或空格确认；Radix 随焦点切换。支持入口使用链接。两库、八种样式在 390px 和 1440px 的 32 组交互全部通过，另测 320–1024px 的 128 组布局。Nova 两种宽度下，12 个控件的外框坐标均与对应官网预览一致。
+- Pulse 知识库的 18 个指南入口支持复制、在新标签页打开，以及浏览器前进和后退。图库链接保留当前预设，下载项目使用独立文章参数。从列表打开再关闭会把焦点还给原链接。文章面板复用 ReUI 按钮并在面板内反馈复制结果，窄屏操作区可以换行。桌面卡片区顶部位于 y=128，官网为 y=127。
+
 - Seat Stepper Pricing 的两份官网预览采用不同的提示框定位。Radix 首个提示与按钮相隔 10px，手机上左沿可到 x=0；Base 相隔 4px，左沿保留 5px。两份公开预览的 20 条提示内容和尺寸一致。价格区块现在为实际组件库传入对应定位参数，保留已有 ReUI NumberField、Badge 和原生 Tooltip。两库独立下载项目均验证了键盘、鼠标、席位数量与月付/年付切换。[价格区块工作流](https://github.com/caovc/reui-pro-block/actions/runs/46621175614)
 - Tempo 看板的工具栏现在直接读取 Kanban 中的任务数和列数。手机可以点击“New task”按钮下缘，新建后总数和所在列一起更新。任务卡片复用 ReUI Frame、Badge 和 ProgressCircle。源码面板列出实际的 `boards.tsx` 和 `tempo-board.css`。
 

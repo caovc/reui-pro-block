@@ -1001,6 +1001,8 @@ export function templateImplementationTargets(template: {
           "src/blocks/data/trend-foundation.tsx",
           "src/templates/collaboration/pulse-secondary.css",
           "src/templates/collaboration/pulse-ticket-model.ts",
+          "src/templates/collaboration/pulse-knowledge-location.ts",
+          "src/templates/collaboration/pulse-knowledge-data.ts",
           "src/templates/collaboration/pulse-ticket-data.ts",
           "src/templates/collaboration/pulse-ticket-detail.css",
           "src/templates/collaboration/pulse-ticket-overlay.css",

@@ -8,6 +8,11 @@ and unavailable backend services are intentional boundaries.
 
 ## December 1 review
 
+- Category Tabs FAQ overflowed at 390px in five presets on both foundations. The public Base preview moves focus with arrow keys and activates a category on confirmation, while Radix activates it on focus. The original Base replica switched topics on focus and omitted question-header keyboard navigation. The public support control is a link.
+- Pulse Knowledge Base’s six categories contain 18 guide links on the public page. Bricklane originally rendered 18 buttons; opening an article did not update the address, copying a link could drop the current preset, and closing the Radix sheet lost the originating row’s focus. At 320px and in Sera at 390px, the second footer action extended beyond the sheet.
+
+- Remaining Pulse visual differences include the searchable field retained on mobile, which places the grid about 42px lower, and article breadcrumb icons, badge icons, and author/date placement. Article copy uses the local fixture.
+
 - On Tempo’s public Tasks → Board route the heading reads “Task board” and the summary sits above the five lanes. The local page showed a fixed task count after creating a task. At 320px and 390px its New task control wrapped below a 33px toolbar, where the board covered part of the control. The public cards keep their short metadata on the same line when space permits.
 - In the corrected Nova board the first two Backlog cards measure 158px and 140px, with an 8px gap. The first card starts at x=279 on desktop and x=29 on phone, matching the reference. The Nova New task button measures about 106px versus 102px on the public page; its full caption and both edge hit targets fit.
 

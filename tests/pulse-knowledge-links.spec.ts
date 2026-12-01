@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+
+for (const primitive of ["radix", "base"] as const) {
+  for (const [style, width] of [
+    ["nova", 1440],
+    ["nova", 320],
+    ["sera", 390],
+    ["sera", 320],
+  ] as const) {
+    test(`Pulse ${primitive} ${style} ${width} keeps article actions reachable and returns focus to the guide`, async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize({ width, height: width > 500 ? 1000 : 844 });
+      const preset = encodeURIComponent(JSON.stringify({ primitive, style, mode: "light" }));
+      const path = primitive === "base" ? "./base/" : "./";
+      await page.goto(`${path}#/template-preview/pulse?preset=${preset}&article=kb-refund`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
+      const dialog = page.getByRole("dialog", { name: "Knowledge base / Billing", exact: true });
+      await expect(
+        dialog.getByRole("heading", { name: "How refunds are processed" }),
+      ).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+
+      await expect(dialog.getByRole("button", { name: "Copy article text" })).toHaveAttribute(
+        "data-variant",
+        "default",
+      );
+      for (const name of ["Copy link", "Copy article text"]) {
+        const action = dialog.getByRole("button", { name, exact: true });
+        await expect
+          .poll(() =>
+            action.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              const y = box.top + box.height / 2;
+              return [box.left + 2, box.right - 2].every((x) =>
+                el.contains(document.elementFromPoint(x, y)),
+              );
+            }),
+          )
+          .toBe(true);
+      }
+      await dialog.getByRole("button", { name: "Copy link", exact: true }).click();
+      await expect(dialog.getByRole("status")).toHaveText("Article link copied");
+      await dialog.getByRole("button", { name: "Copy article text", exact: true }).click();
+      await expect(dialog.getByRole("status")).toHaveText("Article text copied");
+      await page.keyboard.press("Tab");
+      await expect
+        .poll(() => dialog.evaluate((el) => el.contains(document.activeElement)))
+        .toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+
+      const categories = page.getByRole("region", { name: "Article categories" });
+      const billing = categories.getByRole("navigation", { name: "Billing guides" });
+      const guides = billing.getByRole("link");
+      await expect(guides).toHaveCount(3);
+      await guides.first().focus();
+      await page.keyboard.press("Tab");
+      const opener = guides.nth(1);
+      await expect(opener).toBeFocused();
+      await expect(opener).toHaveCSS("outline-style", "solid");
+      await expect(opener).toHaveCSS("white-space", "normal");
+      await expect(opener).toHaveCSS("font-size", "13px");
+      await expect(opener).toHaveCSS("padding-left", "20px");
+      await expect(opener).toHaveCSS("text-transform", "none");
+      const title = await opener.innerText();
+      await opener.press("Enter");
+      await expect(dialog.getByRole("heading", { name: title, exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+      await opener.click();
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
+  }
+}

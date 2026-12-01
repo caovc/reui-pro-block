@@ -3,6 +3,7 @@ import { PulseSettings } from "./pulse-settings";
 import { useSettingsDraft, initialPulseSettings } from "./settings-model";
 import "./pulse-secondary.css";
 import { PulseKnowledgeBase } from "./pulse-knowledge";
+import { currentPulseArticle, pulseArticleHref } from "./pulse-knowledge-location";
 import { PulseReports } from "./pulse-reports";
 import { usePulseReportState } from "./pulse-report-model";
 import { PulseDirectory, initialDirectoryRecords } from "./pulse-directory";
@@ -114,9 +115,8 @@ function ResolutionChart() {
   );
 }
 export default function Pulse() {
-  const initialArticle =
-    new URLSearchParams(location.hash.split("?")[1] || "").get("article") || "";
-  const [view, setView] = useState(initialArticle ? "Knowledge Base" : "Dashboard");
+  const [article, setArticle] = useState(currentPulseArticle);
+  const [view, setView] = useState(article ? "Knowledge Base" : "Dashboard");
   const reportModel = usePulseReportState();
   const settingsModel = useSettingsDraft(initialPulseSettings);
   const [contactRecords, setContactRecords] = useState(() => initialDirectoryRecords(false));
@@ -133,18 +133,30 @@ export default function Pulse() {
   const ticketRowOpeners = useRef(new Map<string, HTMLButtonElement>());
   const ticketSearch = useRef<HTMLInputElement>(null);
   const newBoardTicket = useRef<HTMLButtonElement>(null);
-  const [article, setArticle] = useState(initialArticle);
   useEffect(() => {
     const openLinkedArticle = () => {
-      const linkedArticle = new URLSearchParams(location.hash.split("?")[1] || "").get("article");
-      if (linkedArticle) {
-        setArticle(linkedArticle);
-        setView("Knowledge Base");
-      }
+      const linkedArticle = currentPulseArticle();
+      setArticle(linkedArticle);
+      if (linkedArticle) setView("Knowledge Base");
     };
     window.addEventListener("hashchange", openLinkedArticle);
-    return () => window.removeEventListener("hashchange", openLinkedArticle);
+    window.addEventListener("popstate", openLinkedArticle);
+    return () => {
+      window.removeEventListener("hashchange", openLinkedArticle);
+      window.removeEventListener("popstate", openLinkedArticle);
+    };
   }, []);
+  function navigateArticle(id: string) {
+    if (id === article) return;
+    if (id) {
+      history.pushState({ ...history.state, pulseArticleOpened: true }, "", pulseArticleHref(id));
+    } else if (history.state?.pulseArticleOpened) {
+      history.back();
+    } else {
+      history.replaceState(history.state, "", pulseArticleHref(""));
+    }
+    setArticle(id);
+  }
   const [page, setPage] = useState(1);
   const [layout, setLayout] = useState("Board");
   const [priority, setPriority] = useState("All");
@@ -709,7 +721,7 @@ export default function Pulse() {
           setRows={view === "Team" ? setMemberRecords : setContactRecords}
         />
       ) : view === "Knowledge Base" ? (
-        <PulseKnowledgeBase query={query} articleId={article} setArticleId={setArticle} />
+        <PulseKnowledgeBase query={query} articleId={article} setArticleId={navigateArticle} />
       ) : view === "Reports" ? (
         <PulseReports model={reportModel} />
       ) : (

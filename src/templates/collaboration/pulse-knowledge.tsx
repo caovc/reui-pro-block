@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -13,13 +13,14 @@ import {
   ShieldCheck,
   Wrench,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Frame } from "@/components/reui/frame";
 import { IconTile } from "@/components/reui/icon-tile";
 import { Alert, AlertDescription } from "@/components/reui/alert";
 import { Badge } from "@/components/reui/badge";
 import { Scrollspy } from "@/components/reui/scrollspy";
 import { Avatar, Button, ReferenceSheet } from "./shared";
+import { Button as ReuiButton } from "./free/drive-button";
+import { pulseArticleHref } from "./pulse-knowledge-location";
 import { knowledgeCategories, type KnowledgeArticle } from "./pulse-knowledge-data";
 
 const categoryIcons = {
@@ -31,6 +32,46 @@ const categoryIcons = {
   integrations: Puzzle,
 };
 
+function KnowledgeArticleActions({ article }: { article: KnowledgeArticle }) {
+  const [status, setStatus] = useState("");
+  async function copy(text: string, confirmation: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus(confirmation);
+    } catch {
+      setStatus("Clipboard is unavailable in this browser");
+    }
+  }
+
+  return (
+    <>
+      <span role="status" className="ct-kb-copy-status">
+        {status}
+      </span>
+      <ReuiButton
+        variant="outline"
+        onClick={() => copy(pulseArticleHref(article.id), "Article link copied")}
+      >
+        <Link /> Copy link
+      </ReuiButton>
+      <ReuiButton
+        onClick={() =>
+          copy(
+            [
+              article.title,
+              article.summary,
+              ...article.sections.flatMap(([title, body]) => [title, body]),
+            ].join("\n\n"),
+            "Article text copied",
+          )
+        }
+      >
+        <Copy /> Copy article text
+      </ReuiButton>
+    </>
+  );
+}
+
 export function PulseKnowledgeBase({
   query,
   articleId,
@@ -41,6 +82,7 @@ export function PulseKnowledgeBase({
   setArticleId: (id: string) => void;
 }) {
   const scrollRef = useRef<HTMLElement | null>(null);
+  const opener = useRef<HTMLAnchorElement | null>(null);
   const category = knowledgeCategories.find((group) =>
     group.articles.some((a) => a.id === articleId),
   );
@@ -53,24 +95,41 @@ export function PulseKnowledgeBase({
       ),
     }))
     .filter((group) => group.articles.length);
-  async function copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success("Copied to clipboard");
-    } catch {
-      toast.error("Clipboard is unavailable in this browser");
+  function openArticle(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    opener.current = event.currentTarget;
+    setArticleId(id);
+  }
+
+  function restoreArticleFocus(event: Event) {
+    const link = opener.current;
+    opener.current = null;
+    if (link?.isConnected) {
+      event.preventDefault();
+      link.focus({ preventScroll: true });
     }
   }
+
   return (
     <>
-      <div className="ct-heading">
+      <div className="ct-heading ct-kb-heading">
         <p>Guides agents read while working a ticket.</p>
       </div>
-      <div className="ct-kb-grid">
+      <section className="ct-kb-grid" aria-label="Article categories">
         {categories.map((group) => {
           const Icon = categoryIcons[group.icon as keyof typeof categoryIcons];
           return (
-            <Frame key={group.title} className="ct-kb-category" variant="ghost">
+            <Frame key={group.title} className="ct-kb-category" dense>
               <div className="ct-kb-category-head">
                 <IconTile variant="solid" style={{ background: group.color }}>
                   <Icon />
@@ -78,49 +137,33 @@ export function PulseKnowledgeBase({
                 <h2>{group.title}</h2>
                 <p>{group.description}</p>
               </div>
-              <div className="ct-kb-links">
+              <nav className="ct-kb-links" aria-label={`${group.title} guides`}>
                 {group.articles.map((a) => (
-                  <button type="button" key={a.id} onClick={() => setArticleId(a.id)}>
-                    <span>{a.title}</span>
-                    <ArrowUpRight size={15} />
-                  </button>
+                  <Button
+                    key={a.id}
+                    variant="ghost"
+                    className="h-auto rounded-none px-5 text-[13px] font-normal"
+                    asChild
+                  >
+                    <a href={pulseArticleHref(a.id)} onClick={(event) => openArticle(event, a.id)}>
+                      <span>{a.title}</span>
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </Button>
                 ))}
-              </div>
+              </nav>
             </Frame>
           );
         })}
-      </div>
+      </section>
       {!categories.length && <p className="ct-muted py-8">No articles match your search.</p>}
       <ReferenceSheet
         title={`Knowledge base${category ? ` / ${category.title}` : ""}`}
         open={!!article}
         onClose={() => setArticleId("")}
+        onCloseAutoFocus={restoreArticleFocus}
         width={544}
-        footer={
-          <>
-            <Button
-              variant="outline"
-              onClick={() => copy(`${location.href.split("?")[0]}?article=${articleId}`)}
-            >
-              <Link /> Copy link
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() =>
-                article &&
-                copy(
-                  [
-                    article.title,
-                    article.summary,
-                    ...article.sections.flatMap(([title, body]) => [title, body]),
-                  ].join("\n\n"),
-                )
-              }
-            >
-              <Copy /> Copy article text
-            </Button>
-          </>
-        }
+        footer={article && <KnowledgeArticleActions key={article.id} article={article} />}
       >
         {article && (
           <article
