@@ -126,16 +126,8 @@ function focusFaqQuestion(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 type Question = { q: string; answer: string };
-function AnswerList({
-  items,
-  multiple = false,
-  cards = false,
-}: {
-  items: Question[];
-  multiple?: boolean;
-  cards?: boolean;
-}) {
-  const rows = items.map((item) => (
+function AnswerRows({ items, cards = false }: { items: Question[]; cards?: boolean }) {
+  return items.map((item) => (
     <AccordionItem
       value={item.q}
       key={item.q}
@@ -147,10 +139,22 @@ function AnswerList({
       <AccordionContent className="rm-answer-content">{item.answer}</AccordionContent>
     </AccordionItem>
   ));
+}
+
+function AnswerList({
+  items,
+  multiple = false,
+  cards = false,
+}: {
+  items: Question[];
+  multiple?: boolean;
+  cards?: boolean;
+}) {
+  const rows = <AnswerRows items={items} cards={cards} />;
   return multiple ? (
     <Accordion
       type="multiple"
-      onKeyDown={cards && baseFaq ? focusFaqQuestion : undefined}
+      onKeyDown={baseFaq ? focusFaqQuestion : undefined}
       defaultValue={[items[0].q]}
       className={cards ? "rm-answer-cards" : "rm-answer-list"}
     >
@@ -225,7 +229,7 @@ export function FAQ({ block }: BlockProps) {
       <div className="reui-reference rm-surface rm-faq rm-faq-2">
         <section aria-label={block.name} className="rm-faq-section">
           <div className="rm-intro">
-            <SmallBadge>FAQs</SmallBadge>
+            <Badge variant="secondary">FAQs</Badge>
             <div>
               <h2>Questions Teams Ask</h2>
               <p>
@@ -234,12 +238,21 @@ export function FAQ({ block }: BlockProps) {
               </p>
             </div>
           </div>
-          <div className="rm-two-answer-columns">
-            <AnswerList items={all.slice(0, 3)} multiple />
-            <AnswerList items={all.slice(3)} multiple />
-          </div>
-          <Frame className="rm-frame rm-dotted-support">
-            <FramePanel fit className="rm-frame-panel rm-support-row">
+          <Accordion
+            type="multiple"
+            defaultValue={[all[0].q, all[3].q]}
+            onKeyDown={baseFaq ? focusFaqQuestion : undefined}
+            className="rm-two-answer-columns"
+          >
+            <div className="rm-answer-list">
+              <AnswerRows items={all.slice(0, 3)} />
+            </div>
+            <div className="rm-answer-list">
+              <AnswerRows items={all.slice(3)} />
+            </div>
+          </Accordion>
+          <Frame spacing="lg" className="rm-dotted-support">
+            <FramePanel className="rm-support-row">
               <div className="rm-support-copy">
                 <IconTile>
                   <MessageSquareText />
@@ -249,7 +262,11 @@ export function FAQ({ block }: BlockProps) {
                   <p>Bring your edge case to review and map it to one block and one owner.</p>
                 </div>
               </div>
-              <PreviewButton small>Book a review</PreviewButton>
+              <Button asChild variant="outline" size="sm">
+                <a href="#" onClick={stayInPreview}>
+                  Book a review
+                </a>
+              </Button>
             </FramePanel>
           </Frame>
         </section>

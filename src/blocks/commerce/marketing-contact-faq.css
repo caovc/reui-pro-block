@@ -23,7 +23,7 @@
 .rm-surface h3 {
   font-weight: 600;
 }
-.rm-surface a {
+.rm-surface a:not(:where(.rm-faq-2 [data-slot="button"])) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -36,11 +36,11 @@
   width: 16px;
   height: 16px;
 }
-.rm-surface a:hover {
+.rm-surface a:not(:where(.rm-faq-2 [data-slot="button"])):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.rm-surface a:focus-visible {
+.rm-surface a:not(:where(.rm-faq-2 [data-slot="button"])):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
   border-radius: 4px;
@@ -686,7 +686,6 @@
   gap: 12px;
 }
 .rm-faq-1 .rm-badge,
-.rm-faq-2 .rm-badge,
 .rm-faq-5 .rm-badge {
   border: 0;
   background: var(--muted);
@@ -799,7 +798,7 @@
   border-bottom: 0;
 }
 .rm-faq-2 {
-  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  background: color-mix(in oklab, var(--muted) 30%, transparent);
 }
 .rm-faq-2 .rm-faq-section {
   max-width: 896px;
@@ -835,20 +834,96 @@
   gap: 40px;
 }
 .rm-faq-2 .rm-answer-trigger {
+  align-items: flex-start;
   font-size: 15px;
+  font-weight: 600;
+}
+.rm-faq-2 .rm-answer-trigger [data-slot="accordion-trigger-icon"] {
+  margin-block: auto;
 }
 .rm-faq-2 .rm-answer-content {
   font-size: 14px;
   line-height: 24px;
   padding-bottom: 16px;
 }
-.rm-dotted-support .rm-frame-panel {
-  padding: 20px 24px;
-  position: relative;
-  isolation: isolate;
+/* These presets enclose both columns within the same accordion surface. */
+:root:is(
+    [data-ui-style="maia"],
+    [data-ui-style="luma"],
+    [data-ui-style="rhea"],
+    [data-ui-style="mira"]
+  )
+  .rm-two-answer-columns {
+  --faq-question-inset: 16px;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
   overflow: hidden;
 }
-.rm-dotted-support .rm-frame-panel::before {
+:root[data-ui-style="mira"] .rm-two-answer-columns {
+  --faq-question-inset: 8px;
+  border-radius: var(--radius-md);
+}
+.rm-two-answer-columns .rm-answer-trigger,
+.rm-two-answer-columns [data-slot="accordion-content"] {
+  padding-inline: var(--faq-question-inset, 0);
+}
+:root:not([data-ui-style="nova"], [data-ui-style="vega"])
+  .rm-two-answer-columns
+  .rm-answer-trigger {
+  border-radius: 0;
+}
+:root[data-ui-style="vega"] .rm-two-answer-columns .rm-answer-trigger {
+  border-radius: var(--radius-md);
+}
+:root:is(
+    [data-ui-style="vega"],
+    [data-ui-style="maia"],
+    [data-ui-style="luma"],
+    [data-ui-style="rhea"]
+  )
+  .rm-dotted-support
+  [data-slot="button"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+:root[data-ui-style="maia"] .rm-dotted-support {
+  --frame-radius: 1rem;
+}
+:root[data-ui-style="luma"] .rm-dotted-support {
+  --frame-radius: 2rem;
+}
+:root:is([data-ui-style="maia"], [data-ui-style="luma"])
+  .rm-dotted-support
+  [data-slot="button"][data-size="sm"] {
+  border-radius: 2rem;
+}
+:root[data-ui-style="rhea"] .rm-dotted-support [data-slot="button"][data-size="sm"] {
+  border-radius: 1rem;
+}
+:root[data-ui-style="nova"] .rm-dotted-support [data-slot="button"] {
+  line-height: calc(20 / 14);
+}
+:root[data-ui-style="sera"] .rm-dotted-support [data-slot="button"] {
+  line-height: 1rem;
+}
+:root[data-ui-style="maia"] .rm-dotted-support [data-slot="button"]:not(:hover) {
+  background: color-mix(in oklab, var(--border) 30%, transparent);
+}
+:root:is([data-ui-style="mira"], [data-ui-style="sera"])
+  .rm-dotted-support
+  [data-slot="button"]:not(:hover) {
+  background: transparent;
+}
+.rm-dotted-support .rm-support-row {
+  isolation: isolate;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 24px;
+}
+.rm-dotted-support .rm-support-copy {
+  align-items: center;
+}
+.rm-dotted-support .rm-support-row::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1227,7 +1302,6 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
-  .rm-faq-2 .rm-faq-section,
   .rm-faq-5 .rm-faq-section,
   .rm-faq-6 .rm-faq-section {
     padding: 48px 24px;
@@ -1235,9 +1309,6 @@
   .rm-faq-3 .rm-faq-section,
   .rm-faq-4 .rm-faq-section {
     padding: 64px 24px;
-  }
-  .rm-two-answer-columns .rm-answer-list:first-child .rm-answer-row:last-child {
-    border-bottom: 1px solid var(--border);
   }
   .rm-faq-2 .rm-intro h2,
   .rm-faq-5 h2 {
@@ -1287,9 +1358,6 @@
   }
   .rm-support-actions {
     flex-wrap: wrap;
-  }
-  .rm-dotted-support .rm-frame-panel {
-    padding: 20px 16px;
   }
 }
 @media (max-width: 479px) {
@@ -1507,9 +1575,6 @@
     font-size: 24px;
     line-height: 32px;
   }
-  .rm-faq-2 .rm-two-answer-columns .rm-answer-list:first-child .rm-answer-row:last-child {
-    border-bottom: 0;
-  }
   .rm-faq-3 .rm-intro {
     margin-bottom: 40px;
   }
@@ -1541,14 +1606,6 @@
     padding: 16px 8px;
   }
 }
-.rm-dotted-support .rm-support-row {
-  gap: 16px;
-}
-@media (max-width: 639px) {
-  .rm-dotted-support .rm-frame-panel {
-    padding: 20px 24px;
-  }
-}
 .rm-contact-photo .rm-art-links svg {
   color: #67e8f9;
 }
@@ -1564,11 +1621,6 @@
   .rm-field textarea {
     font-size: 16px;
     line-height: 24px;
-  }
-}
-@media (max-width: 639px) {
-  .rm-dotted-support .rm-frame-panel {
-    padding: 20px;
   }
 }
 .rm-self-serve a {
@@ -1599,15 +1651,11 @@
 .rm-faq-5 .rm-answer-trigger > span {
   text-wrap: pretty;
 }
-.rm-dotted-support .rm-support-row {
-  align-items: center;
-}
-.rm-dotted-support .rm-support-copy {
-  text-align: center;
-}
 @media (max-width: 639px) {
   .rm-dotted-support .rm-support-row {
-    align-items: center;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
   }
 }
 /* Extend the official free ReUI primitives through their public variables. */
