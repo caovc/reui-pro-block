@@ -1,11 +1,19 @@
 import { test, expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { unzipSync } from "fflate";
 
 async function open(page: Page, n: number) {
   await page.goto(`./#/preview/ecommerce/review/review-${n}`);
   await expect(page.locator(`[data-review-variant="${n}"]`)).toBeVisible();
+}
+async function expectTopicSelected(page: Page, topic: Locator) {
+  // Native single-choice state is checked on Radix and pressed on Base UI.
+  const primitive = await page.locator("html").getAttribute("data-ui-primitive");
+  await expect(topic).toHaveAttribute(
+    primitive === "base" ? "aria-pressed" : "aria-checked",
+    "true",
+  );
 }
 async function submitReview(page: Page, name: string, rating = 4) {
   await page.getByRole("button", { name: "Write a review", exact: true }).click();
@@ -30,7 +38,7 @@ test("actual free topic ToggleGroup filters reviews and deselection returns to a
   await expect(page.locator("[data-owner-review]:visible")).toHaveCount(6);
   const battery = page.getByLabel("Filter reviews by Battery", { exact: true });
   await battery.click();
-  await expect(battery).toHaveAttribute("data-state", "on");
+  await expectTopicSelected(page, battery);
   await expect(page.locator("[data-owner-review]:visible")).toHaveCount(2);
   await expect(page.locator("[data-owner-review]:visible").first()).toHaveAttribute(
     "data-owner-review",
@@ -42,9 +50,9 @@ test("actual free topic ToggleGroup filters reviews and deselection returns to a
   );
   await battery.click();
   await expect(page.locator("[data-owner-review]:visible")).toHaveCount(6);
-  await expect(page.getByLabel("Filter reviews by All reviews", { exact: true })).toHaveAttribute(
-    "data-state",
-    "on",
+  await expectTopicSelected(
+    page,
+    page.getByLabel("Filter reviews by All reviews", { exact: true }),
   );
 });
 
@@ -54,9 +62,9 @@ test("topic selection preserves native group keyboard interaction", async ({ pag
   await page.keyboard.press("End");
   await expect(page.getByLabel("Filter reviews by Companion App", { exact: true })).toBeFocused();
   await page.keyboard.press("Space");
-  await expect(page.getByLabel("Filter reviews by Companion App", { exact: true })).toHaveAttribute(
-    "data-state",
-    "on",
+  await expectTopicSelected(
+    page,
+    page.getByLabel("Filter reviews by Companion App", { exact: true }),
   );
   await expect(page.locator("[data-owner-review]:visible")).toHaveCount(2);
   await expect(page.locator("[data-owner-review]:visible").first()).toHaveAttribute(
@@ -94,9 +102,9 @@ test("adding a review clears the active topic and inserts the chosen local revie
   await submitReview(page, "Topic reviewer", 4);
   await expect(page.locator("[data-owner-review]:visible")).toHaveCount(7);
   await expect(page.locator("[data-owner-review]:visible").first()).toContainText("Topic reviewer");
-  await expect(page.getByLabel("Filter reviews by All reviews", { exact: true })).toHaveAttribute(
-    "data-state",
-    "on",
+  await expectTopicSelected(
+    page,
+    page.getByLabel("Filter reviews by All reviews", { exact: true }),
   );
   await expect(page.getByText("1,285", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "View all 1,285 reviews", exact: true }).click();
