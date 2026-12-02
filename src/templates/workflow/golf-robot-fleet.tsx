@@ -161,6 +161,12 @@ const GolfOperationsPage = lazy(() =>
   })),
 );
 
+type SearchState = "open" | "closed" | "transferred";
+
+function dismissSearch(state: SearchState): SearchState {
+  return state === "open" ? "closed" : state;
+}
+
 type View = "Live" | "Operations" | "Service" | "Course";
 type Detail =
   | { type: "request" | "robot"; id: string }
@@ -285,7 +291,7 @@ function GolfDashboard() {
   const [layers, setLayers] = useState(["Requests", "Service", "Grounds"]);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [sectionsOpen, setSectionsOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchState, setSearchState] = useState<SearchState>("closed");
   const [beaconOpen, setBeaconOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [requestFilter, setRequestFilter] = useState("All");
@@ -304,6 +310,7 @@ function GolfDashboard() {
   );
   const opener = useRef<HTMLElement | SVGElement | null>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
+  const searchOpener = useRef<HTMLElement | SVGElement | null>(null);
   const mapViewport = useRef<HTMLDivElement>(null);
   const activeHole = book.holes.find((hole) => hole.id === selectedHole)!;
   const basePan = mobile
@@ -322,7 +329,14 @@ function GolfDashboard() {
     const shortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setSearchOpen((open) => !open);
+        const active = document.activeElement;
+        if (
+          (active instanceof HTMLElement || active instanceof SVGElement) &&
+          !active.closest(".golf-search-dialog")
+        ) {
+          searchOpener.current = active === document.body ? searchButton.current : active;
+        }
+        setSearchState((state) => (state === "open" ? "closed" : "open"));
       }
     };
     document.addEventListener("keydown", shortcut);
@@ -333,7 +347,7 @@ function GolfDashboard() {
       setSectionsOpen(false);
       setMapSelection(null);
       setDetail(null);
-      setSearchOpen(false);
+      setSearchState(dismissSearch);
       setBeaconOpen(false);
       setView("Live");
     };
@@ -380,11 +394,11 @@ function GolfDashboard() {
     setMessage("");
     setDetail(next);
   }
-  function restoreFocus(event: Event) {
+  function restoreFocus(event: Event, target = opener.current) {
     event.preventDefault();
-    if (opener.current?.isConnected) {
-      opener.current.focus();
-      if (document.activeElement === opener.current) return;
+    if (target?.isConnected) {
+      target.focus();
+      if (document.activeElement === target) return;
     }
     searchButton.current?.focus();
   }
@@ -894,7 +908,8 @@ function GolfDashboard() {
             aria-label="Search members, tee times, robots"
             onClick={(event) => {
               remember(event.currentTarget);
-              setSearchOpen(true);
+              searchOpener.current = event.currentTarget;
+              setSearchState("open");
             }}
           >
             <Search />
@@ -2052,12 +2067,16 @@ function GolfDashboard() {
             </nav>
           </SheetContent>
         </Sheet>
-        <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <Dialog
+          open={searchState === "open"}
+          onOpenChange={(open) => setSearchState(open ? "open" : dismissSearch)}
+        >
           <DialogContent
             className="golf-search-dialog"
             onCloseAutoFocus={(event) => {
-              if (detail) event.preventDefault();
-              else restoreFocus(event);
+              // The dialog can finish its exit after the selected sheet has already closed.
+              if (searchState === "transferred") event.preventDefault();
+              else restoreFocus(event, searchOpener.current);
             }}
           >
             <DialogHeader className="sr-only">
@@ -2076,7 +2095,7 @@ function GolfDashboard() {
                       key={request.id}
                       value={`${request.id} ${request.member} ${request.destination}`}
                       onSelect={() => {
-                        setSearchOpen(false);
+                        setSearchState("transferred");
                         setDetail({ type: "request", id: request.id });
                       }}
                     >
@@ -2094,7 +2113,7 @@ function GolfDashboard() {
                       key={robot.id}
                       value={`${robot.name} ${robot.kind}`}
                       onSelect={() => {
-                        setSearchOpen(false);
+                        setSearchState("transferred");
                         setDetail({ type: "robot", id: robot.id });
                       }}
                     >
@@ -2116,7 +2135,7 @@ function GolfDashboard() {
                         key={time.id}
                         value={`${golfTime(time.minute)} ${time.member} tee time`}
                         onSelect={() => {
-                          setSearchOpen(false);
+                          setSearchState("transferred");
                           window.location.hash = route.href("/tee-sheet");
                         }}
                       >
@@ -2136,7 +2155,7 @@ function GolfDashboard() {
                       key={member.id}
                       value={`${member.name} ${member.number}`}
                       onSelect={() => {
-                        setSearchOpen(false);
+                        setSearchState("transferred");
                         window.location.hash = route.href(`/members/${member.id}`);
                       }}
                     >

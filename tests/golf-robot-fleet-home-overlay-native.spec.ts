@@ -20,9 +20,18 @@ for (const primitive of ["radix", "base"] as const)
           exact: true,
         });
         await expect(search).toBeVisible();
+        const holdSearchExit = primitive === "base" && style === "sera" && width === 390;
+        if (holdSearchExit) {
+          // Reproduce a search exit that completes after the user reopens a map marker.
+          await page.addStyleTag({
+            content:
+              ".golf-search-dialog[data-closed] { animation-play-state: paused !important; }",
+          });
+        }
         await page.evaluate(() => {
           const proof = {
             armed: false,
+            searchFocusCount: 0,
             focus: null as null | {
               closed: { slot: string | null; pointerEvents: string; portal: string | null }[];
             },
@@ -64,6 +73,7 @@ for (const primitive of ["radix", "base"] as const)
                   "Search members, tee times, robots"
               )
                 return;
+              proof.searchFocusCount++;
               const closed = [
                 ...document.querySelectorAll(
                   "[data-base-ui-portal] > .golf-sheet[data-closed], [data-base-ui-portal] > .golf-search-dialog[data-closed]",
@@ -112,6 +122,15 @@ for (const primitive of ["radix", "base"] as const)
         });
         if (primitive === "base")
           expect(openGuard).toEqual({ open: true, closed: false, pointerEvents: "auto" });
+        if (style === "sera" && width === 1440) {
+          await expect(page.locator(".golf-search-dialog")).toHaveCount(0);
+          const sheetAction = sheet.getByRole("button", { name: "Send to barn", exact: true });
+          await sheetAction.focus();
+          await page.keyboard.press("Control+k");
+          await expect(command.getByRole("combobox")).toBeFocused();
+          await page.keyboard.press("Escape");
+          await expect(sheetAction).toBeFocused();
+        }
         await page.evaluate(() => {
           (
             window as unknown as { __golfOverlayProof: { armed: boolean } }
@@ -125,6 +144,7 @@ for (const primitive of ["radix", "base"] as const)
             (
               window as unknown as {
                 __golfOverlayProof: {
+                  searchFocusCount: number;
                   focus: { closed: { pointerEvents: string }[] } | null;
                   stack: { openPointerEvents: string; openPortal: string; closedPortal: string }[];
                 };
@@ -169,10 +189,27 @@ for (const primitive of ["radix", "base"] as const)
         const name = marker!.label.split(",")[0];
         const link = page.getByRole("link", { name: `Open ${name}`, exact: true });
         await expect(link).toHaveAttribute("href", /\/robots\/golf-robot-\d+/);
+        if (holdSearchExit) {
+          await expect(link).toBeFocused();
+          const outgoingSearch = page.locator(".golf-search-dialog[data-closed]");
+          await outgoingSearch.evaluate((element) => {
+            for (const animation of element.getAnimations()) animation.finish();
+          });
+          await expect(outgoingSearch).toHaveCount(0);
+          await expect(link).toBeFocused();
+        }
         await link.click();
         await expect(
           page.locator(".golf-ops").getByRole("heading", { name, exact: true }),
         ).toBeVisible();
+        if (holdSearchExit) {
+          const searchFocusCount = await page.evaluate(
+            () =>
+              (window as unknown as { __golfOverlayProof: { searchFocusCount: number } })
+                .__golfOverlayProof.searchFocusCount,
+          );
+          expect(searchFocusCount).toBe(proof.searchFocusCount);
+        }
         expect(errors).toEqual([]);
         await info.attach("native marker destination", {
           body: await page.screenshot(),
