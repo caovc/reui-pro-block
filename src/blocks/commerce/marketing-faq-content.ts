@@ -174,12 +174,12 @@ export const faqContent = {
     {
       q: "Can We Edit The Block Source?",
       answer:
-        "Edit the component files in your project. Replace the sample records, adjust the layout, and connect its controls to your app.",
+        "Edit the files in your project. Replace the sample data, adjust the layout, and connect the controls to your app.",
     },
     {
       q: "Will It Fit Our shadcn Stack?",
       answer:
-        "Use the same React and shadcn foundations as the rest of your app. Connect your framework’s routing and services around the component boundary.",
+        "The blocks use React and shadcn, so you can keep your existing components. Connect your own routes and services when you add a block.",
     },
     {
       q: "Are Layouts Already Responsive?",
@@ -199,7 +199,7 @@ export const faqContent = {
     {
       q: "Where Do We Get Implementation Help?",
       answer:
-        "Read the project notes first. When a question remains, describe the route, the control involved, and the state that is difficult to integrate.",
+        "Start with the project notes. If you still need help, share the route, the control, and the state you want to support.",
     },
   ],
 };

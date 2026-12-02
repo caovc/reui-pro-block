@@ -26,6 +26,32 @@ for (const primitive of ["radix", "base"] as const) {
 
       const breadcrumb = dialog.locator('[data-slot="sheet-title"]');
       await expect(breadcrumb.locator('svg[aria-hidden="true"]')).toBeVisible();
+      if (style === "nova") {
+        const separator = breadcrumb.getByText("/", { exact: true });
+        const category = breadcrumb.getByText("Billing", { exact: true });
+        await expect
+          .poll(async () => {
+            const slash = await separator.boundingBox();
+            const label = await category.boundingBox();
+            return slash && label ? label.x - (slash.x + slash.width) : null;
+          })
+          .toBe(0);
+        const close = dialog.getByRole("button", { name: "Close", exact: true });
+        await expect
+          .poll(async () => {
+            const sheet = await dialog.boundingBox();
+            const button = await close.boundingBox();
+            return sheet && button
+              ? [
+                  sheet.x + sheet.width - (button.x + button.width),
+                  button.y - sheet.y,
+                  button.width,
+                  button.height,
+                ]
+              : null;
+          })
+          .toEqual([20, 4, 32, 32]);
+      }
       const articleHeading = dialog.locator("article header");
       for (const label of ["Internal only", "Verified"]) {
         const badge = articleHeading.getByText(label, { exact: true });

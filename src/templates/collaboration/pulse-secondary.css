@@ -137,6 +137,16 @@
 .ct-kb-breadcrumb > svg {
   flex-shrink: 0;
 }
+.ct-reference-sheet:has(.ct-kb-article) > [data-slot="sheet-close"] {
+  top: 4px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  color: var(--muted-foreground);
+}
+.ct-reference-sheet:has(.ct-kb-article) > [data-slot="sheet-close"]:hover {
+  color: var(--foreground);
+}
 .ct-reference-sheet:has(.ct-kb-article) .ct-sheet-footer {
   flex-wrap: wrap;
   gap: 8px;

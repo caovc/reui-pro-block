@@ -262,7 +262,7 @@ export function FAQ({ block }: BlockProps) {
                   <p>Bring your edge case to review and map it to one block and one owner.</p>
                 </div>
               </div>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="rm-faq-support-button">
                 <a href="#" onClick={stayInPreview}>
                   Book a review
                 </a>
@@ -303,14 +303,18 @@ export function FAQ({ block }: BlockProps) {
               </div>
             </div>
             <div className="rm-support-actions">
-              <PreviewButton small>
-                <LifeBuoy />
-                Support Desk
-              </PreviewButton>
-              <DemoLink>
-                Read Docs
-                <ArrowRight />
-              </DemoLink>
+              <Button asChild size="sm" variant="outline" className="rm-faq-support-button">
+                <a href="#" onClick={stayInPreview}>
+                  <LifeBuoy />
+                  Support Desk
+                </a>
+              </Button>
+              <Button asChild size="sm" variant="ghost" className="rm-faq-support-button">
+                <a href="#" onClick={stayInPreview}>
+                  Read Docs
+                  <ArrowRight />
+                </a>
+              </Button>
             </div>
           </div>
         </section>

@@ -92,6 +92,7 @@ export function PulseKnowledgeBase({
     group.articles.some((a) => a.id === articleId),
   );
   const article: KnowledgeArticle | undefined = category?.articles.find((a) => a.id === articleId);
+  const breadcrumb = category ? `Knowledge base / ${category.title}` : "Knowledge base";
   const categories = knowledgeCategories
     .map((group) => ({
       ...group,
@@ -163,12 +164,13 @@ export function PulseKnowledgeBase({
       </section>
       {!categories.length && <p className="ct-muted py-8">No articles match your search.</p>}
       <ReferenceSheet
-        title={`Knowledge base${category ? ` / ${category.title}` : ""}`}
+        title={breadcrumb}
         header={
-          <SheetTitle className="ct-kb-breadcrumb">
+          <SheetTitle className="ct-kb-breadcrumb" aria-label={breadcrumb}>
             <BookOpen size={14} aria-hidden="true" />
             <span>
-              Knowledge base <span className="px-1">/</span>{" "}
+              Knowledge base<span className="px-1 text-muted-foreground/60">/</span>
+              <wbr />
               <span className="text-foreground">{category?.title}</span>
             </span>
           </SheetTitle>
