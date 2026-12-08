@@ -6,7 +6,7 @@ import {
   StrataSettingsRow,
   StrataSettingsSelect,
 } from "./strata-settings-shared";
-import type { useStrataSettingsModel } from "./strata-settings-model";
+import { strataCalendarWeekStarts, type useStrataSettingsModel } from "./strata-settings-model";
 
 type GeneralModel = ReturnType<typeof useStrataSettingsModel>;
 
@@ -75,15 +75,12 @@ export function StrataSettingsGeneral({ model }: { model: GeneralModel }) {
           "DD/MM/YYYY",
           "YYYY-MM-DD",
         ])}
-        {choice("firstDay", "First day of week", "Used for calendars and date pickers.", [
-          "Monday",
-          "Sunday",
-          "Saturday",
-          "Friday",
-          "Thursday",
-          "Wednesday",
-          "Tuesday",
-        ])}
+        {choice(
+          "firstDay",
+          "First day of week",
+          "Sets the first day in the calendar and its event date pickers.",
+          Object.keys(strataCalendarWeekStarts),
+        )}
         {toggle(
           "refresh",
           "Auto-refresh charts",

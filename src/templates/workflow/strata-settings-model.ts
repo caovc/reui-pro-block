@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { WeekStartsOn } from "@/components/reui/event-calendar/event-calendar-lib";
 import { demoAvatar } from "../../lib/demo-artwork.ts";
 export {
   STRATA_SETTINGS_TABS,
@@ -6,6 +7,16 @@ export {
   strataSettingsQuery,
 } from "./strata-settings-routing.ts";
 export type { StrataSettingsTab } from "./strata-settings-routing.ts";
+
+export const strataCalendarWeekStarts: Readonly<Record<string, WeekStartsOn | undefined>> = {
+  Monday: 1,
+  Sunday: 0,
+  Saturday: 6,
+  Friday: 5,
+  Thursday: 4,
+  Wednesday: 3,
+  Tuesday: 2,
+};
 
 export const strataGeneralDefaults = {
   landing: "Overview",

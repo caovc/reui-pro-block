@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { EventCalendar } from "@/components/reui/event-calendar/event-calendar";
 import { EventCalendarContent } from "@/components/reui/event-calendar/event-calendar-content";
+import type { WeekStartsOn } from "@/components/reui/event-calendar/event-calendar-lib";
 import {
   EventCalendarNav,
   EventCalendarNavNext,
@@ -103,8 +104,12 @@ import "./strata-calendar.css";
 
 type CalendarRootModel = ReturnType<typeof useStrataCalendarModel>;
 type CalendarModel = ReturnType<CalendarRootModel["forPreset"]>;
-type CalendarProps = StrataPageProps & { model: CalendarRootModel; preset?: StrataCalendarPreset };
-type CalendarPageProps = StrataPageProps & { model: CalendarModel };
+type CalendarProps = StrataPageProps & {
+  model: CalendarRootModel;
+  preset?: StrataCalendarPreset;
+  weekStartsOn: WeekStartsOn;
+};
+type CalendarPageProps = Omit<CalendarProps, "model" | "preset"> & { model: CalendarModel };
 const progressIcons = { Tasks: ListChecks, Pipeline: LayoutGrid, Deliverables: Package };
 const categoryBadgeColors: Record<StrataCalendarCategory, string> = {
   Release: "var(--color-amber-700)",
@@ -303,12 +308,14 @@ function CalendarDateField({
   id,
   label,
   value,
+  weekStartsOn,
   onChange,
   error,
 }: {
   id: string;
   label: string;
   value: string;
+  weekStartsOn: WeekStartsOn;
   onChange: (value: string) => void;
   error?: string;
 }) {
@@ -336,6 +343,7 @@ function CalendarDateField({
             selected={date}
             defaultMonth={date}
             timeZone="UTC"
+            weekStartsOn={weekStartsOn}
             today={new TZDate(STRATA_NOW, "UTC")}
             onSelect={(selected) => {
               if (selected) {
@@ -386,9 +394,11 @@ function CalendarFormSelect({
 /** Captured field/default schema; popup alternatives and local submission rules remain demo adapters. */
 function CalendarEventForm({
   initial,
+  weekStartsOn,
   onCreate,
 }: {
   initial: StrataCalendarInput;
+  weekStartsOn: WeekStartsOn;
   onCreate: (input: StrataCalendarInput) => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -493,6 +503,7 @@ function CalendarEventForm({
             id={`${id}-start`}
             label="Starts"
             value={draft.startDate}
+            weekStartsOn={weekStartsOn}
             onChange={(value) => change("startDate", value)}
             error={errors.startDate}
           />
@@ -500,6 +511,7 @@ function CalendarEventForm({
             id={`${id}-end`}
             label="Ends"
             value={draft.endDate}
+            weekStartsOn={weekStartsOn}
             onChange={(value) => change("endDate", value)}
             error={errors.endDate}
           />
@@ -532,6 +544,7 @@ function CalendarEventForm({
             id={`${id}-due`}
             label="Due"
             value={draft.dueDate}
+            weekStartsOn={weekStartsOn}
             onChange={(value) => change("dueDate", value)}
             error={errors.dueDate}
           />
@@ -575,6 +588,7 @@ function CalendarEventForm({
 
 function CalendarPage({
   model,
+  weekStartsOn,
   environment,
   onNavigate,
   pinnedRoutes,
@@ -649,7 +663,7 @@ function CalendarPage({
         selection={model.selection}
         onSelectionChange={model.setSelection}
         timeZone="UTC"
-        weekStartsOn={1}
+        weekStartsOn={weekStartsOn}
         dayStartHour={7}
         dayEndHour={20}
         interval={60}
@@ -711,6 +725,7 @@ function CalendarPage({
               </SheetHeader>
               <CalendarEventForm
                 initial={panel.draft}
+                weekStartsOn={weekStartsOn}
                 onCreate={(input) => {
                   model.addEvent(input);
                   setPanel(null);

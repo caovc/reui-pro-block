@@ -33,6 +33,7 @@ import { StrataSettings } from "./strata-settings";
 import {
   useStrataSettingsModel,
   readStrataSettingsTab,
+  strataCalendarWeekStarts,
   type StrataSettingsTab,
 } from "./strata-settings-model";
 import { useStrataSettingsApiModel } from "./strata-settings-api-model";
@@ -164,7 +165,12 @@ export default function Strata() {
     ) : route === "/deployments/board" ? (
       <StrataReleaseBoard {...props} model={releases} />
     ) : route === "/calendar" || route === "/calendar/on-call-payments" ? (
-      <StrataCalendar {...props} model={calendar} preset={strataCalendarPresetForRoute(route)} />
+      <StrataCalendar
+        {...props}
+        model={calendar}
+        preset={strataCalendarPresetForRoute(route)}
+        weekStartsOn={strataCalendarWeekStarts[settings.general.firstDay] ?? 1}
+      />
     ) : route === "/sources" ? (
       <StrataSources {...props} model={sources} />
     ) : (
