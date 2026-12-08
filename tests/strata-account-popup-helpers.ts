@@ -66,11 +66,18 @@ export async function openPublic(
 }
 
 export async function ensureSidebar(page: Page, width: number) {
+  if (width !== 390) return;
+
   const sidebar = page.locator('.strata-sidebar[data-mobile="true"]');
-  if (width === 390 && !(await sidebar.isVisible())) {
-    await page.getByRole("button", { name: "Toggle navigation", exact: true }).click();
-    await expect(sidebar).toBeVisible();
-  }
+  const toggle = page.getByRole("button", {
+    name: "Toggle navigation",
+    exact: true,
+    includeHidden: true,
+  });
+  // A closing drawer remains visible through its exit animation.
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(sidebar).toBeVisible();
 }
 
 export async function accountMenu(page: Page, primitive: Primitive, width: number) {
