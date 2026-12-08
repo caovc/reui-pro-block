@@ -8,6 +8,7 @@
 - 接续基线为 `7fddf9c`。四个浏览器分片各通过 1,003 项，Pages 部署 `8230465270` 成功。上一版的 Base UI／Sera 手机 Golf 搜索与机器人详情焦点回归也随该次验收通过。[Actions](https://github.com/caovc/reui-pro-block/actions/runs/46901485269)
 - Pulse 知识库会清理搜索词两端的空白，并向读屏软件播报匹配数。关闭直接打开或通过历史记录打开的文章时，焦点回到该指南；如果筛选已隐藏指南，焦点回到搜索框。两库的 23 项浏览器检查通过，覆盖 320px、390px 和 1440px、文章操作和实际源码下载。
 - Strata 的每周起始日现在由本地模板会话中的 General 设置控制。ReUI EventCalendar 与新建事件的 CalendarSelect 共用该值，默认从周一开始，普通日历和 On-call 日历均响应修改。两库共通过 28 项浏览器检查。两份实际 ZIP 内的四个改动模块及两个免费日历实现均与生产候选源码一致。
+- Calendar Contacts Hub 的搜索可以打开四个实际面板，切换面板会保留本次预览中新建的联系人与事件。三个事件入口共用日程数据，Schedule 按提交日期显示事件。复用 ReUI Sidebar、Calendar 和 Command。两库桌面与手机的八项新检查通过，另有三项共享日历面板回归通过。
 
 ## 12 月 2 日接续
 

@@ -1,6 +1,7 @@
 import { ReuiSidebar } from "@/components/reui/sidebar";
 import { AppShellInset } from "@/components/reui/layout";
 import { useState } from "react";
+import { format } from "date-fns";
 import {
   Bell,
   CalendarDays,
@@ -32,7 +33,22 @@ import {
   WorkspaceMenu,
   toast,
 } from "./chrome";
-import { CalendarContext, EventCreator, calendarColors } from "./calendar-panel";
+import {
+  CalendarContext,
+  EventCreator,
+  calendarColors,
+  calendarDemoDate,
+  type CalendarEventDraft,
+} from "./calendar-panel";
+
+const sections = [
+  ["Calendars", CalendarDays],
+  ["Schedule", Clock],
+  ["Contacts", Users],
+  ["Notifications", Bell],
+] as const;
+const panelRoutes = sections.map(([name]) => name);
+
 const agenda = [
   ["Today", "Morning Standup", "9:00 AM to 9:15 AM", "Meeting", "Zoom · Room A", 3],
   ["Today", "Sprint Planning", "10:00 AM to 11:00 AM", "Meeting", "Conf Room B", 2],
@@ -43,7 +59,17 @@ const agenda = [
   ["This week", "Team Retrospective", "11:00 AM to 12:00 PM", "Meeting", "Conf Room A", 3],
   ["This week", "1:1 with Manager", "4:00 PM to 4:30 PM", "Meeting", "Zoom", 1],
 ] as const;
-const initialContacts = [
+
+type ScheduleEvent = CalendarEventDraft & { id: number };
+type ContactDetails = {
+  name: string;
+  role: string;
+  group: string;
+  status: "online" | "away" | "offline";
+};
+type Contact = ContactDetails & { id: number };
+
+const initialContacts: ContactDetails[] = [
   {
     name: "Sarah Chen",
     role: "Design Lead",
@@ -93,9 +119,35 @@ const initialContacts = [
     status: "offline",
   },
 ];
-function SchedulePanel() {
+
+function scheduleGroup(date: string) {
+  if (date === calendarDemoDate) return "Today";
+  if (date === "2026-06-11") return "Tomorrow";
+  const value = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(value.getTime())
+    ? date
+    : value.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+}
+
+function SchedulePanel({
+  events,
+  onCreate,
+}: {
+  events: ScheduleEvent[];
+  onCreate: (event: CalendarEventDraft) => void;
+}) {
   const [meetingsOnly, setMeetingsOnly] = useState(false);
-  const [extra, setExtra] = useState<{ name: string; time: string }[]>([]);
+  const groups = new Map<string, ScheduleEvent[]>([
+    ["Today", []],
+    ["Tomorrow", []],
+    ["This week", []],
+  ]);
+  for (const event of events) {
+    const label = scheduleGroup(event.date);
+    const group = groups.get(label);
+    if (group) group.push(event);
+    else groups.set(label, [event]);
+  }
   return (
     <>
       <div className="flex h-[49px] shrink-0 items-center justify-between border-b px-3">
@@ -110,7 +162,7 @@ function SchedulePanel() {
         </Button>
       </div>
       <div className="shell-scroll">
-        {["Today", "Tomorrow", "This week"].map((group) => (
+        {Array.from(groups, ([group, added]) => (
           <section key={group} className="border-b p-3">
             <p className="mb-3 text-[10px] uppercase text-muted-foreground">{group}</p>
             <div className="flex flex-col gap-2">
@@ -153,30 +205,34 @@ function SchedulePanel() {
                     </span>
                   </button>
                 ))}
-              {group === "Today" &&
-                extra.map((e) => (
-                  <button
-                    className="rounded-lg border p-3 text-left"
-                    key={e.name}
-                    onClick={() => toast(e.name)}
-                  >
-                    <p className="text-xs font-medium">{e.name}</p>
-                    <p className="mt-1 text-[10px] text-muted-foreground">{e.time}</p>
-                  </button>
-                ))}
+              {added.map((event) => (
+                <button
+                  className="rounded-lg border p-3 text-left"
+                  key={event.id}
+                  onClick={() => toast(event.name)}
+                >
+                  <p className="text-xs font-medium">{event.name}</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">{event.time}</p>
+                </button>
+              ))}
             </div>
           </section>
         ))}
       </div>
       <div className="border-t p-3">
-        <EventCreator wide onCreate={(event) => setExtra([...extra, event])} />
+        <EventCreator wide onCreate={onCreate} />
       </div>
     </>
   );
 }
-function ContactsPanel() {
+function ContactsPanel({
+  contacts,
+  onCreate,
+}: {
+  contacts: Contact[];
+  onCreate: (name: string) => void;
+}) {
   const [query, setQuery] = useState("");
-  const [contacts, setContacts] = useState(initialContacts);
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -212,12 +268,8 @@ function ContactsPanel() {
                     `${c.name} ${c.role}`.toLowerCase().includes(query.toLowerCase()),
                 )
                 .map((person, i) => (
-                  <div className="flex items-center gap-2" key={person.name}>
-                    <Face
-                      name={person.name}
-                      index={i}
-                      presence={person.status as "online" | "away" | "offline"}
-                    />
+                  <div className="flex items-center gap-2" key={person.id}>
+                    <Face name={person.name} index={i} presence={person.status} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-medium">{person.name}</p>
                       <p className="mt-1 truncate text-[10px] text-muted-foreground">
@@ -267,18 +319,7 @@ function ContactsPanel() {
         open={open}
         onOpenChange={setOpen}
         title="Add contact"
-        onCreate={(name) => {
-          setContacts([
-            ...contacts,
-            {
-              name,
-              role: "Team member",
-              group: "Engineering",
-              status: "online",
-            },
-          ]);
-          toast.success("Contact added");
-        }}
+        onCreate={onCreate}
       />
     </>
   );
@@ -289,16 +330,33 @@ export default function CalendarHub() {
   const [period, setPeriod] = useState(5);
   const [view, setView] = useState("Week");
   const [enabled, setEnabled] = useState(["Work", "Personal", "Meetings", "Family", "Birthdays"]);
-  const month = new Date(2026, period, 1).toLocaleDateString("en-US", {
+  const [events, setEvents] = useState<ScheduleEvent[]>([]);
+  const [contacts, setContacts] = useState(() =>
+    initialContacts.map((contact, id) => ({ ...contact, id })),
+  );
+  const periodDate = new Date(2026, period, 10);
+  const month = periodDate.toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
   });
-  const sections = [
-    ["Calendars", CalendarDays],
-    ["Schedule", Clock],
-    ["Contacts", Users],
-    ["Notifications", Bell],
-  ] as const;
+
+  function openPanel(name: string) {
+    setPanel(name);
+    setHidden(false);
+  }
+
+  function addEvent(event: CalendarEventDraft) {
+    setEvents((current) => [...current, { ...event, id: current.length }]);
+  }
+
+  function addContact(name: string) {
+    setContacts((current) => [
+      ...current,
+      { id: current.length, name, role: "Team member", group: "Engineering", status: "online" },
+    ]);
+    toast.success("Contact added");
+  }
+
   return (
     <div className="shell-reference" data-shell-variant="5" data-panel-hidden={hidden}>
       <ReuiSidebar width={48} collapsible="none" className="shell-icon-rail">
@@ -310,15 +368,12 @@ export default function CalendarHub() {
               variant={panel === name ? "secondary" : "ghost"}
               aria-label={name}
               key={name}
-              onClick={() => {
-                setPanel(name);
-                setHidden(false);
-              }}
+              onClick={() => openPanel(name)}
             >
               <Icon />
             </Button>
           ))}
-          <SearchPalette iconOnly onSelect={setPanel} />
+          <SearchPalette iconOnly routes={panelRoutes} onSelect={openPanel} />
         </div>
         <div className="mt-auto">
           <WorkspaceMenu collapsed user />
@@ -333,11 +388,12 @@ export default function CalendarHub() {
               day={10}
               showTitle
               onToggleCalendars={setEnabled}
+              addedEvents={{ items: events, onCreate: addEvent }}
             />
           ) : panel === "Schedule" ? (
-            <SchedulePanel />
+            <SchedulePanel events={events} onCreate={addEvent} />
           ) : panel === "Contacts" ? (
-            <ContactsPanel />
+            <ContactsPanel contacts={contacts} onCreate={addContact} />
           ) : (
             <Notifications feed />
           )}
@@ -415,7 +471,7 @@ export default function CalendarHub() {
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-            <EventCreator onCreate={(event) => toast.success(`${event.name} added to ${month}`)} />
+            <EventCreator defaultDate={format(periodDate, "yyyy-MM-dd")} onCreate={addEvent} />
           </div>
         </header>
         <PlaceholderCanvas solid />

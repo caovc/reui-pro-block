@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { ChevronDown, ChevronRight, Globe, Plus, Share2 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -22,12 +23,17 @@ export const calendarColors = [
   "var(--chart-4)",
   "var(--chart-5)",
 ];
+export const calendarDemoDate = "2026-06-10";
+export type CalendarEventDraft = { name: string; date: string; time: string };
+
 export function EventCreator({
   onCreate,
   wide = false,
+  defaultDate = calendarDemoDate,
 }: {
-  onCreate: (event: { name: string; time: string }) => void;
+  onCreate: (event: CalendarEventDraft) => void;
   wide?: boolean;
+  defaultDate?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -49,7 +55,8 @@ export function EventCreator({
           className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();
-            onCreate({ name, time });
+            const date = new FormData(e.currentTarget).get("date");
+            onCreate({ name, time, date: typeof date === "string" && date ? date : defaultDate });
             setName("");
             setOpen(false);
             toast.success("Event created");
@@ -69,7 +76,7 @@ export function EventCreator({
             <div className="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel htmlFor="shell-event-date">Date</FieldLabel>
-                <Input id="shell-event-date" type="date" defaultValue="2026-06-10" />
+                <Input id="shell-event-date" name="date" type="date" defaultValue={defaultDate} />
               </Field>
               <Field>
                 <FieldLabel htmlFor="shell-event-time">Time</FieldLabel>
@@ -99,6 +106,7 @@ export function CalendarContext({
   onToggleCalendars,
   variant,
   onShowAll,
+  addedEvents,
 }: {
   month?: number;
   day?: number;
@@ -107,6 +115,7 @@ export function CalendarContext({
   /** Tempo consumes this existing Pro composition; other shell defaults stay intact. */
   variant?: "tempo";
   onShowAll?: () => void;
+  addedEvents?: { items: CalendarEventDraft[]; onCreate: (event: CalendarEventDraft) => void };
 }) {
   const tempo = variant === "tempo";
   const [date, setDate] = useState<Date | undefined>(new Date(2026, month, day));
@@ -117,7 +126,7 @@ export function CalendarContext({
   );
   const [open, setOpen] = useState(() => [tempo ? "nick@bricklane.example" : "nick@company.io"]);
   const [enabled, setEnabled] = useState(["Work", "Personal", "Meetings", "Family", "Birthdays"]);
-  const [events, setEvents] = useState([
+  const [localEvents, setLocalEvents] = useState<{ name: string; time: string; date?: string }[]>([
     { name: "Weekly Team Standup", time: "9:00 AM to 9:30 AM" },
     {
       name: "Design Review · Component Library v3",
@@ -125,6 +134,7 @@ export function CalendarContext({
     },
     { name: "Coffee with Alex", time: "2:00 PM to 2:30 PM" },
   ]);
+  const events = addedEvents ? [...localEvents, ...addedEvents.items] : localEvents;
   return (
     <div
       className={
@@ -321,11 +331,11 @@ export function CalendarContext({
             {events.map((event, i) => (
               <button
                 className="flex gap-2 text-left"
-                key={event.name}
+                key={`${i}:${event.name}`}
                 aria-label={tempo ? `Open ${event.name}` : undefined}
                 onClick={() =>
                   toast(event.name, {
-                    description: `${event.time} · ${date?.toLocaleDateString("en-US")}`,
+                    description: `${event.time} · ${event.date ?? date?.toLocaleDateString("en-US")}`,
                   })
                 }
               >
@@ -375,7 +385,14 @@ export function CalendarContext({
             tempo ? "tempo-context-actions flex flex-col gap-1.5 p-3" : "flex flex-col gap-1.5 p-3"
           }
         >
-          <EventCreator wide onCreate={(event) => setEvents([...events, event])} />
+          <EventCreator
+            wide
+            defaultDate={addedEvents && date ? format(date, "yyyy-MM-dd") : undefined}
+            onCreate={
+              addedEvents?.onCreate ??
+              (({ name, time }) => setLocalEvents((current) => [...current, { name, time }]))
+            }
+          />
           <Button
             variant="outline"
             size="sm"
