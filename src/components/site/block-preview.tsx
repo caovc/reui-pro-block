@@ -55,6 +55,7 @@ export function PreviewPanel({ block }: { block: BlockMeta; dark: boolean }) {
   const [copied, setCopied] = useState(false);
   const [sourceOpen, setSourceOpen] = useState(false);
   const sourceTrigger = useRef<HTMLButtonElement>(null);
+  const sourceSurface = useRef<HTMLDivElement>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
   const [frameReady, setFrameReady] = useState(false);
   const query = new URLSearchParams({
@@ -232,7 +233,13 @@ export function PreviewPanel({ block }: { block: BlockMeta; dark: boolean }) {
       </Tabs>
       <Sheet open={sourceOpen} onOpenChange={setSourceOpen}>
         <SheetContent
+          ref={sourceSurface}
           className="block-source-sheet"
+          onEscapeKeyDown={(event) => {
+            if (sourceSurface.current?.querySelector('[data-slot="combobox-content"][data-open]')) {
+              event.preventDefault();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             sourceTrigger.current?.focus();
@@ -244,7 +251,9 @@ export function PreviewPanel({ block }: { block: BlockMeta; dark: boolean }) {
           </SheetHeader>
           <div className="block-source-scroll">
             <Suspense fallback={<SourceLoading />}>
-              {sourceOpen && <SourcePanel block={block} dark={dark} theme={theme} />}
+              {sourceOpen && (
+                <SourcePanel block={block} dark={dark} theme={theme} pickerPortal={sourceSurface} />
+              )}
             </Suspense>
           </div>
         </SheetContent>

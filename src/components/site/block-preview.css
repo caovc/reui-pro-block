@@ -91,7 +91,7 @@
     padding-inline: 8px;
     gap: 4px;
   }
-  .source-panel-content .reui-source-viewer [data-slot="select-trigger"] {
+  .source-panel-content .reui-source-viewer [data-slot="combobox-trigger"] {
     max-width: calc(100vw - 144px);
   }
   .source-section-heading {

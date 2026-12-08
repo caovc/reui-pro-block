@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type RefObject } from "react";
 import { ArrowDownToLine, Terminal } from "lucide-react";
 import { toast } from "sonner";
 import type { BlockMeta } from "@/data/types";
@@ -60,10 +60,12 @@ export function SourcePanel({
   block,
   dark,
   theme,
+  pickerPortal,
 }: {
   block: BlockMeta;
   dark: boolean;
   theme: PreviewTheme;
+  pickerPortal?: RefObject<HTMLDivElement | null>;
 }) {
   const [manager, setManager] = useState<string>("pnpm");
   const [downloading, setDownloading] = useState(false);
@@ -136,7 +138,12 @@ export function SourcePanel({
             </p>
           }
         >
-          <CodeViewer key={`${block.group}/${block.id}`} block={block} dark={dark} />
+          <CodeViewer
+            key={`${block.group}/${block.id}`}
+            block={block}
+            dark={dark}
+            pickerPortal={pickerPortal}
+          />
         </Suspense>
       </section>
       <details

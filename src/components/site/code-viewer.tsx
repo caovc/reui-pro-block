@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 import type { BlockMeta } from "@/data/types";
@@ -11,26 +11,28 @@ import {
   CodeBlockHeader,
   CodeBlockWrapToggle,
 } from "@/components/reui/code-block/code-block";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from "@/components/ui/select";
+import SourceFilePicker from "@/templates/source-file-picker";
 import { useGlobalTheme } from "./global-theme-store";
 import { useSourceDocument } from "./source-document";
 import "./code-viewer.css";
 
-export function CodeViewer({ block, dark }: { block: BlockMeta; dark: boolean }) {
+export function CodeViewer({
+  block,
+  dark,
+  pickerPortal,
+}: {
+  block: BlockMeta;
+  dark: boolean;
+  pickerPortal?: RefObject<HTMLDivElement | null>;
+}) {
   const { theme } = useGlobalTheme();
   const files = useMemo(
     () => blockFiles(block, { ...theme, primitive: uiFoundation.primitive }, dark),
     [block, theme, dark],
   );
-  const names = Object.keys(files);
+  const names = useMemo(() => Object.keys(files), [files]);
   const [selected, setSelected] = useState(names[0]);
+  const fileTrigger = useRef<HTMLButtonElement>(null);
   const filename = selected in files ? selected : names[0];
   const language = filename.endsWith(".css") ? "css" : filename.endsWith(".json") ? "json" : "tsx";
   const source = useSourceDocument({
@@ -53,20 +55,16 @@ export function CodeViewer({ block, dark }: { block: BlockMeta; dark: boolean })
       <CodeBlockHeader className="code-filebar">
         <div className="flex min-w-0 items-center gap-2">
           <FileCode2 className="size-4 shrink-0 text-muted-foreground" />
-          <Select value={filename} onValueChange={setSelected}>
-            <SelectTrigger className="max-w-[min(45vw,480px)]" aria-label="Source file">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {names.map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <SourceFilePicker
+            filenames={names}
+            filename={filename}
+            onValueChange={setSelected}
+            triggerRef={fileTrigger}
+            portalContainer={pickerPortal}
+            triggerLabel="Source file"
+            searchLabel="Find implementation file"
+            triggerClassName="min-w-0 max-w-[min(45vw,480px)]"
+          />
           <span className="hidden text-xs text-muted-foreground md:inline">
             {names.length} files
           </span>

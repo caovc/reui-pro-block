@@ -16,21 +16,27 @@ import {
   ComboboxValue,
 } from "@/components/ui/combobox";
 
-type TemplateSourceFilePickerProps = {
+type SourceFilePickerProps = {
   filenames: string[];
   filename: string;
   onValueChange: (filename: string) => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
-  portalContainer: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  triggerLabel?: string;
+  searchLabel?: string;
+  triggerClassName?: string;
 };
 
-export default function TemplateSourceFilePicker({
+export default function SourceFilePicker({
   filenames,
   filename,
   onValueChange,
   triggerRef,
   portalContainer,
-}: TemplateSourceFilePickerProps) {
+  triggerLabel = "Template source file",
+  searchLabel = "Search source files",
+  triggerClassName = "min-w-0 flex-1 basis-56",
+}: SourceFilePickerProps) {
   // Query is independent of the selected filename: opening renders every file
   // in its original Object.keys order. Only an actual user query filters it.
   const [query, setQuery] = useState("");
@@ -63,8 +69,8 @@ export default function TemplateSourceFilePicker({
     >
       <ComboboxTrigger
         ref={triggerRef}
-        aria-label="Template source file"
-        className="min-w-0 flex-1 basis-56"
+        aria-label={triggerLabel}
+        className={triggerClassName}
         render={
           <Button type="button" variant="outline" className="w-full justify-between font-normal" />
         }
@@ -83,7 +89,7 @@ export default function TemplateSourceFilePicker({
         <ComboboxInput
           showTrigger={false}
           placeholder="Find a source file…"
-          aria-label="Search source files"
+          aria-label={searchLabel}
           className="mb-1"
         />
         <ComboboxEmpty>No files found.</ComboboxEmpty>
