@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { ChevronDown, ChevronRight, Globe, Plus, Share2 } from "lucide-react";
+import type { ExternalToast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,10 +31,12 @@ export function EventCreator({
   onCreate,
   wide = false,
   defaultDate = calendarDemoDate,
+  successToast,
 }: {
   onCreate: (event: CalendarEventDraft) => void;
   wide?: boolean;
   defaultDate?: string;
+  successToast?: Pick<ExternalToast, "position" | "style">;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -59,7 +62,7 @@ export function EventCreator({
             onCreate({ name, time, date: typeof date === "string" && date ? date : defaultDate });
             setName("");
             setOpen(false);
-            toast.success("Event created");
+            toast.success("Event created", successToast);
           }}
         >
           <FieldGroup>

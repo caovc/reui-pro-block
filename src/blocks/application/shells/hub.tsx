@@ -1,5 +1,6 @@
 import { ReuiSidebar } from "@/components/reui/sidebar";
 import { AppShellInset } from "@/components/reui/layout";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useState } from "react";
 import { format } from "date-fns";
 import {
@@ -137,6 +138,7 @@ function SchedulePanel({
   onCreate: (event: CalendarEventDraft) => void;
 }) {
   const [meetingsOnly, setMeetingsOnly] = useState(false);
+  const isMobile = useIsMobile();
   const groups = new Map<string, ScheduleEvent[]>([
     ["Today", []],
     ["Tomorrow", []],
@@ -220,7 +222,15 @@ function SchedulePanel({
         ))}
       </div>
       <div className="border-t p-3">
-        <EventCreator wide onCreate={onCreate} />
+        <EventCreator
+          wide
+          onCreate={onCreate}
+          successToast={
+            isMobile
+              ? { position: "bottom-center", style: { bottom: "3.5rem", pointerEvents: "none" } }
+              : undefined
+          }
+        />
       </div>
     </>
   );

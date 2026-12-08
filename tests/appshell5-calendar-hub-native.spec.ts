@@ -1,17 +1,59 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-async function openHub(page: Page, primitive: string, width: number) {
+async function openHub(page: Page, primitive: string, width: number, style = "nova") {
   await page.setViewportSize({ width, height: 844 });
-  const preset = JSON.stringify({ primitive, style: "nova", mode: "light" });
+  const preset = JSON.stringify({ primitive, style, mode: "light" });
   const query = new URLSearchParams({ preset });
   const entry = primitive === "base" ? "/base/" : "/";
   await page.goto(`${entry}#/preview/application/app-shell/app-shell-5?${query}`);
   await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+  await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
   const hub = page.locator('[data-shell-variant="5"]');
   await expect(
     hub.locator(".shell-secondary").getByRole("heading", { name: "Calendars" }),
   ).toBeVisible();
   return hub;
+}
+
+for (const primitive of ["radix", "base"]) {
+  for (const width of [320, 390]) {
+    test(`Calendar Hub ${primitive} ${width} keeps New Event tappable during confirmation`, async ({
+      page,
+    }) => {
+      const hub = await openHub(page, primitive, width, "sera");
+      const panel = hub.locator(".shell-secondary");
+      await hub.getByRole("button", { name: "Schedule", exact: true }).click();
+      const newEvent = panel.getByRole("button", { name: "New Event", exact: true });
+      await createEvent(page, newEvent, "First session");
+      await expect(newEvent).toBeFocused();
+
+      const confirmation = page.locator("[data-sonner-toast]").filter({ hasText: "Event created" });
+      await expect(confirmation).toHaveCSS("opacity", "1");
+      const confirmationBox = await confirmation.boundingBox();
+      const triggerBox = await newEvent.boundingBox();
+      const center = await newEvent.evaluate((button) => {
+        const rect = button.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return { x, y, toastIntercepts: Boolean(hit?.closest("[data-sonner-toast]")) };
+      });
+      await page.mouse.click(center.x, center.y);
+
+      const dialog = page.getByRole("dialog", { name: "New event", exact: true });
+      await expect(
+        dialog,
+        `The visible toast received the click: ${center.toastIntercepts}`,
+      ).toBeVisible();
+      await expect(confirmation).toBeVisible();
+      expect(confirmationBox!.y + confirmationBox!.height).toBeLessThanOrEqual(triggerBox!.y);
+      await dialog.getByLabel("Event title", { exact: true }).fill("Second session");
+      await dialog.getByRole("button", { name: "Create event", exact: true }).click();
+      await expect(panel.getByRole("button", { name: /First session/ })).toBeVisible();
+      await expect(panel.getByRole("button", { name: /Second session/ })).toBeVisible();
+      await expect(newEvent).toBeFocused();
+    });
+  }
 }
 
 async function createEvent(page: Page, trigger: Locator, name: string, date?: string) {

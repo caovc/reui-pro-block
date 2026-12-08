@@ -60,6 +60,13 @@ const nav: NavNode[] = [
   { label: "Webhooks", icon: Webhook },
   { label: "API Keys", icon: KeyRound },
 ];
+const searchRoutes = new Map<string, string>(
+  nav.flatMap<readonly [string, string]>(({ label, children }) =>
+    children ? children.map((page) => [`${label} · ${page}`, page]) : [[label, label]],
+  ),
+);
+const searchLabels = [...searchRoutes.keys()];
+
 export type SystemMonitorProps = {
   /** A ref-capable button; the real PopoverTrigger supplies its popup/focus behavior. */
   trigger?: ReactElement;
@@ -410,7 +417,14 @@ export default function EnvironmentShell() {
           className={` border-r ${collapsed ? "collapsed" : ""}`}
         >
           <div className="mb-3 p-2">
-            <SearchPalette collapsed={collapsed} onSelect={setActive} />
+            <SearchPalette
+              collapsed={collapsed}
+              routes={searchLabels}
+              onSelect={(label) => {
+                const page = searchRoutes.get(label);
+                if (page) setActive(page);
+              }}
+            />
           </div>
           <div className="shell-scroll">
             <Navigation
@@ -428,6 +442,7 @@ export default function EnvironmentShell() {
           <CollapseHandle collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
         </Sidebar>
         <AppShellInset className="shell-content-frame">
+          <h1 className="px-4 pt-4 text-base font-semibold">{active}</h1>
           <PlaceholderCanvas />
         </AppShellInset>
       </div>

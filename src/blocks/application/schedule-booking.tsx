@@ -44,6 +44,7 @@ import "../reference.css";
 import "./schedule-booking.css";
 
 const REFERENCE_DAY = new Date(2026, 5, 30);
+const REFERENCE_MONTH = new Date(2026, 5, 1);
 // The free ReUI TimePicker owns time parsing and formatting. The block adds
 // only duration arithmetic and the Pro preview's flat HH:mm Select view.
 const timeValue = (minutes: number) =>
@@ -145,13 +146,16 @@ function RangeTimeChoice({
 function BookingCalendar({
   selected,
   onSelect,
+  month,
+  onMonthChange,
   kind,
 }: {
   selected?: Date;
   onSelect: (value: Date | undefined) => void;
+  month: Date;
+  onMonthChange: (value: Date) => void;
   kind: "meeting" | "session";
 }) {
-  const [month, setMonth] = useState(new Date(2026, 5, 1));
   const Day = (props: ComponentProps<typeof CalendarDayButton>) => (
     <CalendarDayButton {...props} className="sr-calendar-day" />
   );
@@ -161,7 +165,7 @@ function BookingCalendar({
         className="sr-calendar"
         mode="single"
         month={month}
-        onMonthChange={setMonth}
+        onMonthChange={onMonthChange}
         selected={selected}
         onSelect={onSelect}
         today={REFERENCE_DAY}
@@ -337,6 +341,7 @@ const MEETING_DURATIONS = [15, 30, 45, 60, 90, 120];
 const RECURRENCES = ["Does not repeat", "Every day", "Every week", "Every 2 weeks", "Every month"];
 export function MeetingScheduler() {
   const [date, setDate] = useState<Date | undefined>(REFERENCE_DAY);
+  const [month, setMonth] = useState(REFERENCE_MONTH);
   const [slot, setSlot] = useState("10:00");
   const [duration, setDuration] = useState("30");
   const [recurrence, setRecurrence] = useState("Every week");
@@ -348,6 +353,7 @@ export function MeetingScheduler() {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const reset = () => {
     setDate(REFERENCE_DAY);
+    setMonth(REFERENCE_MONTH);
     setSlot("10:00");
     setDuration("30");
     setRecurrence("Every week");
@@ -372,6 +378,8 @@ export function MeetingScheduler() {
             <BookingCalendar
               kind="meeting"
               selected={date}
+              month={month}
+              onMonthChange={setMonth}
               onSelect={(value) => {
                 setDate(value);
                 setScheduled(false);
@@ -508,6 +516,7 @@ export function MeetingScheduler() {
 
 export function SessionBooking() {
   const [date, setDate] = useState<Date>();
+  const [month, setMonth] = useState(REFERENCE_MONTH);
   const [duration, setDuration] = useState(30);
   const [slot, setSlot] = useState("");
   const [booked, setBooked] = useState(false);
@@ -548,6 +557,8 @@ export function SessionBooking() {
           <BookingCalendar
             kind="session"
             selected={date}
+            month={month}
+            onMonthChange={setMonth}
             onSelect={(value) => {
               setDate(value);
               setSlot("");
