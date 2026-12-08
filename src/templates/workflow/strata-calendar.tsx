@@ -303,6 +303,7 @@ const timePickerI18n = {
       unit === "hour" ? String(value) : String(value).padStart(2, "0"),
   },
 };
+const calendarToday = new TZDate(STRATA_NOW, "UTC");
 
 function CalendarDateField({
   id,
@@ -321,6 +322,11 @@ function CalendarDateField({
 }) {
   const [open, setOpen] = useState(false);
   const date = new TZDate(`${value}T12:00:00.000Z`, "UTC");
+  const draftYear = date.getUTCFullYear();
+  const demoYear = calendarToday.getUTCFullYear();
+  const startMonth = new TZDate(Math.min(draftYear, demoYear - 100), 0, 1, "UTC");
+  // Keep the draft year available and give the year picker room to plan ahead.
+  const endMonth = new TZDate(Math.min(9999, Math.max(draftYear, demoYear) + 1), 11, 1, "UTC");
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -342,9 +348,11 @@ function CalendarDateField({
             mode="single"
             selected={date}
             defaultMonth={date}
+            startMonth={startMonth}
+            endMonth={endMonth}
             timeZone="UTC"
             weekStartsOn={weekStartsOn}
-            today={new TZDate(STRATA_NOW, "UTC")}
+            today={calendarToday}
             onSelect={(selected) => {
               if (selected) {
                 onChange(selected.toISOString().slice(0, 10));

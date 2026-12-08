@@ -11,6 +11,7 @@ import {
   overlapsSignalReview,
   retentionCohorts,
   retentionSeries,
+  signalAccountsCsv,
   signalCsv,
   sourceFixtures,
   validFunnel,
@@ -30,6 +31,13 @@ test("funnel stages decrease and chart CSV quotes text", () => {
   assert.equal(
     signalCsv([{ name: 'Q1, "new"', value: 30 }], "People"),
     'Period,"People"\r\n"Q1, ""new""",30',
+  );
+});
+
+test("account CSV preserves commas, quotes and newlines in current labels", () => {
+  assert.equal(
+    signalAccountsCsv([{ name: 'North, "Studio"', ownerName: "Avi\nSingh", open: 3 }]),
+    'Company,Owner,Open requests\r\n"North, ""Studio""","Avi\nSingh",3',
   );
 });
 

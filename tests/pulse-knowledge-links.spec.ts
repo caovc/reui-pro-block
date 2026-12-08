@@ -1,6 +1,73 @@
 import { expect, test } from "@playwright/test";
 
 for (const primitive of ["radix", "base"] as const) {
+  for (const width of [320, 390, 540, 541]) {
+    test(`Pulse ${primitive} Sera sidebar trigger leaves the mobile breadcrumb clear at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const path = primitive === "base" ? "./base/" : "./";
+      const preset = encodeURIComponent(
+        JSON.stringify({ primitive, style: "sera", mode: "light" }),
+      );
+      await page.goto(`${path}#/template-preview/pulse?preset=${preset}&article=kb-refund`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", "sera");
+      const article = page.getByRole("dialog", { name: "Knowledge base / Billing" });
+      await expect(article).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(article).toBeHidden();
+      await expect(page.locator('[data-slot="sheet-overlay"]')).toHaveCount(0);
+
+      const trail = page.locator(".ct-pulse .ct-layout-pagebar");
+      const trigger = trail.getByRole("button", { name: "Toggle Sidebar", exact: true });
+      await expect(trail.getByText("Home", { exact: true })).toBeVisible();
+      await expect(trail.getByText("Knowledge Base", { exact: true })).toBeVisible();
+      const geometry = await trigger.evaluate((button) => {
+        const home = button.parentElement!.querySelector(":scope > svg")!;
+        const icon = home.getBoundingClientRect();
+        const bounds = button.getBoundingClientRect();
+        const iconCenterY = icon.top + icon.height / 2;
+        const centerY = bounds.top + bounds.height / 2;
+        return {
+          gap: icon.left - bounds.right,
+          centerOffset: Math.abs(iconCenterY - centerY),
+          iconHitIsOutsideButton: !button.contains(
+            document.elementFromPoint(icon.left + icon.width / 2, iconCenterY),
+          ),
+          buttonEdgeIsClickable: button.contains(
+            document.elementFromPoint(bounds.right - 2, centerY),
+          ),
+        };
+      });
+      expect(geometry.gap).toBeGreaterThanOrEqual(4);
+      expect(geometry.centerOffset).toBeLessThanOrEqual(1);
+      expect(geometry.iconHitIsOutsideButton).toBe(true);
+      expect(geometry.buttonEdgeIsClickable).toBe(true);
+
+      const drawer = page.getByRole("dialog", { name: "Sidebar", exact: true });
+      await trigger.press("Enter");
+      await expect(drawer).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(drawer).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await expect(drawer).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(drawer).toBeHidden();
+      const search = trail.getByRole("textbox", { name: "Search knowledge articles" });
+      await search.fill("refund");
+      const guides = page.getByRole("region", { name: "Article categories" }).getByRole("link");
+      await expect(guides).toHaveCount(1);
+      await expect(guides.first()).toHaveText("How refunds are processed");
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+    });
+  }
+}
+
+for (const primitive of ["radix", "base"] as const) {
   for (const [style, width] of [
     ["nova", 1440],
     ["nova", 320],

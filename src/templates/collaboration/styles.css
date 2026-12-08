@@ -1390,12 +1390,6 @@
     content: "All";
     font-size: 14px;
   }
-  .ct-pulse .ct-pagebar .ct-mobile-menu {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    z-index: 20;
-  }
   .ct-roster .ct-pagebar {
     flex-wrap: nowrap;
     gap: 8px;

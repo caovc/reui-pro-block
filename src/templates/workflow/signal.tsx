@@ -41,6 +41,7 @@ import { SignalChart } from "./signal-chart";
 import {
   campaignStatus,
   featureSeries,
+  initialAccounts,
   initialFunnel,
   initialGoals,
   initialSignalEdges,
@@ -306,6 +307,8 @@ export default function Signal() {
   const [goals, setGoals] = useState(initialGoals);
   const [edges, setEdges] = useState(initialSignalEdges);
   const [team, setTeam] = useState(initialTeam);
+  const [accounts, setAccounts] = useState(initialAccounts);
+  const [accountQuery, setAccountQuery] = useState("");
   const paused = sources.filter(({ healthy }) => !healthy);
   const title = page === "sign-in" ? "Sign in" : signalPages.find(([id]) => page === id)?.[1];
 
@@ -431,7 +434,15 @@ export default function Signal() {
               bars
             />
           )}
-          {page === "accounts" && <SignalAccounts team={team} />}
+          {page === "accounts" && (
+            <SignalAccounts
+              team={team}
+              accounts={accounts}
+              onAccountsChange={setAccounts}
+              query={accountQuery}
+              onQueryChange={setAccountQuery}
+            />
+          )}
           {page === "settings" && (
             <SignalSettings team={team} onTeamChange={setTeam} signInHref={href("sign-in")} />
           )}

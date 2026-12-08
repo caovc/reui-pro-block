@@ -1,14 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,74 +18,121 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { accountHandover, initialAccounts, initialTeam } from "./signal-model";
+import { downloadFile } from "@/lib/download";
+import {
+  accountHandover,
+  signalAccountsCsv,
+  type initialAccounts,
+  type initialTeam,
+} from "./signal-model";
 
 type Team = typeof initialTeam;
+type Accounts = typeof initialAccounts;
+type Account = Accounts[number];
 
-export function SignalAccounts({ team }: { team: Team }) {
-  const [accounts, setAccounts] = useState(initialAccounts);
-  const [active, setActive] = useState("");
+export function SignalAccounts({
+  team,
+  accounts,
+  onAccountsChange,
+  query,
+  onQueryChange,
+}: {
+  team: Team;
+  accounts: Accounts;
+  onAccountsChange: Dispatch<SetStateAction<Accounts>>;
+  query: string;
+  onQueryChange: (query: string) => void;
+}) {
+  const [handover, setHandover] = useState<{ account: Account; recipient: Team[number] } | null>(
+    null,
+  );
+  const [handoverOpen, setHandoverOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const handoverOpener = useRef<HTMLButtonElement>(null);
+  const term = query.trim().toLowerCase();
+  const visibleAccounts = accounts
+    .map((account) => ({
+      ...account,
+      ownerName: team.find(({ id }) => id === account.owner)?.name ?? "Unassigned",
+    }))
+    .filter(
+      ({ name, ownerName }) =>
+        name.toLowerCase().includes(term) || ownerName.toLowerCase().includes(term),
+    );
+
+  function openHandover(account: Account, opener: HTMLButtonElement) {
+    const recipient = accountHandover(accounts, team, account.owner);
+    if (!recipient) return;
+    handoverOpener.current = opener;
+    setHandover({ account, recipient });
+    setHandoverOpen(true);
+  }
+
+  function confirmHandover({ account, recipient }: NonNullable<typeof handover>) {
+    onAccountsChange((previous) =>
+      previous.map((item) => (item.id === account.id ? { ...item, owner: recipient.id } : item)),
+    );
+    setHandoverOpen(false);
+    setMessage(`${account.name} is now assigned to ${recipient.name}.`);
+  }
+
   return (
     <Frame>
-      <FrameHeader>
+      <FrameHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <FrameTitle>Account ownership</FrameTitle>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={visibleAccounts.length === 0}
+          onClick={() =>
+            downloadFile(
+              "signal-accounts.csv",
+              signalAccountsCsv(visibleAccounts),
+              "text/csv;charset=utf-8",
+            )
+          }
+        >
+          Export accounts CSV
+        </Button>
       </FrameHeader>
       <FramePanel>
-        <ul className="divide-y">
-          {accounts.map((account) => {
-            const owner = team.find(({ id }) => account.owner === id);
-            const recipient = accountHandover(accounts, team, account.owner);
-            return (
-              <li
-                key={account.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3"
+        <label className="grid gap-1 text-sm font-medium">
+          Search companies
+          <Input
+            ref={searchInput}
+            type="search"
+            value={query}
+            onChange={(event) => onQueryChange(event.currentTarget.value)}
+          />
+        </label>
+        <p className="mt-2 text-sm text-muted-foreground" role="status">
+          {visibleAccounts.length
+            ? `${visibleAccounts.length} ${visibleAccounts.length === 1 ? "company" : "companies"}`
+            : "No companies match."}
+        </p>
+        <ul aria-label="Company accounts" className="mt-1 divide-y">
+          {visibleAccounts.map((account) => (
+            <li key={account.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <p className="font-medium">{account.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {account.ownerName} · {account.open} open requests
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-haspopup="dialog"
+                aria-label={`Hand over ${account.name}`}
+                onClick={(event) => openHandover(account, event.currentTarget)}
               >
-                <div>
-                  <p className="font-medium">{account.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {owner?.name} · {account.open} open requests
-                  </p>
-                </div>
-                <Dialog
-                  open={active === account.id}
-                  onOpenChange={(open) => setActive(open ? account.id : "")}
-                >
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline" aria-label={`Hand over ${account.name}`}>
-                      Hand over
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Hand over {account.name}</DialogTitle>
-                      <DialogDescription>
-                        {recipient.name} has the lowest open workload among the other teammates.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                      <Button variant="outline" onClick={() => setActive("")}>
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={() => {
-                          setAccounts((previous) =>
-                            previous.map((item) =>
-                              item.id === account.id ? { ...item, owner: recipient.id } : item,
-                            ),
-                          );
-                          setActive("");
-                          setMessage(`${account.name} is now assigned to ${recipient.name}.`);
-                        }}
-                      >
-                        Confirm handover
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </li>
-            );
-          })}
+                Hand over
+              </Button>
+            </li>
+          ))}
         </ul>
         {message && (
           <p className="mt-4 text-sm" role="status">
@@ -93,6 +140,34 @@ export function SignalAccounts({ team }: { team: Team }) {
           </p>
         )}
       </FramePanel>
+      {handover && (
+        <Dialog open={handoverOpen} onOpenChange={setHandoverOpen}>
+          <DialogContent
+            onCloseAutoFocus={(event) => {
+              const opener = handoverOpener.current;
+              const target = opener?.isConnected ? opener : searchInput.current;
+              handoverOpener.current = null;
+              if (target) {
+                event.preventDefault();
+                target.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle className="pr-8">Hand over {handover.account.name}</DialogTitle>
+              <DialogDescription>
+                {handover.recipient.name} has the lowest open workload among the other teammates.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button onClick={() => confirmHandover(handover)}>Confirm handover</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </Frame>
   );
 }

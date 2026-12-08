@@ -88,11 +88,14 @@ export const memberSeries = [
   { name: "Sep", value: 1413 },
 ];
 
+function quoteCsv(input: string) {
+  return `"${input.replaceAll('"', '""')}"`;
+}
+
 export function signalCsv(series: { name: string; value: number }[], label: string) {
-  const quote = (input: string) => `"${input.replaceAll('"', '""')}"`;
   return [
-    `Period,${quote(label)}`,
-    ...series.map(({ name, value }) => `${quote(name)},${value}`),
+    `Period,${quoteCsv(label)}`,
+    ...series.map(({ name, value }) => `${quoteCsv(name)},${value}`),
   ].join("\r\n");
 }
 
@@ -209,6 +212,15 @@ export const initialAccounts = [
   { id: "path", name: "Pathline Labs", owner: "avi", open: 6 },
   { id: "birch", name: "Birch Research", owner: "lea", open: 1 },
 ];
+
+export function signalAccountsCsv(accounts: { name: string; ownerName: string; open: number }[]) {
+  return [
+    "Company,Owner,Open requests",
+    ...accounts.map(
+      ({ name, ownerName, open }) => `${quoteCsv(name)},${quoteCsv(ownerName)},${open}`,
+    ),
+  ].join("\r\n");
+}
 
 export function accountHandover(
   accounts: typeof initialAccounts,

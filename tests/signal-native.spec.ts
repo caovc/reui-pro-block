@@ -129,6 +129,74 @@ for (const primitive of primitives) {
     await expect(role).toContainText("Viewer");
   });
 
+  test(`Signal ${primitive}: account handovers survive route changes`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const preset = new URLSearchParams({
+      preset: JSON.stringify({ primitive, style: "sera", mode: "dark" }),
+    });
+    await open(page, primitive, `/accounts?${preset}`);
+    await expect(page.locator("html")).toHaveAttribute("data-ui-style", "sera");
+    const signal = withinSignal(page);
+    const northstar = signal.getByRole("listitem").filter({ hasText: "Northstar Goods" });
+    await northstar.getByRole("button", { name: "Hand over Northstar Goods" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Lea Chen has the lowest open workload");
+    await page.getByRole("button", { name: "Confirm handover" }).click();
+    await expect(northstar).toContainText("Lea Chen");
+    await signal.getByRole("link", { name: "Overview", exact: true }).click();
+    await expect(signal.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).hash).toBe(`${demo}/accounts?${preset}`);
+    await expect(northstar).toContainText("Lea Chen");
+
+    const harborHandover = signal.getByRole("button", { name: "Hand over Harbor Studio" });
+    await harborHandover.click();
+    await expect(page.getByRole("dialog")).toContainText("Avi Singh has the lowest open workload");
+    await page.keyboard.press("Escape");
+    await expect(harborHandover).toBeFocused();
+  });
+
+  test(`Signal ${primitive}: searches and exports the current account records`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    const preset = new URLSearchParams({
+      preset: JSON.stringify({ primitive, style: "sera", mode: "dark" }),
+    });
+    await open(page, primitive, `/accounts?${preset}`);
+    const signal = withinSignal(page);
+    const companies = signal.getByRole("list", { name: "Company accounts" });
+    const query = signal.getByRole("searchbox", { name: "Search companies" });
+    const exportButton = "Export accounts CSV";
+    const header = "Company,Owner,Open requests";
+    await query.fill("  HARBOR  ");
+    await expect(companies.getByRole("listitem")).toHaveCount(1);
+    await expect(companies).toContainText("Harbor Studio");
+    expect((await download(page, exportButton)).toString()).toBe(
+      `${header}\r\n"Harbor Studio","Rina Park",3`,
+    );
+    await signal.getByRole("link", { name: "Settings", exact: true }).click();
+    await signal.getByRole("link", { name: "Accounts", exact: true }).click();
+    await expect(query).toHaveValue("  HARBOR  ");
+    await expect.poll(() => new URL(page.url()).hash).toBe(`${demo}/accounts?${preset}`);
+
+    await query.fill("no compatible account");
+    await expect(signal.getByRole("status")).toHaveText("No companies match.");
+    await expect(signal.getByRole("button", { name: exportButton })).toBeDisabled();
+    await query.fill("  RINA PARK  ");
+    await expect(companies.getByRole("listitem")).toHaveCount(2);
+    await signal.getByRole("button", { name: "Hand over Northstar Goods" }).click();
+    await page.getByRole("button", { name: "Confirm handover" }).click();
+    await expect(query).toBeFocused();
+    await expect(companies.getByRole("listitem")).toHaveCount(1);
+    await expect(companies).toContainText("Harbor Studio");
+    await query.clear();
+    const csv = (await download(page, exportButton)).toString().split("\r\n");
+    expect(csv[0]).toBe(header);
+    expect(csv).toHaveLength(5);
+    expect(csv).toContain('"Northstar Goods","Lea Chen",5');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+
   test(`Signal ${primitive}: metric links restore the perspective and retain the preset`, async ({
     page,
   }) => {
@@ -282,6 +350,8 @@ for (const primitive of primitives) {
     const goalsPath = "src/templates/workflow/signal-goals.tsx";
     expect(strFromU8(files[goalsPath])).toBe(await readFile(goalsPath, "utf8"));
     expect(strFromU8(files[northStarPath])).toBe(northStarSource);
+    const accountsPath = "src/templates/workflow/signal-accounts.tsx";
+    expect(strFromU8(files[accountsPath])).toBe(await readFile(accountsPath, "utf8"));
     expect(files["src/templates/workflow/signal-roadmap.tsx"]).toBeTruthy();
     expect(files["src/components/reui/REUI-LICENSE.txt"]).toBeTruthy();
     expect(JSON.parse(strFromU8(files["components.json"])).style).toMatch(

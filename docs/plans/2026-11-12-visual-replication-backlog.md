@@ -6,6 +6,16 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## December 8 follow-up
+
+- On the earlier Pulse build, the 28px mobile sidebar button covered the Knowledge Base breadcrumb icon at 320px, 390px and 540px in Sera on both libraries. The existing ReUI trigger now participates in normal header layout, as it already did from 541px.
+- Calendar Contacts Hub's success toast intercepted the next Schedule New Event click at 320px and 390px on both libraries. The mobile Schedule notification now clears the action while keeping the event confirmation visible.
+- Environment Shell's shared command palette omitted actual nested pages such as Security’s Audit Log. It now lists the 12 existing leaf destinations, keeps the active sidebar item and heading in sync and restores keyboard focus after a selection.
+- The block code viewer listed all source files in a select menu. The existing ReUI source Combobox now filters full paths in the drawer and inline Code tab. The code viewer keeps the original selection while searching and the open picker handles Escape before the parent drawer.
+- Signal reset company ownership on leaving Accounts. The mounted workspace now retains assignments and the company or owner query. CSV exports reflect the current matches. The records and assignment logic use local fixtures. [Public Accounts](https://signal-analytics.reui.io/accounts)
+- In Strata, an event draft dated January 19, 2027 opened the date picker on December 2026. The native year selector also omitted 2027. The date fields now include the draft year and allow selecting the next year from the demo date, with the same UTC dates and week start as the main calendar.
+- In Meeting Scheduler, Cancel restored June 30, 2026 while the calendar still displayed July. The calendar now returns to June 2026 with the restored selection. Keyboard day selection and focus in Session Booking were verified as controls on the original build.
+
 ## December 8 review
 
 - The 79 public category pages list 687 current blocks whose addresses and short titles are present in Bricklane. The catalog retains the earlier Deploy Board entry. The 24 public template detail pages also have corresponding Bricklane entries. Signal and Margin now link to their verified public previews from the template toolbar. [Signal](https://signal-analytics.reui.io/) · [Margin](https://margin-finance.reui.io/)
