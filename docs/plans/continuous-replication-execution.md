@@ -12,6 +12,7 @@
 - Inventory Admin 的搜索现按实际分组打开 Stock Alerts、Refunds 等入口，手机可从侧栏按钮打开原生导航面板，关闭后焦点返回入口。两库通过八项浏览器检查，覆盖 320px、390px 和桌面。实际源码、剪贴板、单文件和 ZIP 均完成核对，两个 ZIP 均保留对应库的 ReUI 侧栏及许可。
 - Signal 的公开演示已可访问，并确认 North Star 与 Goals 是独立入口。Bricklane 将原有关系图移到 `/north-star`，计分卡保留 `/goals`，指标链接会恢复分组和焦点并保留预设。切换页面保留会话内对连线与权重的修改。两库的 14 项原生检查通过，覆盖直接进入、浏览器历史、源码复制、单文件与 ZIP。关系图继续使用现有 React Flow 和本地数据，页面复用免费 ReUI Frame 和 Badge。[公开 North Star](https://signal-analytics.reui.io/strategy/north-star)
 - Golf Tee sheet 现在按仍可编辑的场次推荐加人，Open places 与剩余名额也读取同一条件。3:28 PM 小组开球后，工具栏推荐 3:44 PM，剩余可售名额从 7 变为 5。两库桌面与手机的四项专项检查通过，另有 12 项既有场次流程与源码下载检查通过。场次筛选在桌面验证，手机验证真实工具栏和弹窗回焦。
+- 六个模块的八样式、双库和两宽主流程共通过 192 组首轮检查。截图复查发现三处控件重叠。Inventory 手机侧栏改用免费 ReUI 的图标轨道按钮，并让两组顶栏按钮分行。Pulse 的紧凑图标按钮保留无障碍名称。Golf 的 Tee sheet 和 Members 搜索文字与图标留出 8px。三处问题共用十个回归用例，旧产物全部复现，修复后全部通过。
 
 ## 12 月 2 日接续
 

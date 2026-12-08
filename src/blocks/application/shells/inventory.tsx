@@ -1,4 +1,4 @@
-import { ReuiSidebar, SidebarNavigation } from "@/components/reui/sidebar";
+import { ReuiSidebar, SidebarNavigation, SidebarRailButton } from "@/components/reui/sidebar";
 import { AppShellInset } from "@/components/reui/layout";
 import { useState } from "react";
 import {
@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { SidebarMenu, SidebarMenuItem, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import {
   Button,
   CollapseHandle,
@@ -147,50 +147,50 @@ export default function InventoryShell() {
     <div className="shell-reference bg-muted/20" data-shell-variant="8">
       <ReuiSidebar width={64} collapsible="none" className="shell-icon-rail wide">
         <ReuiMark />
-        <div
-          className="mt-5 flex flex-col gap-1.5"
-          onClickCapture={(event) => {
-            if (!isMobile || !(event.target instanceof Element)) return;
-            // A rail button can open the same Sheet as the header trigger.
-            const opener = event.target.closest<HTMLButtonElement>(
-              'button[data-sidebar="menu-button"]',
-            );
-            if (opener) triggerRef.current = opener;
-          }}
-        >
-          <SidebarNavigation
-            collapsed
-            closeOnSelect={false}
-            className="shell-theme-navigation inventory-rail-navigation"
-            active={`${current.name} section`}
-            onSelect={(name) => {
-              const index = sections.findIndex((section) => `${section.name} section` === name);
-              setSelection({ section: index, page: sections[index].groups[0].items[0] });
-              setHidden(false);
-              if (isMobile) setOpenMobile(true);
-            }}
-            items={sections.map(({ name, icon: Icon }) => ({
-              label: `${name} section`,
-              icon: <Icon />,
-            }))}
-          />
-        </div>
+        <nav className="mt-5" aria-label="Inventory sections">
+          <SidebarMenu className="shell-theme-navigation inventory-rail-navigation gap-1.5">
+            {sections.map(({ name, icon: Icon, groups }, index) => (
+              <SidebarMenuItem key={name}>
+                <SidebarRailButton label={`${name} section`} active={index === section}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`${name} section`}
+                    aria-current={index === section ? "page" : undefined}
+                    onClick={(event) => {
+                      setSelection({ section: index, page: groups[0].items[0] });
+                      setHidden(false);
+                      if (isMobile) {
+                        triggerRef.current = event.currentTarget;
+                        setOpenMobile(true);
+                      }
+                    }}
+                  >
+                    <Icon />
+                  </Button>
+                </SidebarRailButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </nav>
         <div className="mt-auto">
           <WorkspaceMenu collapsed user />
         </div>
       </ReuiSidebar>
       <AppShellInset className="shell-content-frame inset">
-        <header className="shell-header border-b">
-          <HeaderSwitchers initialApp="Inventory" />
+        <header className="shell-header inventory-header border-b">
+          <div className="inventory-switchers min-w-0">
+            <HeaderSwitchers initialApp="Inventory" />
+          </div>
           {!isMobile && (
             <div className="min-w-0 flex-1 md:max-w-48 lg:max-w-80">
               <SearchPalette routes={searchRoutes} onSelect={selectSearchPage} />
             </div>
           )}
-          <div className="flex items-center gap-1">
+          <div className="inventory-header-actions flex shrink-0 items-center gap-1">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="sm" className="h-7 text-xs">
+                <Button size="sm" className="inventory-create h-7 text-xs">
                   <Plus />
                   Create
                 </Button>

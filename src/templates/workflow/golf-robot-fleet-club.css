@@ -118,8 +118,9 @@
 .golf-club-search > svg {
   position: absolute;
   z-index: 1;
+  pointer-events: none;
   top: 9px;
-  left: 12px;
+  inset-inline-start: 12px;
   width: 14px;
   height: 14px;
   color: var(--muted-foreground);
@@ -129,8 +130,10 @@
   border: 0;
   border-radius: 999px;
   background: #07190e99;
-  padding-left: 34px;
   font-size: 12px;
+}
+.golf-robot-fleet .golf-club-search > input[data-slot="input"] {
+  padding-inline-start: 34px;
 }
 .golf-club-filter {
   height: 32px;

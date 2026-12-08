@@ -4,6 +4,49 @@ for (const [foundation, root] of [
   ["radix", "/"],
   ["base", "/base/"],
 ] as const) {
+  test(`Golf ${foundation} keeps both Sera club search inputs clear of their icons`, async ({
+    page,
+  }) => {
+    const preset = new URLSearchParams({
+      preset: JSON.stringify({ primitive: foundation, style: "sera", mode: "light" }),
+    });
+    for (const [route, query, results] of [
+      ["tee-sheet", "3:28 PM", ".golf-club-tee-group"],
+      ["members", "Faye Ashford", ".golf-member-grid tbody tr"],
+    ]) {
+      await page.goto(`${root}#/template-preview/golf-robot-fleet/${route}?${preset}`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", foundation);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", "sera");
+      const search = page.locator('.golf-club-search > input[data-slot="input"]');
+      for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(search).toBeVisible();
+        const geometry = await search.evaluate((input) => {
+          const icon = input.parentElement!.querySelector("svg")!.getBoundingClientRect();
+          const box = input.getBoundingClientRect();
+          const style = getComputedStyle(input);
+          const textStart =
+            box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+          const x = (icon.left + icon.right) / 2;
+          const y = (icon.top + icon.bottom) / 2;
+          return {
+            iconClearance: textStart - icon.right,
+            x,
+            y,
+            hit: document.elementFromPoint(x, y) === input,
+          };
+        });
+        expect(geometry.iconClearance).toBeGreaterThanOrEqual(4);
+        expect(geometry.hit).toBe(true);
+        await page.mouse.click(geometry.x, geometry.y);
+        await expect(search).toBeFocused();
+      }
+      await search.fill(query);
+      await expect(page.locator(results)).toHaveCount(1);
+      await expect(page.locator(results)).toContainText(query);
+    }
+  });
+
   for (const width of [1440, 390]) {
     test(`Golf Members ${foundation} ${width} keeps passive headers and sorts all sixty members through the real toolbar`, async ({
       page,

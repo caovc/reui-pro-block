@@ -108,6 +108,75 @@ test("Pulse mobile provider drawer returns focus after Escape and actual navigat
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+for (const primitive of ["radix", "base"] as const) {
+  for (const width of [320, 390]) {
+    test(`Pulse ${primitive} Sera header actions stay inside their mobile targets at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const path = primitive === "base" ? "./base/" : "./";
+      const preset = encodeURIComponent(
+        JSON.stringify({ primitive, style: "sera", mode: "light" }),
+      );
+      await page.goto(`${path}#/template-preview/pulse?preset=${preset}`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", "sera");
+      const header = page.locator(".ct-pulse .ct-layout-global");
+      const product = header.getByRole("button", { name: "All products", exact: true });
+      const invite = header.getByRole("button", { name: "Invite", exact: true });
+      await expect(header).toHaveCSS("height", "51px");
+
+      for (const action of [product, invite]) {
+        const geometry = await action.evaluate((button) => {
+          const bounds = button.getBoundingClientRect();
+          const icon = button.querySelector("svg")!.getBoundingClientRect();
+          const label = [...button.childNodes].find(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          )!;
+          const range = document.createRange();
+          range.selectNode(label);
+          const centerX = bounds.left + bounds.width / 2;
+          const centerY = bounds.top + bounds.height / 2;
+          return {
+            width: bounds.width,
+            textWidth: range.getBoundingClientRect().width,
+            iconOffset: Math.max(
+              Math.abs(centerX - (icon.left + icon.width / 2)),
+              Math.abs(centerY - (icon.top + icon.height / 2)),
+            ),
+            edgesClickable: [bounds.left + 2, bounds.right - 2].every((x) =>
+              button.contains(document.elementFromPoint(x, centerY)),
+            ),
+          };
+        });
+        expect(geometry).toMatchObject({ width: 32, textWidth: 0, edgesClickable: true });
+        expect(geometry.iconOffset).toBeLessThan(1);
+      }
+
+      await product.press("Enter");
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      await expect(product).toBeFocused();
+      await product.click({ position: { x: 2, y: 20 } });
+      await menu.getByRole("menuitemradio", { name: "Admin Console", exact: true }).click();
+      await expect(
+        header.getByRole("button", { name: "Admin Console", exact: true }),
+      ).toBeVisible();
+
+      await invite.click({ position: { x: 30, y: 20 } });
+      const invitation = page.getByRole("dialog", { name: "Invite a teammate", exact: true });
+      await expect(invitation.getByRole("textbox", { name: "Email", exact: true })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(invitation).toBeHidden();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+    });
+  }
+}
+
 test("global command search preserves the controlled Hiring and Knowledge Base list filters", async ({
   page,
 }) => {

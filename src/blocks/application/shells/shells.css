@@ -885,6 +885,40 @@
   .shell-reference[data-shell-variant="8"] .shell-content-frame.inset {
     margin: 6px 6px 6px 0;
   }
+  .shell-reference .inventory-header {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 4px;
+    padding: 4px 8px;
+  }
+  .inventory-switchers,
+  .inventory-switchers > div {
+    display: contents;
+  }
+  .inventory-switchers > div > span > span {
+    display: none;
+  }
+  .inventory-switchers button {
+    height: auto;
+    min-height: 32px;
+    max-width: 100%;
+    justify-content: flex-start;
+    padding-inline: 5px;
+  }
+  .inventory-switchers button > .truncate {
+    min-width: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-align: start;
+    white-space: normal;
+  }
+  .inventory-header-actions {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .inventory-header .inventory-create {
+    padding-inline: 7px;
+  }
   .shell-reference[data-shell-variant="11"] .shell-header {
     gap: 4px;
     padding-left: 6px;
@@ -895,6 +929,12 @@
   }
   .shell-reference[data-shell-variant="11"] [aria-label="Switch environment"] > span.truncate {
     max-width: 62px;
+  }
+}
+
+@media (max-width: 639px) {
+  .inventory-header-actions {
+    grid-column: 1 / -1;
   }
 }
 

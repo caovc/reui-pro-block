@@ -40,6 +40,16 @@
   background: var(--ct-green);
 }
 
+@media (max-width: 767px) {
+  /* Keep the sidebar shell's labelled icon actions compact when a preset adds
+     button padding or typography. The existing button text names each control. */
+  .ct-layout.ct-pulse .ct-layout-global > button[data-size][data-variant] {
+    gap: 0;
+    padding-inline: 0;
+    font-size: 0;
+  }
+}
+
 @media (min-width: 768px) {
   .ct-layout.ct-pulse .ct-layout-pagebar:has(+ .ct-kb-heading) {
     position: relative;

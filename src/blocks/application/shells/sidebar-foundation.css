@@ -498,10 +498,6 @@
   justify-content: center;
   padding: 0;
 }
-.shell-reference .inventory-rail-navigation [data-slot="sidebar-menu"] {
-  gap: 6px;
-}
-
 .shell-icon-rail:is(.shell-theme-25, .shell-theme-32) [data-active="true"],
 :is(.shell-theme-25, .shell-theme-32).shell-drawer [data-active="true"] {
   background: var(--primary);
