@@ -8,11 +8,13 @@
 - Pulse 知识库把窄屏的 ReUI SidebarTrigger 放回顶栏布局。旧版在 320px、390px 和 540px 的面包屑图标下方仍有一个重叠的侧栏点击区。两库都保留原有手机导航与文章入口。
 - Calendar Contacts Hub 调整手机 Schedule 面板的成功提示位置。共用的事件表单保留现有 ReUI 日历和 Dialog，Schedule 的 New Event 可在上一条成功提示可见时再次点击。
 - Environment Shell 搜索使用侧栏已有的 12 个页面，嵌套结果显示所属分组。免费 ReUI Sidebar、Command 和手机 Sheet 共用当前页面状态。演示内容区使用 Bricklane 占位内容。[公开说明](https://reui.io/blocks/application/app-shell/app-shell-7.md)
+- Environment 手机顶栏允许分行显示原有的免费 ReUI DropdownMenu 和 System Monitor 控件。此前 Sera 390px 下，Monitor 遮住 Production 的标签末尾和箭头；320px 下，点击 Production 中央实际打开 Monitor。窄屏现在为完整的组织、环境名称和状态留出空间。四个新增回归在旧产物全部复现，并在修复后与六个既有导航和监控用例一同通过。
 - 区块详情的抽屉和 Code 标签复用已有模板源码选择器及免费 ReUI Combobox。按完整路径或文件名过滤，默认入口和空查询文件顺序保留。源码数据、复制和下载继续读取既有导出结果。
 - Signal Accounts 在同一次模板会话中保留交接结果与搜索词。可按公司或负责人查找，并下载筛选后的 CSV。交接建议仍按完整本地工作量计算，筛选后看不到原入口时焦点回到搜索框。[公开 Accounts](https://signal-analytics.reui.io/accounts)
 - Strata 新建事件的 ReUI CalendarSelect 显示草稿所属的年月，并可从演示当前年选到下一年。普通日历与 On-call 继续共用 General 的周起始日和 UTC 日期。
 - Meeting Scheduler 取消时同时恢复初始日期和可见月份。Session Booking 继续通过同一个免费 ReUI CalendarSelect 支持键盘选日、切换月份与重订场次。[公开说明](https://reui.io/blocks/application/schedule/schedule-3.md)
 - 冻结候选通过两库生产构建、36 项专项浏览器用例和 8 项未修改的源码面板回归。六个改动面在旧构建复现失败，源码面板也在旧构建实际打开后确认缺少搜索输入。四份实际 FAQ ZIP 均通过源码、依赖及许可核对。
+- 七处改动在两库、八样式和两档视口共通过 224 组交互，另有 86 项相关回归通过。16 份实际下载项目均通过严格类型检查、生产构建、源码及依赖核对。独立项目在手机和桌面完成了 32 组主要交互。
 
 ## 12 月 8 日接续
 

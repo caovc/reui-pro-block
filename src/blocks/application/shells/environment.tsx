@@ -403,12 +403,16 @@ export default function EnvironmentShell() {
   const [active, setActive] = useState("Overview");
   return (
     <div className="shell-reference flex-col" data-shell-variant="7">
-      <header className="shell-header border-b">
-        <div className="flex min-w-0 items-center gap-4">
+      <header className="shell-header border-b max-md:flex-wrap max-md:gap-1! max-md:py-1!">
+        <div className="flex min-w-0 items-center gap-4 max-md:w-full max-md:gap-2">
           <ReuiMark />
-          <HeaderSwitchers />
+          <div className="min-w-0 max-md:[&>div]:flex-wrap max-md:[&>div>span>span]:hidden">
+            <HeaderSwitchers />
+          </div>
         </div>
-        <SystemMonitor />
+        <div className="ml-auto shrink-0">
+          <SystemMonitor />
+        </div>
       </header>
       <div className="flex min-h-0 flex-1">
         <Sidebar
