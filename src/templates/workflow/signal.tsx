@@ -58,7 +58,9 @@ import {
 import "./signal.css";
 
 const SignalGoals = lazy(() => import("./signal-goals"));
+const SignalNorthStar = lazy(() => import("./signal-north-star"));
 const SignalRoadmap = lazy(() => import("./signal-roadmap"));
+const goalShortcuts = new Set(["site-visits", "first-week-activity", "active-accounts"]);
 
 function subscribe(listener: () => void) {
   window.addEventListener("hashchange", listener);
@@ -73,17 +75,22 @@ function useSignalRoute() {
     () => window.location.hash,
     () => "",
   );
-  const [path, query] = hash.slice(1).split(/\?(.*)/s);
+  const [path, query = ""] = hash.slice(1).split(/\?(.*)/s);
   const match = path.match(/^(\/(?:templates|template-preview)\/signal)(?:\/(.*))?$/);
   const leaf = match ? match[2] : path.slice(1);
   const page =
     leaf === "sign-in" ? leaf : (signalPages.find(([id]) => id === leaf)?.[0] ?? "overview");
-  const href = (destination: SignalPage | "sign-in") => {
+  const goalId = page === "goals" ? new URLSearchParams(query).get("goal") : null;
+  const inheritedQuery = query
+    .split("&")
+    .filter((part) => part && !new URLSearchParams(part).has("goal"));
+  const href = (destination: SignalPage | "sign-in", goal?: string) => {
     const suffix = destination === "overview" ? "" : destination;
     const next = match ? [match[1], suffix].filter(Boolean).join("/") : `/${suffix}`;
-    return `#${next}${query ? `?${query}` : ""}`;
+    const params = goal ? [...inheritedQuery, `goal=${encodeURIComponent(goal)}`] : inheritedQuery;
+    return `#${next}${params.length ? `?${params.join("&")}` : ""}`;
   };
-  return { page, href };
+  return { page, goalId, href };
 }
 
 function SignalFunnels() {
@@ -290,7 +297,7 @@ function Campaigns({ sources }: { sources: typeof sourceFixtures }) {
 }
 
 export default function Signal() {
-  const { page, href } = useSignalRoute();
+  const { page, goalId, href } = useSignalRoute();
   const [searchOpen, setSearchOpen] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
   const searchReturn = useRef<HTMLElement | null>(null);
@@ -381,15 +388,36 @@ export default function Signal() {
             </Frame>
           </div>
           {page === "overview" && (
-            <div className="signal-overview">
-              <SignalChart
-                id="signal-overview"
-                title="Monthly active workspaces"
-                label="Workspaces"
-                series={metricSeries}
-              />
-              <Campaigns sources={sources} />
-            </div>
+            <>
+              <div className="signal-overview">
+                <SignalChart
+                  id="signal-overview"
+                  title="Monthly active workspaces"
+                  label="Workspaces"
+                  series={metricSeries}
+                />
+                <Campaigns sources={sources} />
+              </div>
+              <Frame>
+                <FrameHeader>
+                  <FrameTitle>Goal shortcuts</FrameTitle>
+                </FrameHeader>
+                <FramePanel>
+                  <ul className="flex flex-wrap gap-2">
+                    {goals
+                      .flatMap(({ metrics }) => metrics)
+                      .filter(({ id }) => goalShortcuts.has(id))
+                      .map(({ id, name }) => (
+                        <li key={id}>
+                          <Button variant="outline" size="sm" asChild>
+                            <a href={href("goals", id)}>{name}</a>
+                          </Button>
+                        </li>
+                      ))}
+                  </ul>
+                </FramePanel>
+              </Frame>
+            </>
           )}
           {page === "funnels" && <SignalFunnels />}
           {page === "retention" && <SignalRetention />}
@@ -408,13 +436,23 @@ export default function Signal() {
             <SignalSettings team={team} onTeamChange={setTeam} signInHref={href("sign-in")} />
           )}
           {page === "sign-in" && <SignalSignIn />}
+          {page === "north-star" && (
+            <Suspense fallback={<p role="status">Loading metric connections…</p>}>
+              <SignalNorthStar
+                edges={edges}
+                onEdgesChange={setEdges}
+                scorecardHref={href("goals")}
+              />
+            </Suspense>
+          )}
           {page === "goals" && (
             <Suspense fallback={<p role="status">Loading goals…</p>}>
               <SignalGoals
                 goals={goals}
                 onGoalsChange={setGoals}
-                edges={edges}
-                onEdgesChange={setEdges}
+                goalId={goalId}
+                goalHref={(id) => href("goals", id)}
+                northStarHref={href("north-star")}
               />
             </Suspense>
           )}

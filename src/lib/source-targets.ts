@@ -740,7 +740,13 @@ export function templateImplementationTargets(template: {
       "merchant-stores",
     ],
     margin: ["margin-planning", "margin-ledger"],
-    signal: ["signal-chart", "signal-goals", "signal-roadmap", "signal-accounts"],
+    signal: [
+      "signal-chart",
+      "signal-goals",
+      "signal-north-star",
+      "signal-roadmap",
+      "signal-accounts",
+    ],
     strata: [
       "strata-overview",
       "strata-services",

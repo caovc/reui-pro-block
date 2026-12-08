@@ -33,7 +33,7 @@ for (const primitive of primitives) {
     page.on("pageerror", (error) => faults.push(error.message));
     await open(page, primitive);
     const signal = withinSignal(page);
-    await expect(signal.getByRole("link")).toHaveCount(10);
+    await expect(signal.getByRole("navigation").getByRole("link")).toHaveCount(11);
     await expect(signal.getByText("Sync paused", { exact: true })).toHaveCount(2);
     await signal.getByRole("button", { name: "Notifications (1)" }).click();
     await expect(signal.getByText("Social ads needs attention.", { exact: false })).toBeVisible();
@@ -93,8 +93,17 @@ for (const primitive of primitives) {
     await expect(signal.getByText("KPI scorecard", { exact: true })).toBeVisible();
     await signal.getByRole("spinbutton", { name: "Site visits weight" }).fill("30");
     await expect(signal.getByText("Weights add up to 120%.")).toBeVisible();
+    await signal.getByRole("link", { name: "Open metric connections" }).click();
+    await expect(page).toHaveURL(/#\/templates\/signal\/north-star$/);
+    await expect(signal.getByRole("heading", { name: "North Star", exact: true })).toBeVisible();
     await signal.getByRole("button", { name: "Connect metrics" }).click();
     await expect(signal.getByText("Choose a new link without a cycle.")).toBeVisible();
+    const connections = signal.locator(".react-flow__edge");
+    await expect(connections).toHaveCount(2);
+    await signal.getByRole("combobox", { name: "To metric" }).click();
+    await page.getByRole("option", { name: "Team invitations" }).click();
+    await signal.getByRole("button", { name: "Connect metrics" }).click();
+    await expect(connections).toHaveCount(3);
     await signal.getByRole("link", { name: "Accounts" }).click();
     await signal.getByRole("button", { name: "Hand over Northstar Goods" }).click();
     await expect(page.getByRole("dialog")).toContainText("Lea Chen has the lowest open workload");
@@ -103,6 +112,10 @@ for (const primitive of primitives) {
     await signal.getByRole("link", { name: "Roadmap" }).click();
     await expect(signal.getByText("Security review", { exact: true })).toBeVisible();
     await signal.getByRole("link", { name: "Goals" }).click();
+    await expect(signal.getByRole("spinbutton", { name: "Site visits weight" })).toHaveValue("30");
+    await signal.getByRole("link", { name: "Open metric connections" }).click();
+    await expect(connections).toHaveCount(3);
+    await page.goBack();
     await expect(signal.getByRole("spinbutton", { name: "Site visits weight" })).toHaveValue("30");
     await signal.getByRole("link", { name: "Settings" }).click();
     const role = signal.getByRole("combobox", { name: "Avi Singh role" });
@@ -114,6 +127,62 @@ for (const primitive of primitives) {
     await expect(signal.getByRole("status")).toContainText("one-time sign-in link");
     await page.goBack();
     await expect(role).toContainText("Viewer");
+  });
+
+  test(`Signal ${primitive}: metric links restore the perspective and retain the preset`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mount = "#/template-preview/signal";
+    const preset = new URLSearchParams({
+      preset: JSON.stringify({ primitive, style: "sera", mode: "dark" }),
+    });
+    const linkedGoal = `${mount}/goals?${preset}&goal=first-week-activity`;
+    await page.goto(`${roots[primitive]}${mount}?${preset}`);
+    await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+    await expect(page.locator("html")).toHaveAttribute("data-ui-style", "sera");
+    const signal = withinSignal(page);
+    const goal = signal.getByRole("link", { name: "First-week activity", exact: true });
+    await expect(goal).toHaveAttribute("href", linkedGoal);
+    await goal.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).hash).toBe(linkedGoal);
+    await expect(goal).toHaveAttribute("aria-current", "location");
+    await expect(goal).toBeFocused();
+    await expect(goal).toBeInViewport();
+    const activation = signal.getByRole("button", { name: /^Activation / });
+    await expect(activation).toHaveAttribute("aria-pressed", "true");
+
+    await page.goBack();
+    await expect(signal.getByRole("heading", { name: "Overview" })).toBeVisible();
+    await page.goForward();
+    await expect(goal).toHaveAttribute("aria-current", "location");
+    await page.reload();
+    await expect(goal).toBeFocused();
+    await expect(goal).toBeInViewport();
+    await expect(activation).toHaveAttribute("aria-pressed", "true");
+
+    await signal.getByRole("button", { name: /^Acquisition / }).click();
+    await expect.poll(() => new URL(page.url()).hash).toBe(`${mount}/goals?${preset}`);
+    await expect(signal.getByRole("spinbutton", { name: "Site visits weight" })).toBeVisible();
+    await page.goBack();
+    await expect(goal).toHaveAttribute("aria-current", "location");
+    await expect(activation).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test(`Signal ${primitive}: opens the North Star route directly`, async ({ page }) => {
+    await open(page, primitive, "/north-star");
+    const signal = withinSignal(page);
+    await expect(signal.getByRole("heading", { name: "North Star", exact: true })).toBeVisible();
+    await expect(signal.getByRole("link", { name: "North Star", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(signal.locator(".react-flow__edge")).toHaveCount(2);
+    await expect(signal.getByRole("spinbutton", { name: "Site visits weight" })).toHaveCount(0);
+    await signal.getByRole("link", { name: "Open KPI scorecard" }).click();
+    await expect(page).toHaveURL(/#\/templates\/signal\/goals$/);
+    await expect(signal.getByRole("spinbutton", { name: "Site visits weight" })).toBeVisible();
   });
 
   test(`Signal ${primitive}: roadmap gestures cannot cross the locked security review`, async ({
@@ -168,16 +237,40 @@ for (const primitive of primitives) {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     const code = dialog.locator(".template-source-code");
+    const choice = dialog.getByRole("combobox", { name: "Template source file" });
+    const copy = dialog.getByRole("button", { name: "Copy", exact: true });
+    const downloadFile = dialog.getByRole("button", { name: "Download template source file" });
     const path = "src/templates/workflow/signal.tsx";
+    const northStarPath = "src/templates/workflow/signal-north-star.tsx";
     const source = await readFile(path, "utf8");
+    const northStarSource = await readFile(northStarPath, "utf8");
+    await expect(choice).toHaveText(path);
     await expect.poll(() => code.textContent()).toBe(source);
-    await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+    await copy.click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
     const pendingFile = page.waitForEvent("download");
-    await dialog.getByRole("button", { name: "Download template source file" }).click();
+    await downloadFile.click();
     const single = await pendingFile;
     expect(single.suggestedFilename()).toBe("signal.tsx");
     expect(await readFile((await single.path())!, "utf8")).toBe(source);
+
+    await choice.click();
+    const listbox = page.getByRole("listbox");
+    await expect(listbox.getByRole("option").nth(3)).toHaveText(northStarPath);
+    await listbox.getByRole("option", { name: northStarPath, exact: true }).click();
+    await expect(choice).toBeFocused();
+    await expect(choice).toHaveText(northStarPath);
+    await expect.poll(() => code.textContent()).toBe(northStarSource);
+    await copy.click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(northStarSource);
+    const pendingNorthStar = page.waitForEvent("download");
+    await downloadFile.click();
+    const northStar = await pendingNorthStar;
+    expect(northStar.suggestedFilename()).toBe("signal-north-star.tsx");
+    expect(await readFile((await northStar.path())!, "utf8")).toBe(northStarSource);
+
     const pending = page.waitForEvent("download");
     await dialog.getByRole("button", { name: "Download project", exact: true }).click();
     const zip = await pending;
@@ -186,6 +279,9 @@ for (const primitive of primitives) {
     expect(zip.suggestedFilename()).toBe("signal-template.zip");
     expect(strFromU8(files["src/Example.tsx"])).toContain("from '@/templates/workflow/signal'");
     expect(strFromU8(files[path])).toBe(source);
+    const goalsPath = "src/templates/workflow/signal-goals.tsx";
+    expect(strFromU8(files[goalsPath])).toBe(await readFile(goalsPath, "utf8"));
+    expect(strFromU8(files[northStarPath])).toBe(northStarSource);
     expect(files["src/templates/workflow/signal-roadmap.tsx"]).toBeTruthy();
     expect(files["src/components/reui/REUI-LICENSE.txt"]).toBeTruthy();
     expect(JSON.parse(strFromU8(files["components.json"])).style).toMatch(
