@@ -9,6 +9,7 @@ and unavailable backend services are intentional boundaries.
 ## December 8 review
 
 - The 79 public category pages list 687 current blocks whose addresses and short titles are present in Bricklane. The catalog retains the earlier Deploy Board entry. The 24 public template detail pages also have corresponding Bricklane entries. Signal and Margin now link to their verified public previews from the template toolbar. [Signal](https://signal-analytics.reui.io/) · [Margin](https://margin-finance.reui.io/)
+- On the previous Pulse build, both foundations lost focus after closing a directly linked article and found zero results for `  REFUND  `. Pulse now returns focus to the article link or to the search input if the result is filtered out. The search status announces the count and exposes the empty state. All six focused cases and 17 existing article, search and export checks passed on the dual production build.
 
 ## December 2 review
 

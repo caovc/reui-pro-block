@@ -87,20 +87,27 @@ export function PulseKnowledgeBase({
   setArticleId: (id: string) => void;
 }) {
   const scrollRef = useRef<HTMLElement | null>(null);
-  const opener = useRef<HTMLAnchorElement | null>(null);
+  const articleList = useRef<HTMLElement>(null);
+  const lastOpenedArticleId = useRef("");
   const category = knowledgeCategories.find((group) =>
     group.articles.some((a) => a.id === articleId),
   );
   const article: KnowledgeArticle | undefined = category?.articles.find((a) => a.id === articleId);
   const breadcrumb = category ? `Knowledge base / ${category.title}` : "Knowledge base";
+  const searchTerm = query.trim().toLowerCase();
   const categories = knowledgeCategories
     .map((group) => ({
       ...group,
       articles: group.articles.filter((a) =>
-        `${group.title} ${a.title} ${a.summary}`.toLowerCase().includes(query.toLowerCase()),
+        `${group.title} ${a.title} ${a.summary}`.toLowerCase().includes(searchTerm),
       ),
     }))
     .filter((group) => group.articles.length);
+  const resultCount = categories.reduce((count, group) => count + group.articles.length, 0);
+  const resultMessage = resultCount
+    ? `${resultCount} ${resultCount === 1 ? "article" : "articles"} found.`
+    : "No articles match your search.";
+
   function openArticle(event: MouseEvent<HTMLAnchorElement>, id: string) {
     if (
       event.defaultPrevented ||
@@ -113,17 +120,21 @@ export function PulseKnowledgeBase({
       return;
     }
     event.preventDefault();
-    opener.current = event.currentTarget;
     setArticleId(id);
   }
 
   function restoreArticleFocus(event: Event) {
-    const link = opener.current;
-    opener.current = null;
-    if (link?.isConnected) {
-      event.preventDefault();
-      link.focus({ preventScroll: true });
-    }
+    const list = articleList.current;
+    const target =
+      list?.querySelector<HTMLAnchorElement>(
+        `[data-article-id="${CSS.escape(lastOpenedArticleId.current)}"]`,
+      ) ??
+      list
+        ?.closest("main")
+        ?.querySelector<HTMLInputElement>('input[aria-label="Search knowledge articles"]');
+    if (!target?.isConnected) return;
+    target.focus();
+    if (target.ownerDocument.activeElement === target) event.preventDefault();
   }
 
   return (
@@ -131,7 +142,7 @@ export function PulseKnowledgeBase({
       <div className="ct-heading ct-kb-heading">
         <p>Guides agents read while working a ticket.</p>
       </div>
-      <section className="ct-kb-grid" aria-label="Article categories">
+      <section ref={articleList} className="ct-kb-grid" aria-label="Article categories">
         {categories.map((group) => {
           const Icon = categoryIcons[group.icon as keyof typeof categoryIcons];
           return (
@@ -151,7 +162,11 @@ export function PulseKnowledgeBase({
                     className="h-auto rounded-none px-5 text-[13px] font-normal"
                     asChild
                   >
-                    <a href={pulseArticleHref(a.id)} onClick={(event) => openArticle(event, a.id)}>
+                    <a
+                      data-article-id={a.id}
+                      href={pulseArticleHref(a.id)}
+                      onClick={(event) => openArticle(event, a.id)}
+                    >
                       <span>{a.title}</span>
                       <ArrowUpRight aria-hidden="true" />
                     </a>
@@ -161,8 +176,10 @@ export function PulseKnowledgeBase({
             </Frame>
           );
         })}
+        <p role="status" className={resultCount ? "sr-only" : "ct-muted col-span-full py-8"}>
+          {resultMessage}
+        </p>
       </section>
-      {!categories.length && <p className="ct-muted py-8">No articles match your search.</p>}
       <ReferenceSheet
         title={breadcrumb}
         header={
@@ -185,7 +202,8 @@ export function PulseKnowledgeBase({
           <article
             className="ct-kb-article"
             ref={(node) => {
-              scrollRef.current = node?.parentElement || null;
+              scrollRef.current = node?.parentElement ?? null;
+              if (node) lastOpenedArticleId.current = article.id;
             }}
           >
             <header className="ct-kb-article-heading">
