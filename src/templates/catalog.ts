@@ -64,7 +64,7 @@ export const templates: TemplateMeta[] = [
     subtitle: "Finance and planning",
     description:
       "Review local books, revise forecasts, follow receivables, and apply journal approval rules.",
-    reference: "https://reui.io/template/margin-finance",
+    reference: "https://margin-finance.reui.io/",
     family: "workflow",
     standaloneEntry: true,
     features: ["Profit and loss", "Cash planning", "Receivables and approvals"],
@@ -77,7 +77,7 @@ export const templates: TemplateMeta[] = [
     subtitle: "Product analytics",
     description:
       "Explore product adoption and retention, manage source health, and plan team goals in a local analytics workspace.",
-    reference: "https://reui.io/template/signal-analytics",
+    reference: "https://signal-analytics.reui.io/",
     family: "workflow",
     features: ["Cohort analysis", "KPI scorecard", "Campaign health"],
   },

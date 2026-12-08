@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## December 8 review
+
+- The 79 public category pages list 687 current blocks whose addresses and short titles are present in Bricklane. The catalog retains the earlier Deploy Board entry. The 24 public template detail pages also have corresponding Bricklane entries. Signal and Margin now link to their verified public previews from the template toolbar. [Signal](https://signal-analytics.reui.io/) · [Margin](https://margin-finance.reui.io/)
+
 ## December 2 review
 
 - The public two-column FAQ allows keyboard focus to move through all six questions. The previous replica had two independent accordions. Its review action rendered as a button while both public previews expose a link. Public Maia, Luma, Rhea and Mira also use different accordion borders and insets. Between 640px and 767px the original replica started the section 16px too high. The corrected layout preserves the 64px top inset and uses the matching preset’s frame and controls.

@@ -1,6 +1,11 @@
 # 持续复刻执行记录
 
-最后更新：2026-12-02。
+最后更新为 2026-12-08。
+
+## 12 月 8 日接续
+
+- 重新核对官网 79 个区块分类。687 个现行区块的地址和短标题均有本地记录，另外保留旧 Deploy Board。官网 24 个模板入口均有对应的本地模板。Signal 与 Margin 的现行官方演示均返回 HTTP 200，模板工具栏已改用这两个直达链接。[Signal](https://signal-analytics.reui.io/) · [Margin](https://margin-finance.reui.io/)
+- 接续基线为 `7fddf9c`。四个浏览器分片各通过 1,003 项，Pages 部署 `8230465270` 成功。上一版的 Base UI／Sera 手机 Golf 搜索与机器人详情焦点回归也随该次验收通过。[Actions](https://github.com/caovc/reui-pro-block/actions/runs/46901485269)
 
 ## 12 月 2 日接续
 
