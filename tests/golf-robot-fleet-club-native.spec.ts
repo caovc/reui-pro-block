@@ -46,6 +46,40 @@ for (const [foundation, root] of [
   });
 
   for (const width of [1440, 390]) {
+    test(`Golf tee sheet ${foundation} ${width} stops offering places in a departed group`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+      await page.goto(root + "#/template-preview/golf-robot-fleet/tee-sheet");
+      const main = page.locator('[data-golf-club-page="tee-sheet"]');
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", foundation);
+      const add = main.getByRole("button", { name: /^Add a player at/ });
+      await expect(add).toHaveText("Add a player at 3:28 PM");
+      const nextGroup = main.locator('[data-tee-id="golf-tee-64"]');
+      const actions = nextGroup.getByRole("button", { name: "Actions for the 3:28 PM tee time" });
+      for (const action of ["Send to tee", "Tee off"]) {
+        await actions.click();
+        await page.getByRole("menuitem", { name: action, exact: true }).click();
+      }
+      await expect(nextGroup.locator(".golf-club-tee-status")).toHaveText("On course");
+      await expect(add).toHaveText("Add a player at 3:44 PM");
+
+      if (width === 1440) {
+        await main.getByRole("radio", { name: /^Open places/ }).press("Space");
+        await expect(nextGroup).toHaveCount(0);
+        await expect(main.locator(".golf-club-tee-group")).toHaveCount(2);
+      }
+      await expect(
+        main.locator(".golf-club-footer").filter({ hasText: "places left to sell" }),
+      ).toContainText("5 places left to sell");
+      await add.click();
+      const dialog = page.getByRole("dialog", { name: "Add a player at 3:44 PM", exact: true });
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(add).toBeFocused();
+    });
+
     test(`Golf tee sheet ${foundation} ${width} adds and removes a real named player with local feedback`, async ({
       page,
     }, info) => {

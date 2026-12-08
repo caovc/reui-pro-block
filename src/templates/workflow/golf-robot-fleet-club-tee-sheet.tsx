@@ -56,14 +56,23 @@ import { GolfBeaconButton, GolfFeedback } from "./golf-robot-fleet-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const scopes = ["All", "Now", "Up next", "Open places", "On course", "Finished"];
+
+function canEditTeeTime(time: GolfTeeTime) {
+  return time.minute >= golfNowMinute && time.status !== "On course";
+}
+
+function countBookablePlaces(times: GolfTeeTime[]) {
+  return times.reduce((sum, time) => sum + (canEditTeeTime(time) ? 4 - time.players : 0), 0);
+}
+
 function matchesScope(time: GolfTeeTime, scope: string) {
   switch (scope) {
     case "Now":
       return time.minute >= golfNowMinute - 24;
     case "Up next":
-      return time.minute >= golfNowMinute && time.players > 0;
+      return canEditTeeTime(time) && time.players > 0;
     case "Open places":
-      return time.minute >= golfNowMinute && time.players < 4;
+      return canEditTeeTime(time) && time.players < 4;
     case "On course":
       return golfTeeDisplayStatus(time) === "On course";
     case "Finished":
@@ -108,7 +117,7 @@ function TeeGroup({
   const party = golfTeeParty(book, time);
   const status = golfTeeDisplayStatus(time);
   const action = golfTeeNextAction(time);
-  const editable = time.minute >= golfNowMinute && time.status !== "On course";
+  const editable = canEditTeeTime(time);
   const menuOpener = useRef<HTMLButtonElement>(null);
   return (
     <li className="golf-club-tee-group" data-expanded={expanded} data-tee-id={time.id}>
@@ -307,12 +316,7 @@ function TeeHighlights({
                   : times.filter((time) => time.players > 0).length}
                 <small>of {times.length}</small>
               </dd>
-              <dd className="golf-club-lime">
-                {times
-                  .filter((time) => time.minute >= golfNowMinute)
-                  .reduce((sum, time) => sum + 4 - time.players, 0)}{" "}
-                places left to book
-              </dd>
+              <dd className="golf-club-lime">{countBookablePlaces(times)} places left to book</dd>
             </div>
             <div>
               <dt>Golfers today</dt>
@@ -788,9 +792,8 @@ export function GolfTeeSheet({ book, onChange, href }: GolfClubPageProps) {
     if (group) group.push(time);
     else timesByHour.set(hour, [time]);
   }
-  const addTime =
-    times.find((time) => time.minute >= golfNowMinute && time.players > 0 && time.players < 4) ??
-    times.find((time) => time.minute >= golfNowMinute && time.players < 4);
+  const openTimes = times.filter((time) => canEditTeeTime(time) && time.players < 4);
+  const addTime = openTimes.find((time) => time.players > 0) ?? openTimes[0];
   const booked = times.filter((time) => time.players > 0).length;
   const golfers = times.reduce((sum, time) => sum + time.players, 0);
   return (
@@ -940,8 +943,7 @@ export function GolfTeeSheet({ book, onChange, href }: GolfClubPageProps) {
               )}
               <p className="golf-club-footer">
                 <strong>{booked}</strong> of {times.length} booked <span>·</span>{" "}
-                <strong>{times.reduce((sum, time) => sum + 4 - time.players, 0)}</strong> places
-                left to sell
+                <strong>{countBookablePlaces(times)}</strong> places left to sell
               </p>
             </div>
           </GolfClubCard>
