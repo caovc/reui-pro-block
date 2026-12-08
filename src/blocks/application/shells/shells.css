@@ -882,12 +882,6 @@
   .shell-reference[data-shell-variant="5"] > .shell-secondary {
     width: calc(100vw - 48px) !important;
   }
-  .shell-reference[data-shell-variant="8"][data-inner-hidden="false"] .inventory-canvas {
-    display: none;
-  }
-  .shell-reference[data-shell-variant="8"][data-inner-hidden="false"] .shell-secondary {
-    width: 100% !important;
-  }
   .shell-reference[data-shell-variant="8"] .shell-content-frame.inset {
     margin: 6px 6px 6px 0;
   }

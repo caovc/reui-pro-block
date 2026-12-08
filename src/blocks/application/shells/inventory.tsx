@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import {
   Button,
   CollapseHandle,
@@ -117,27 +118,56 @@ const sections = [
     footer: "storage",
   },
 ];
+
+const searchPages = new Map<string, { section: number; page: string }>(
+  sections.flatMap(({ name, groups }, section) =>
+    groups.flatMap(({ items }) =>
+      items.map((page) => [`${name} · ${page}`, { section, page }] as const),
+    ),
+  ),
+);
+const searchRoutes = [...searchPages.keys()];
+
 export default function InventoryShell() {
-  const [section, setSection] = useState(1);
-  const [active, setActive] = useState("Product Catalog");
+  const { isMobile, setOpenMobile, triggerRef } = useSidebar();
+  const [{ section, page }, setSelection] = useState({ section: 1, page: "Product Catalog" });
   const [hidden, setHidden] = useState(false);
   const [create, setCreate] = useState(false);
   const [usage, setUsage] = useState(74);
   const current = sections[section];
+
+  function selectSearchPage(label: string) {
+    const destination = searchPages.get(label);
+    if (!destination) return;
+    setSelection(destination);
+    setHidden(false);
+  }
+
   return (
-    <div className="shell-reference bg-muted/20" data-shell-variant="8" data-inner-hidden={hidden}>
+    <div className="shell-reference bg-muted/20" data-shell-variant="8">
       <ReuiSidebar width={64} collapsible="none" className="shell-icon-rail wide">
         <ReuiMark />
-        <div className="mt-5 flex flex-col gap-1.5">
+        <div
+          className="mt-5 flex flex-col gap-1.5"
+          onClickCapture={(event) => {
+            if (!isMobile || !(event.target instanceof Element)) return;
+            // A rail button can open the same Sheet as the header trigger.
+            const opener = event.target.closest<HTMLButtonElement>(
+              'button[data-sidebar="menu-button"]',
+            );
+            if (opener) triggerRef.current = opener;
+          }}
+        >
           <SidebarNavigation
             collapsed
+            closeOnSelect={false}
             className="shell-theme-navigation inventory-rail-navigation"
             active={`${current.name} section`}
             onSelect={(name) => {
               const index = sections.findIndex((section) => `${section.name} section` === name);
-              setSection(index);
-              setActive(sections[index].groups[0].items[0]);
+              setSelection({ section: index, page: sections[index].groups[0].items[0] });
               setHidden(false);
+              if (isMobile) setOpenMobile(true);
             }}
             items={sections.map(({ name, icon: Icon }) => ({
               label: `${name} section`,
@@ -152,9 +182,11 @@ export default function InventoryShell() {
       <AppShellInset className="shell-content-frame inset">
         <header className="shell-header border-b">
           <HeaderSwitchers initialApp="Inventory" />
-          <div className="hidden w-80 lg:block">
-            <SearchPalette onSelect={setActive} />
-          </div>
+          {!isMobile && (
+            <div className="min-w-0 flex-1 md:max-w-48 lg:max-w-80">
+              <SearchPalette routes={searchRoutes} onSelect={selectSearchPage} />
+            </div>
+          )}
           <div className="flex items-center gap-1">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -177,13 +209,19 @@ export default function InventoryShell() {
           </div>
         </header>
         <div className="flex min-h-0 flex-1">
-          {!hidden && (
+          {(isMobile || !hidden) && (
             <ReuiSidebar
-              collapsible="none"
-              className="shell-secondary !w-[200px] max-md:hidden"
+              width={200}
+              collapsible={isMobile ? "offcanvas" : "none"}
+              className="shell-secondary !w-[200px]"
               aria-label={`${current.name} navigation`}
+              mobileTitle={`${current.name} navigation`}
+              mobileDescription="Browse pages in this section."
+              mobileClassName="reui-reference pt-10"
+              mobileWidth="min(18rem, 90vw)"
             >
-              <div className="shell-scroll">
+              {isMobile && <p className="border-b px-3 pb-3 font-medium">{current.name}</p>}
+              <div className="shell-scroll min-h-0 flex-1 overflow-y-auto">
                 {current.groups.map((group) => (
                   <section className="border-b px-2 py-3 last:border-b-0" key={group.title}>
                     <p className="mb-1.5 px-1 text-[9px] uppercase text-muted-foreground">
@@ -192,11 +230,8 @@ export default function InventoryShell() {
                     <SidebarNavigation
                       className="inventory-section-navigation"
                       collapsed={false}
-                      active={active}
-                      onSelect={(item) => {
-                        setActive(item);
-                        if (window.innerWidth < 768) setHidden(true);
-                      }}
+                      active={page}
+                      onSelect={(item) => setSelection({ section, page: item })}
                       items={group.items.map((label) => ({
                         label,
                         icon: <Box className="size-3.5" />,
@@ -261,14 +296,16 @@ export default function InventoryShell() {
                   </div>
                 </div>
               )}
-              <CollapseHandle
-                label="inner sidebar"
-                collapsed={hidden}
-                onToggle={() => setHidden(true)}
-              />
+              {!isMobile && (
+                <CollapseHandle
+                  label="inner sidebar"
+                  collapsed={false}
+                  onToggle={() => setHidden(true)}
+                />
+              )}
             </ReuiSidebar>
           )}
-          {hidden && (
+          {!isMobile && hidden && (
             <Button
               variant="ghost"
               size="icon-sm"
@@ -279,7 +316,26 @@ export default function InventoryShell() {
               <ChevronDown />
             </Button>
           )}
-          <PlaceholderCanvas rows={2} solid className="inventory-canvas" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center gap-2 px-3 pt-3 md:px-4">
+              {isMobile && (
+                <SidebarTrigger
+                  aria-label="Open section navigation"
+                  className="shrink-0"
+                  onClick={(event) => {
+                    triggerRef.current = event.currentTarget;
+                  }}
+                />
+              )}
+              <h1 className="min-w-0 flex-1 text-base font-semibold [overflow-wrap:anywhere]">
+                {page}
+              </h1>
+              {isMobile && (
+                <SearchPalette iconOnly routes={searchRoutes} onSelect={selectSearchPage} />
+              )}
+            </div>
+            <PlaceholderCanvas rows={2} solid />
+          </div>
         </div>
       </AppShellInset>
       <CreateItemDialog
