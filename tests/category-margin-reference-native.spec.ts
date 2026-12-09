@@ -287,6 +287,62 @@ for (const primitive of ["radix", "base"] as const) {
     await page.screenshot({ path: info.outputPath("category-native-drill-return.png") });
   });
 
+  test(`Advanced24 ${primitive}: a mobile drill reveals the new scope and keeps keyboard focus`, async ({
+    page,
+    baseURL,
+  }) => {
+    const root = await open(page, baseURL, primitive, 390);
+    const path = root.getByRole("navigation", { name: "Margin drill path" });
+    const current = path.locator('[aria-current="page"]');
+    const viewport = root
+      .locator('[data-slot="data-grid-scroll-area"] [data-slot="scroll-area-viewport"]')
+      .first();
+    await expect(current).toHaveText("Home");
+    await nativeHorizontalScroll(page, root);
+    const actions = root.getByRole("button", { name: "Actions for Table linen", exact: true });
+    await expect(actions).toBeInViewport();
+    await actions.press("Enter");
+    await page
+      .getByRole("menuitem", { name: "Drill into Table linen", exact: true })
+      .press("Enter");
+    await expect(page.getByRole("menu")).toBeHidden();
+    await expect(current).toHaveText("Table linen");
+    await expect
+      .poll(() =>
+        viewport.evaluate((node) => {
+          const focused = document.activeElement;
+          return {
+            scrollLeft: node.scrollLeft,
+            focus:
+              focused ===
+              node.querySelector('[aria-label="Margin drill path"] [aria-current="page"]')
+                ? "current scope"
+                : focused?.getAttribute("aria-label") || focused?.tagName,
+          };
+        }),
+      )
+      .toEqual({ scrollLeft: 0, focus: "current scope" });
+    await expect(current).toBeInViewport();
+
+    await path
+      .getByRole("button", { name: "Back up from Table linen to Home", exact: true })
+      .press("Enter");
+    await expect(current).toHaveText("Home");
+    await expect(current).toBeFocused();
+    await root
+      .getByRole("button", { name: "Back up from Home to All departments", exact: true })
+      .press("Enter");
+    await expect(current).toHaveText("All departments");
+    await expect(current).toBeFocused();
+
+    await root.getByRole("table").getByRole("button", { name: "Home", exact: true }).press("Enter");
+    await expect(current).toHaveText("Home");
+    await expect(current).toBeFocused();
+    await expect(
+      root.getByRole("table").getByRole("button", { name: "Table linen", exact: true }),
+    ).toBeInViewport();
+  });
+
   test(`Advanced24 ${primitive}: Drivers keeps the real scope and returns to twelve Months columns`, async ({
     page,
     baseURL,

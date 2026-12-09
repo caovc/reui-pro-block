@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -125,6 +125,11 @@ const filters: FilterField[] = [
 const signed = (value: number | null) =>
   value === null ? "—" : `${value > 0 ? "+" : ""}${value} bp`;
 
+function revealCategoryScope(path: HTMLElement | null) {
+  path?.closest('[data-slot="scroll-area-viewport"]')?.scrollTo({ left: 0, top: 0 });
+  path?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({ preventScroll: true });
+}
+
 function CategoryMarginPinnedActions({
   table,
   mobile,
@@ -165,6 +170,14 @@ export default function CategoryMargin() {
   const [removing, setRemoving] = useState<MerchLine | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const drillPath = useRef<HTMLElement>(null);
+  const scopeChanged = useRef(false);
+  const menuDrill = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!scopeChanged.current) return;
+    scopeChanged.current = false;
+    revealCategoryScope(drillPath.current);
+  }, [department, lineId]);
   const months =
     window === "prior12"
       ? reviewMonths.slice(0, 12)
@@ -238,15 +251,19 @@ export default function CategoryMargin() {
       month: selectedMonth,
     });
   }
-  function drill(row: CategoryRow) {
-    setDepartment(row.department);
-    setLineId(row.line?.id ?? null);
+  function changeScope(nextDepartment: MerchLine["department"] | null, nextLine: string | null) {
     setExpanded({});
+    if (nextDepartment === department && nextLine === lineId) return false;
+    scopeChanged.current = true;
+    setDepartment(nextDepartment);
+    setLineId(nextLine);
+    return true;
+  }
+  function drill(row: CategoryRow) {
+    return changeScope(row.department, row.line?.id ?? null);
   }
   function goUp() {
-    setExpanded({});
-    if (lineId) setLineId(null);
-    else setDepartment(null);
+    changeScope(lineId ? department : null, null);
   }
   const scopeLabel = currentLine?.name ?? department ?? "All departments";
   const parentLabel = lineId ? department : department ? "All departments" : null;
@@ -444,7 +461,11 @@ export default function CategoryMargin() {
       hideable: false,
       render: (row) =>
         row.scope ? null : (
-          <DropdownMenu>
+          <DropdownMenu
+            onOpenChange={(open) => {
+              if (open) menuDrill.current = null;
+            }}
+          >
             <DropdownMenuTrigger asChild>
               <Button
                 size="icon-xs"
@@ -463,7 +484,16 @@ export default function CategoryMargin() {
                 <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              onCloseAutoFocus={(event) => {
+                if (menuDrill.current !== row.id) return;
+                menuDrill.current = null;
+                // The drill changed the visible scope, so keep focus on its current path.
+                event.preventDefault();
+                revealCategoryScope(drillPath.current);
+              }}
+            >
               <DropdownMenuItem
                 onSelect={() => {
                   setDetails({
@@ -475,7 +505,11 @@ export default function CategoryMargin() {
               >
                 Inspect drivers
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => drill(row)}>
+              <DropdownMenuItem
+                onSelect={() => {
+                  if (drill(row)) menuDrill.current = row.id;
+                }}
+              >
                 Drill into {row.label}
               </DropdownMenuItem>
               {row.line && (
@@ -570,7 +604,11 @@ export default function CategoryMargin() {
               month={month}
               mode={mode}
             >
-              <nav className="merch-drill merch-category-drill" aria-label="Margin drill path">
+              <nav
+                ref={drillPath}
+                className="merch-drill merch-category-drill"
+                aria-label="Margin drill path"
+              >
                 {(lineId || (department && !filtered.length)) && (
                   <Button size="icon-xs" variant="ghost" aria-label={backLabel} onClick={goUp}>
                     <ArrowUp />
@@ -581,11 +619,7 @@ export default function CategoryMargin() {
                   variant="ghost"
                   className="h-auto min-h-5 px-1 py-0.5 text-[0.6875rem] font-normal normal-case tracking-normal leading-4"
                   aria-current={!department && !lineId ? "page" : undefined}
-                  onClick={() => {
-                    setDepartment(null);
-                    setLineId(null);
-                    setExpanded({});
-                  }}
+                  onClick={() => changeScope(null, null)}
                 >
                   All departments
                 </Button>
@@ -597,7 +631,7 @@ export default function CategoryMargin() {
                       variant="ghost"
                       className="h-auto min-h-5 px-1 py-0.5 text-[0.6875rem] font-normal normal-case tracking-normal leading-4"
                       aria-current={!lineId ? "page" : undefined}
-                      onClick={() => setLineId(null)}
+                      onClick={() => changeScope(department, null)}
                     >
                       {department}
                     </Button>
@@ -606,7 +640,9 @@ export default function CategoryMargin() {
                 {currentLine && (
                   <>
                     <ChevronRight aria-hidden="true" />
-                    <span aria-current="page">{currentLine.name}</span>
+                    <span aria-current="page" tabIndex={-1}>
+                      {currentLine.name}
+                    </span>
                   </>
                 )}
               </nav>
