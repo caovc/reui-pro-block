@@ -8,7 +8,7 @@ import {
 } from "@/components/reui/kanban";
 import { Badge } from "@/components/reui/badge";
 import { Clock, Plus } from "lucide-react";
-import type { MouseEventHandler } from "react";
+import type { MouseEvent } from "react";
 import { Avatar, Button } from "./shared";
 import type { PulseTicket, PulseTicketColumns } from "./pulse-ticket-model";
 
@@ -22,7 +22,7 @@ export function PulseBoard({
   columns: PulseTicketColumns;
   onColumnsChange: (columns: PulseTicketColumns) => void;
   onOpen: (ticket: PulseTicket, opener: HTMLButtonElement) => void;
-  onCreate: MouseEventHandler<HTMLButtonElement>;
+  onCreate: (event: MouseEvent<HTMLButtonElement>, stage: string) => void;
 }) {
   return (
     <Kanban value={columns} onValueChange={onColumnsChange} getItemValue={(ticket) => ticket.id}>
@@ -81,7 +81,12 @@ export function PulseBoard({
                 </KanbanItem>
               ))}
             </KanbanColumnContent>
-            <Button variant="ghost" className="ct-add-ticket" onClick={onCreate}>
+            <Button
+              variant="ghost"
+              className="ct-add-ticket"
+              aria-label={`Add ticket to ${stage}`}
+              onClick={(event) => onCreate(event, stage)}
+            >
               <Plus />
               Add ticket
             </Button>

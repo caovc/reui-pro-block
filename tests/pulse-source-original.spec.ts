@@ -54,13 +54,13 @@ const selectedPaths = [
 ] as const;
 const frozenHashes: Readonly<Record<string, string>> = {
   "src/templates/collaboration/pulse.tsx":
-    "ead55564ce35d5d25e078480a8fbc2e8238ef00ec06831a681d92839b35092ba",
+    "21620ffc74c26d4a958166db50c8d8a0873178a65f47b4dd49db5c34a83709bf",
   "src/templates/collaboration/pulse-board.tsx":
-    "7a40fbffe45f51eaa2a904af760c9a7c104fba9764028774c2a338f8b7075cbe",
+    "37f56a24e22f924e0785f682916cc8323ee4398265063a37c8d9ef57de7bb54c",
   "src/templates/collaboration/shared.tsx":
     "21f8697ff27183b734f2a98e0d818cd82c6b507c1666cd28dc4e41912a36ded4",
   "src/templates/collaboration/pulse-ticket-model.ts":
-    "8cf66bdf88091ffc5ea3bfbe694d42a97d8e6399c22d54d8f21375b224277da3",
+    "dcd4c80cbece81b8f8298cc738541dfe8be32b0cf098c48b539d32c6a74d4d60",
   "src/templates/collaboration/pulse-ticket-data.ts":
     "c5aa1a7f71d73345b3c78ab6b6e97ad56308555cd786d22d3bd15069de10e1e1",
   "src/templates/collaboration/pulse-ticket-create.tsx":

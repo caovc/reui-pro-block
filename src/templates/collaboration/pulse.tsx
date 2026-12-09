@@ -30,7 +30,7 @@ import { PulseCreateTicketFields } from "./pulse-ticket-create";
 import { PulseTicketDetail, PulseTicketDetailHeader } from "./pulse-ticket-detail";
 import "./pulse-ticket-overlay.css";
 import { ReferenceGrid } from "./reference-grid";
-import { useEffect, useMemo, useRef, useState, type MouseEventHandler } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   Plus,
   CheckCircle,
@@ -127,6 +127,7 @@ export default function Pulse() {
   const [selectedTickets, setSelectedTickets] = useState<string[]>([]);
   const [visibleColumns, setVisibleColumns] = useState<Record<string, boolean>>({});
   const [create, setCreate] = useState(false);
+  const [newTicketStage, setNewTicketStage] = useState("New");
   const [selected, setSelected] = useState<TicketRecord | null>(null);
   const [editing, setEditing] = useState<TicketRecord | null>(null);
   const ticketSheetOpener = useRef<(() => HTMLButtonElement | undefined) | null>(null);
@@ -184,11 +185,12 @@ export default function Pulse() {
     setSelected(ticket);
   }
 
-  const openNewTicket: MouseEventHandler<HTMLButtonElement> = (event) => {
+  function openNewTicket(event: MouseEvent<HTMLButtonElement>, stage = "New") {
     const opener = event.currentTarget;
     ticketSheetOpener.current = () => opener;
+    setNewTicketStage(stage);
     setCreate(true);
-  };
+  }
 
   function restoreTicketFocus(event: Event) {
     const opener = ticketSheetOpener.current?.();
@@ -841,7 +843,7 @@ export default function Pulse() {
                 (current) =>
                   savePulseTicket(
                     current,
-                    createPulseBoardTicket(current, values),
+                    createPulseBoardTicket(current, values, newTicketStage),
                     undefined,
                     false,
                   ).tickets,

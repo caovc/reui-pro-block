@@ -174,10 +174,11 @@ export function resolvePulseTickets(tickets: readonly PulseTicket[], ids: readon
   );
 }
 
-/** New Board records use the observed New lane; IDs come from current canonical facts. */
+/** A Board ticket starts in its initiating lane, with New as the global default. */
 export function createPulseBoardTicket(
   current: readonly PulseTicket[],
   values: Pick<PulseTicket, "subject" | "requester" | "customer" | "queue" | "priority" | "agent">,
+  stage = "New",
 ): PulseTicket {
   const number =
     Math.max(
@@ -191,10 +192,10 @@ export function createPulseBoardTicket(
     id: `TCK-${number}`,
     ...values,
     email: "",
-    stage: "New",
+    stage,
     due: "Today",
     value: "—",
-    sla: "On Time",
+    sla: stage === "SLA Risk" ? "At Risk" : "On Time",
     escalation: false,
   };
 }
