@@ -49,6 +49,8 @@ const sections = [
   ["Notifications", Bell],
 ] as const;
 const panelRoutes = sections.map(([name]) => name);
+const calendarNames = Object.keys(calendarColors);
+const calendarPalette = Object.values(calendarColors);
 
 const agenda = [
   ["Today", "Morning Standup", "9:00 AM to 9:15 AM", "Meeting", "Zoom · Room A", 3],
@@ -179,7 +181,7 @@ function SchedulePanel({
                     <span className="flex items-center gap-1.5">
                       <span
                         className="size-1.5 rounded-full"
-                        style={{ background: calendarColors[i % 5] }}
+                        style={{ background: calendarPalette[i % calendarPalette.length] }}
                       />
                       <span className="min-w-0 flex-1 truncate text-xs font-medium">
                         {event[1]}
@@ -339,11 +341,14 @@ export default function CalendarHub() {
   const [hidden, setHidden] = useState(false);
   const [period, setPeriod] = useState(5);
   const [view, setView] = useState("Week");
-  const [enabled, setEnabled] = useState(["Work", "Personal", "Meetings", "Family", "Birthdays"]);
+  const [enabled, setEnabled] = useState(() => [...calendarNames]);
   const [events, setEvents] = useState<ScheduleEvent[]>([]);
   const [contacts, setContacts] = useState(() =>
     initialContacts.map((contact, id) => ({ ...contact, id })),
   );
+  const activeDots = [...calendarNames, ...enabled.filter((name) => !calendarNames.includes(name))]
+    .map((name, index) => ({ name, color: calendarPalette[index % calendarPalette.length] }))
+    .filter(({ name }) => enabled.includes(name));
   const periodDate = new Date(2026, period, 10);
   const month = periodDate.toLocaleDateString("en-US", {
     month: "long",
@@ -397,7 +402,7 @@ export default function CalendarHub() {
               month={period}
               day={10}
               showTitle
-              onToggleCalendars={setEnabled}
+              calendarSelection={{ enabled, onChange: setEnabled }}
               addedEvents={{ items: events, onCreate: addEvent }}
             />
           ) : panel === "Schedule" ? (
@@ -424,12 +429,20 @@ export default function CalendarHub() {
               </Button>
             )}
             <h1 className="text-lg font-semibold">{month}</h1>
-            <span className="flex [&>*+*]:-ml-1">
-              {enabled.map((name, i) => (
+            <span
+              className="flex [&>*+*]:-ml-1"
+              role="img"
+              aria-label={
+                activeDots.length
+                  ? `${activeDots.map(({ name }) => name).join(", ")} enabled`
+                  : "No calendars enabled"
+              }
+            >
+              {activeDots.map(({ name, color }) => (
                 <span
                   key={name}
                   className="size-2.5 rounded-full border border-background"
-                  style={{ background: calendarColors[i % 5] }}
+                  style={{ background: color }}
                 />
               ))}
             </span>

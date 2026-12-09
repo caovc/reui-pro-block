@@ -68,6 +68,45 @@ async function createEvent(page: Page, trigger: Locator, name: string, date?: st
 
 for (const primitive of ["radix", "base"]) {
   for (const width of [390, 1440]) {
+    test(`Calendar Hub ${primitive} ${width} keeps calendar selection through panel and period changes`, async ({
+      page,
+    }) => {
+      const hub = await openHub(page, primitive, width, width === 390 ? "sera" : "nova");
+      const rail = hub.locator(".shell-icon-rail");
+      const panel = hub.locator(".shell-secondary");
+      const work = panel.getByRole("checkbox", { name: "Toggle Work", exact: true });
+      const dots = hub.locator(".shell-header > div:first-child > span > span");
+      const calendarColors = () =>
+        dots.evaluateAll((items) => items.map((dot) => getComputedStyle(dot).backgroundColor));
+      const initialColors = await calendarColors();
+      expect(initialColors).toHaveLength(5);
+
+      await expect(work).toBeChecked();
+      await work.click();
+      await expect(work).not.toBeChecked();
+      await expect(dots).toHaveCount(4);
+
+      await rail.getByRole("button", { name: "Schedule", exact: true }).click();
+      await expect(panel.getByRole("heading", { name: "Schedule", exact: true })).toBeVisible();
+      await rail.getByRole("button", { name: "Calendars", exact: true }).click();
+      await expect(work).not.toBeChecked();
+
+      if (width === 1440) {
+        await hub.getByRole("button", { name: "Next period", exact: true }).click();
+        await expect(hub.getByRole("heading", { name: "July 2026", exact: true })).toBeVisible();
+        await expect(work).not.toBeChecked();
+        await expect(
+          hub.getByRole("img", { name: "Personal, Meetings, Family, Birthdays enabled" }),
+        ).toBeVisible();
+        expect(await calendarColors()).toEqual(initialColors.slice(1));
+      }
+
+      await work.click();
+      await expect(work).toBeChecked();
+      await expect(dots).toHaveCount(5);
+      if (width === 1440) expect(await calendarColors()).toEqual(initialColors);
+    });
+
     test(`Calendar Hub ${primitive} ${width} search opens the real panel and returns focus`, async ({
       page,
     }) => {

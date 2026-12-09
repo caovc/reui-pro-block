@@ -17,13 +17,15 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button, Badge, Face, Separator, toast } from "./chrome";
-export const calendarColors = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-];
+export const calendarColors: Readonly<Record<string, string>> = {
+  Work: "var(--chart-1)",
+  Personal: "var(--chart-2)",
+  Meetings: "var(--chart-3)",
+  Family: "var(--chart-4)",
+  Birthdays: "var(--chart-5)",
+};
+const calendarNames = Object.keys(calendarColors);
+const calendarPalette = Object.values(calendarColors);
 export const calendarDemoDate = "2026-06-10";
 export type CalendarEventDraft = { name: string; date: string; time: string };
 
@@ -106,7 +108,7 @@ export function CalendarContext({
   month = 1,
   day = 24,
   showTitle = false,
-  onToggleCalendars,
+  calendarSelection,
   variant,
   onShowAll,
   addedEvents,
@@ -114,7 +116,7 @@ export function CalendarContext({
   month?: number;
   day?: number;
   showTitle?: boolean;
-  onToggleCalendars?: (enabled: string[]) => void;
+  calendarSelection?: { enabled: readonly string[]; onChange: (enabled: string[]) => void };
   /** Tempo consumes this existing Pro composition; other shell defaults stay intact. */
   variant?: "tempo";
   onShowAll?: () => void;
@@ -128,7 +130,9 @@ export function CalendarContext({
       : ["nick@company.io", "nick@gmail.com"],
   );
   const [open, setOpen] = useState(() => [tempo ? "nick@bricklane.example" : "nick@company.io"]);
-  const [enabled, setEnabled] = useState(["Work", "Personal", "Meetings", "Family", "Birthdays"]);
+  const [localEnabled, setLocalEnabled] = useState(() => [...calendarNames]);
+  const enabled = calendarSelection?.enabled ?? localEnabled;
+  const setEnabled = calendarSelection?.onChange ?? setLocalEnabled;
   const [localEvents, setLocalEvents] = useState<{ name: string; time: string; date?: string }[]>([
     { name: "Weekly Team Standup", time: "9:00 AM to 9:30 AM" },
     {
@@ -154,7 +158,8 @@ export function CalendarContext({
             size="icon-sm"
             aria-label="Add calendar"
             onClick={() => {
-              const name = `Calendar ${enabled.length + 1}`;
+              const addedCount = enabled.filter((name) => !calendarNames.includes(name)).length;
+              const name = `Calendar ${calendarNames.length + addedCount + 1}`;
               setEnabled([...enabled, name]);
               toast.success(`${name} created`);
             }}
@@ -235,7 +240,7 @@ export function CalendarContext({
                           : "mt-1 flex flex-col gap-3 px-3 py-2"
                       }
                     >
-                      {(i === 0 ? ["Work", "Personal", "Meetings"] : ["Family", "Birthdays"]).map(
+                      {(i === 0 ? calendarNames.slice(0, 3) : calendarNames.slice(3)).map(
                         (name, j) => (
                           <div className="flex items-center gap-2" key={name}>
                             <span
@@ -252,20 +257,18 @@ export function CalendarContext({
                                         "var(--color-emerald-500)",
                                         "var(--color-violet-500)",
                                       ][j]
-                                    : calendarColors[i * 3 + j],
+                                    : calendarColors[name],
                               }}
                             />
                             <Checkbox
                               id={`calendar-${email}-${name}`}
                               aria-label={`Toggle ${name}`}
                               checked={enabled.includes(name)}
-                              onCheckedChange={(v) => {
-                                const next = v
-                                  ? [...enabled, name]
-                                  : enabled.filter((n) => n !== name);
-                                setEnabled(next);
-                                onToggleCalendars?.(next);
-                              }}
+                              onCheckedChange={(v) =>
+                                setEnabled(
+                                  v ? [...enabled, name] : enabled.filter((n) => n !== name),
+                                )
+                              }
                             />
                             <label
                               className="cursor-pointer text-xs"
@@ -351,7 +354,7 @@ export function CalendarContext({
                           "var(--color-violet-500)",
                           "var(--color-orange-500)",
                         ][i % 3]
-                      : calendarColors[(i * 2) % 5],
+                      : calendarPalette[(i * 2) % calendarPalette.length],
                   }}
                 />
                 <span className="min-w-0 flex-1">
