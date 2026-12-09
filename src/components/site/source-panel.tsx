@@ -116,6 +116,7 @@ export function SourcePanel({
               </Tabs>
             </div>
             <CodeBlockCopyButton
+              key={command}
               labels={{ copy: "Copy installation commands", copied: "Copied" }}
               onCopyError={() => toast.error("Could not copy installation commands")}
             />

@@ -98,3 +98,56 @@ test("a synchronized theme change clears the old CSS copy acknowledgement and ex
   expect(await readFile((await (await pending).path())!, "utf8")).toBe(currentCSS);
   await controls.close();
 });
+
+for (const primitive of ["radix", "base"] as const) {
+  for (const [surface, style, width] of [
+    ["drawer", "sera", 390],
+    ["tab", "nova", 1440],
+  ] as const) {
+    test(`${primitive} installation commands clear copy feedback when switching managers in the ${surface}`, async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize({ width, height: 844 });
+      const entry = primitive === "base" ? "./base/" : "./";
+      const preset = new URLSearchParams({ preset: JSON.stringify({ primitive, style }) });
+      await page.goto(`${entry}#/block/application/auth/auth-20?${preset}`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
+
+      const opener =
+        surface === "drawer"
+          ? page.getByRole("button", { name: "View code", exact: true })
+          : page.getByRole("tab", { name: "Code", exact: true });
+      await opener.click();
+      const panel =
+        surface === "drawer"
+          ? page.getByRole("dialog")
+          : page.getByRole("tabpanel", { name: "Code", exact: true });
+      const install = panel.getByRole("region", { name: "Installation", exact: true });
+      const copy = install.locator('[data-slot="code-block-copy"]');
+      const npm = install.getByRole("tab", { name: "npm", exact: true });
+      const visibleLines = install.locator('[data-slot="code-block-line-content"]');
+      const visibleCommands = async () => (await visibleLines.allTextContents()).join("\n");
+      const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+
+      await expect.poll(visibleCommands).toBe("pnpm install\npnpm run dev");
+      await expect(npm).toBeVisible();
+      await copy.click();
+      await expect(copy).toHaveAccessibleName("Copied");
+      expect(await clipboard()).toBe("pnpm install\npnpm run dev");
+
+      await npm.click();
+      await expect(npm).toHaveAttribute("aria-selected", "true");
+      // Inspect the immediate label so a delayed reset cannot hide stale feedback.
+      expect(await copy.getAttribute("aria-label")).toBe("Copy installation commands");
+      await expect(npm).toBeFocused();
+      expect(await clipboard()).toBe("pnpm install\npnpm run dev");
+      await expect.poll(visibleCommands).toBe("npm install\nnpm run dev");
+      await copy.click();
+      await expect(copy).toHaveAccessibleName("Copied");
+      expect(await clipboard()).toBe("npm install\nnpm run dev");
+    });
+  }
+}
