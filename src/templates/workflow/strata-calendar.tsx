@@ -687,6 +687,7 @@ function CalendarPage({
           setPanel({ kind: "event", id: occurrence.eventId });
         }}
         onSlotClick={(slot, event) => openNew(slot, event.currentTarget as HTMLElement)}
+        onSelectSlot={({ start, ...slot }) => openNew({ ...slot, date: start })}
         renderEvent={renderEvent}
         renderDayHeader={calendarDayHeader}
         classNames={{ event: "strata-calendar-event", title: "strata-calendar-title" }}

@@ -6,6 +6,16 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## December 9 review
+
+- Pulse board actions now create tickets in the selected lane. The free ReUI Kanban and ticket sheet keep the initiating button as the focus target. Tickets started at SLA Risk carry the matching At Risk state into the detail view. The global New ticket action still starts in New.
+- Calendar Contacts Hub retains enabled calendars when switching panels or periods in the current preview. The calendar checkboxes and header dots use the same selection, with each calendar retaining its own color.
+- After a mobile Category Margin drill, the existing ReUI Data Grid scrolls the current category path into view and focuses it. The old build stayed at a horizontal offset of 900px after drilling through a row action.
+- Signal Accounts can add a company to the current workspace session. The form uses local owner and profile choices, checks domains, and connects new records to company search, handover and CSV export. [Public Accounts](https://signal-analytics.reui.io/accounts)
+- Dragging an empty time range in Strata opens the existing event form with the native ReUI calendar's start and end values. The anonymous Calendar demo shows the same range-to-form behavior. [Public Calendar](https://strata-observability.reui.io/calendar)
+- Switching package managers clears the installation command copy acknowledgment immediately. Real clipboard checks cover the drawer and inline Code tab on both foundations.
+- Six workflows reproduced on the deployed `8bc25ff` build. All 22 focused regression cases passed on the dual-foundation production candidate.
+
 ## December 8 follow-up
 
 - On the earlier Pulse build, the 28px mobile sidebar button covered the Knowledge Base breadcrumb icon at 320px, 390px and 540px in Sera on both libraries. The existing ReUI trigger now participates in normal header layout, as it already did from 541px.
