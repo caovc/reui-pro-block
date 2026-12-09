@@ -4,6 +4,7 @@ import {
   accountHandover,
   campaignStatus,
   canLinkSignal,
+  createSignalCompany,
   initialAccounts,
   initialGoals,
   initialSignalEdges,
@@ -39,6 +40,53 @@ test("account CSV preserves commas, quotes and newlines in current labels", () =
     signalAccountsCsv([{ name: 'North, "Studio"', ownerName: "Avi\nSingh", open: 3 }]),
     'Company,Owner,Open requests\r\n"North, ""Studio""","Avi\nSingh",3',
   );
+});
+
+test("company creation normalizes its domain and adds a new owner ledger entry", () => {
+  const draft = {
+    name: " Alpine Labs ",
+    domain: " ALPINE-LABS.TEST. ",
+    owner: "avi",
+    industry: "Education",
+    headquarters: "Lisbon, Portugal",
+    employees: 51,
+    funding: "Series A",
+    status: "Active",
+  };
+  const created = createSignalCompany(initialAccounts, draft);
+  assert.deepEqual(created, {
+    ok: true,
+    account: {
+      id: "company:alpine-labs.test",
+      name: "Alpine Labs",
+      owner: "avi",
+      open: 0,
+      company: {
+        domain: "alpine-labs.test",
+        industry: "Education",
+        headquarters: "Lisbon, Portugal",
+        employees: 51,
+        funding: "Series A",
+        status: "Active",
+      },
+    },
+  });
+  assert.equal(
+    createSignalCompany([...initialAccounts, created.account], { ...draft, name: "Another name" })
+      .field,
+    "domain",
+  );
+  for (const [field, value] of [
+    ["name", "   "],
+    ["domain", "https://alpine-labs.test"],
+    ["domain", "bad..test"],
+    ["employees", -1],
+    ["employees", 1.5],
+    ["employees", null],
+  ]) {
+    assert.equal(createSignalCompany(initialAccounts, { ...draft, [field]: value }).field, field);
+  }
+  assert.equal(initialAccounts.length, 4);
 });
 
 test("a source outage changes only the campaigns using that source", () => {

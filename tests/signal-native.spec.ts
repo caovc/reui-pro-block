@@ -197,6 +197,102 @@ for (const primitive of primitives) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
+  for (const width of [320, 1440]) {
+    test(`Signal ${primitive} ${width}: adds a company to the current account roster`, async ({
+      page,
+    }) => {
+      const style = width === 320 ? "sera" : "nova";
+      await page.setViewportSize({ width, height: width === 320 ? 844 : 960 });
+      const preset = new URLSearchParams({
+        preset: JSON.stringify({ primitive, style, mode: "light" }),
+      });
+      await open(page, primitive, `/accounts?${preset}`);
+      await expect(page.locator("html")).toHaveAttribute("data-ui-style", style);
+      const signal = withinSignal(page);
+      const addCompany = signal.getByRole("button", { name: "Add Company", exact: true });
+      await expect(addCompany).toBeVisible();
+      const query = signal.getByRole("searchbox", { name: "Search companies" });
+      const companies = signal.getByRole("list", { name: "Company accounts" });
+      await query.fill(" ALPINE-LABS.TEST ");
+      await expect(companies.getByRole("listitem")).toHaveCount(0);
+      await addCompany.click();
+      const dialog = page.getByRole("dialog", { name: "Add Company", exact: true });
+      await expect(dialog).toBeVisible();
+      const name = dialog.getByRole("textbox", { name: "Company Name", exact: true });
+      const domain = dialog.getByRole("textbox", { name: "Domain", exact: true });
+      const submit = dialog.getByRole("button", { name: "Add Company", exact: true });
+      await name.fill("Discarded Company");
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(addCompany).toBeFocused();
+      await addCompany.press("Enter");
+      await expect(name).toHaveValue("");
+
+      await submit.click();
+      await expect(dialog.getByRole("alert")).toHaveText("Enter a company name.");
+      await expect(name).toBeFocused();
+      await name.fill("  Alpine Labs  ");
+      await domain.fill("https://alpine-labs.test");
+      await submit.click();
+      await expect(dialog.getByRole("alert")).toContainText("Enter a domain");
+      await expect(domain).toBeFocused();
+      await domain.fill(" ALPINE-LABS.TEST ");
+
+      for (const [label, value] of [
+        ["Industry", "Education"],
+        ["Headquarters", "Lisbon, Portugal"],
+        ["Funding", "Series A"],
+        ["Owner", "Avi Singh"],
+        ["Status", "Active"],
+      ]) {
+        const field = dialog.getByRole("combobox", { name: label, exact: true });
+        await field.click();
+        await page.getByRole("option", { name: value, exact: true }).click();
+        await expect(field).toHaveText(value);
+      }
+      const employees = dialog.getByRole("textbox", { name: "Employees", exact: true });
+      await expect(employees).toHaveValue("50");
+      await dialog.getByRole("button", { name: "Increase employees" }).click();
+      await expect(employees).toHaveValue("51");
+      await submit.click();
+      await expect(dialog).toBeHidden();
+      await expect(addCompany).toBeFocused();
+
+      const company = companies.getByRole("listitem");
+      await expect(company).toHaveCount(1);
+      await expect(company).toContainText("Alpine Labs");
+      await expect(company).toContainText("Avi Singh · 0 open requests");
+      await expect(company).toContainText("alpine-labs.test · Education");
+      await expect(company).toContainText("Lisbon, Portugal · 51 employees · Series A");
+      await expect(company.getByText("Active", { exact: true })).toBeVisible();
+
+      await signal.getByRole("link", { name: "Overview", exact: true }).click();
+      await expect(signal.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+      await page.goBack();
+      await expect.poll(() => new URL(page.url()).hash).toBe(`${demo}/accounts?${preset}`);
+      await expect(query).toHaveValue(" ALPINE-LABS.TEST ");
+      await company.getByRole("button", { name: "Hand over Alpine Labs" }).click();
+      await expect(page.getByRole("dialog")).toContainText("Lea Chen has the lowest open workload");
+      await page.getByRole("button", { name: "Confirm handover" }).click();
+      await expect(company).toContainText("Lea Chen · 0 open requests");
+      expect((await download(page, "Export accounts CSV")).toString()).toBe(
+        'Company,Owner,Open requests\r\n"Alpine Labs","Lea Chen",0',
+      );
+
+      await addCompany.click();
+      await name.fill("Duplicate domain");
+      await domain.fill("ALPINE-LABS.TEST.");
+      await submit.click();
+      await expect(dialog.getByRole("alert")).toHaveText("This company domain is already listed.");
+      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(company).toHaveCount(1);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBe(width);
+    });
+  }
+
   test(`Signal ${primitive}: metric links restore the perspective and retain the preset`, async ({
     page,
   }) => {
@@ -352,6 +448,12 @@ for (const primitive of primitives) {
     expect(strFromU8(files[northStarPath])).toBe(northStarSource);
     const accountsPath = "src/templates/workflow/signal-accounts.tsx";
     expect(strFromU8(files[accountsPath])).toBe(await readFile(accountsPath, "utf8"));
+    for (const dependency of [
+      "src/templates/workflow/signal-model.ts",
+      "src/components/reui/number-field.tsx",
+    ]) {
+      expect(strFromU8(files[dependency])).toBe(await readFile(dependency, "utf8"));
+    }
     expect(files["src/templates/workflow/signal-roadmap.tsx"]).toBeTruthy();
     expect(files["src/components/reui/REUI-LICENSE.txt"]).toBeTruthy();
     expect(JSON.parse(strFromU8(files["components.json"])).style).toMatch(

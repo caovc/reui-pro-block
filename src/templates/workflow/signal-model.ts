@@ -206,12 +206,72 @@ export const initialTeam = [
   { id: "lea", name: "Lea Chen", role: "Analyst" },
 ];
 
-export const initialAccounts = [
+type SignalCompanyProfile = {
+  domain: string;
+  industry: string;
+  headquarters: string;
+  employees: number;
+  funding: string;
+  status: string;
+};
+
+export type SignalCompanyDraft = Omit<SignalCompanyProfile, "employees"> & {
+  name: string;
+  owner: string;
+  employees: number | null;
+};
+
+export type SignalAccount = {
+  id: string;
+  name: string;
+  owner: string;
+  open: number;
+  company?: SignalCompanyProfile;
+};
+
+export const initialAccounts: SignalAccount[] = [
   { id: "north", name: "Northstar Goods", owner: "rina", open: 5 },
   { id: "harbor", name: "Harbor Studio", owner: "rina", open: 3 },
   { id: "path", name: "Pathline Labs", owner: "avi", open: 6 },
   { id: "birch", name: "Birch Research", owner: "lea", open: 1 },
 ];
+
+export function createSignalCompany(accounts: readonly SignalAccount[], draft: SignalCompanyDraft) {
+  const name = draft.name.trim();
+  if (!name) return { ok: false, field: "name", error: "Enter a company name." } as const;
+
+  const domain = draft.domain.trim().toLowerCase().replace(/\.$/, "");
+  const labels = domain.split(".");
+  if (
+    domain.length > 253 ||
+    labels.length < 2 ||
+    !/[a-z]/.test(labels.at(-1) ?? "") ||
+    labels.some((label) => !/^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/.test(label))
+  ) {
+    return {
+      ok: false,
+      field: "domain",
+      error: "Enter a domain such as alpine-labs.test.",
+    } as const;
+  }
+  if (accounts.some(({ company }) => company?.domain === domain)) {
+    return { ok: false, field: "domain", error: "This company domain is already listed." } as const;
+  }
+
+  const { owner, industry, headquarters, employees, funding, status } = draft;
+  if (employees === null || !Number.isSafeInteger(employees) || employees < 0) {
+    return { ok: false, field: "employees", error: "Enter a whole number of employees." } as const;
+  }
+
+  const account: SignalAccount = {
+    id: `company:${domain}`,
+    name,
+    owner,
+    open: 0,
+    company: { domain, industry, headquarters, employees, funding, status },
+  };
+  return { ok: true, account } as const;
+}
 
 export function signalAccountsCsv(accounts: { name: string; ownerName: string; open: number }[]) {
   return [
@@ -223,7 +283,7 @@ export function signalAccountsCsv(accounts: { name: string; ownerName: string; o
 }
 
 export function accountHandover(
-  accounts: typeof initialAccounts,
+  accounts: readonly SignalAccount[],
   team: typeof initialTeam,
   from: string,
 ) {
