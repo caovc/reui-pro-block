@@ -132,6 +132,7 @@ const initial: Product[] = [
 ];
 
 export default function CommerceTemplate({ id }: { id: string }) {
+  const hasCommerceNavigation = id === "surge" || id === "manifest";
   const [logged, setLogged] = useState(id !== "manifest");
   const applyDefaultViewOnLogin = useRef(false);
   const generalSettings = useCommerceGeneralSettingsModel();
@@ -465,9 +466,9 @@ export default function CommerceTemplate({ id }: { id: string }) {
           ? "Products"
           : orderEditor
             ? "Orders"
-            : (id === "surge" || id === "manifest") && active === "Inventory"
+            : hasCommerceNavigation && active === "Inventory"
               ? "Stock ledger"
-              : id === "surge" && active === "Customers"
+              : hasCommerceNavigation && active === "Customers"
                 ? "All customers"
                 : active)
       }
@@ -479,20 +480,15 @@ export default function CommerceTemplate({ id }: { id: string }) {
       }}
       items={items}
       navGroups={
-        id === "surge"
+        hasCommerceNavigation
           ? {
               Inventory: ["Stock ledger", "Reorder queue", "Purchase orders"],
               Customers: ["All customers", "Groups"],
               Settings: Object.values(commerceSettingsNavigation),
             }
-          : id === "manifest"
-            ? {
-                Inventory: ["Stock ledger", "Reorder queue", "Purchase orders"],
-                Settings: Object.values(commerceSettingsNavigation),
-              }
-            : { Settings: Object.values(commerceSettingsNavigation) }
+          : { Settings: Object.values(commerceSettingsNavigation) }
       }
-      topWrapper={id === "surge" || id === "manifest" || settingsLabel ? "div" : "span"}
+      topWrapper={hasCommerceNavigation || settingsLabel ? "div" : "span"}
       top={
         id === "surge" ? (
           <SurgeBreadcrumb
@@ -692,7 +688,8 @@ export default function CommerceTemplate({ id }: { id: string }) {
           products={products}
           onProductsChange={setProducts}
         />
-      ) : id === "surge" && (active === "Reorder queue" || active === "Groups") ? (
+      ) : (id === "surge" && active === "Reorder queue") ||
+        (hasCommerceNavigation && active === "Groups") ? (
         <SurgeOperations
           page={active}
           products={products}

@@ -7,6 +7,7 @@ const pagePaths: Record<string, string> = {
   "Reorder queue": "/inventory/reorder",
   "Purchase orders": "/inventory/purchase-orders",
   Customers: "/customers",
+  Groups: "/customers/groups",
   Categories: "/categories",
   Promotions: "/promotions",
   Reviews: "/reviews",
@@ -65,7 +66,14 @@ export function readManifestRoute(hash: string): ManifestRoute {
 export function manifestPageHref(hash: string, page: string): string {
   const route = readManifestRoute(hash);
   if (!route.owned) return hash;
-  const label = page === "Settings" ? "General" : page === "Stock ledger" ? "Inventory" : page;
+  const label =
+    page === "Settings"
+      ? "General"
+      : page === "Stock ledger"
+        ? "Inventory"
+        : page === "All customers"
+          ? "Customers"
+          : page;
   const path =
     label === "New product" ? "/products/new" : (pagePaths[label] ?? sectionPaths[label]);
   if (path === undefined) return hash;

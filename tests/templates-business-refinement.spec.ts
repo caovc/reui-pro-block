@@ -319,14 +319,8 @@ for (const id of ["manifest", "surge"]) {
     await expect(
       page.getByRole("row").filter({ hasText: "Maya Thompson" }).filter({ hasText: "$378.68" }),
     ).toBeVisible();
-    if (id === "manifest") {
-      await page.getByRole("link", { name: "Customers", exact: true }).click();
-    } else {
-      await page.getByRole("button", { name: "Customers", exact: true }).click();
-    }
-    if (id === "surge") {
-      await page.getByRole("link", { name: "All customers", exact: true }).click();
-    }
+    await page.getByRole("button", { name: "Customers", exact: true }).click();
+    await page.getByRole("link", { name: "All customers", exact: true }).click();
     await page.getByRole("button", { name: "Add customer", exact: true }).click();
     const customer = page.getByRole("dialog", { name: "Add customer", exact: true });
     await customer.getByLabel("Customer name", { exact: true }).fill("Avery Review");

@@ -804,6 +804,7 @@ export function templateImplementationTargets(template: {
       "manifest-dashboard",
       "manifest-inventory",
       "manifest-inventory-forms",
+      "surge-operations",
     ],
     miro: [
       "miro-settings",
