@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/reui/badge";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "@/components/reui/number-field";
 import {
   Dialog,
@@ -404,8 +405,15 @@ export function RobotFleetMaintenance({
       title: "On hand",
       value: (row) => row.onHand,
       render: (row) => (
-        <span className={row.onHand <= row.minimum ? "robot-fleet-warning" : ""}>
-          {row.onHand} / {row.minimum} min
+        <span className="inline-flex flex-col items-start gap-1">
+          <span>
+            {row.onHand} / {row.minimum} min
+          </span>
+          {row.onHand <= row.minimum && (
+            <Badge size="sm" variant={row.onHand === 0 ? "destructive-light" : "warning-light"}>
+              {row.onHand === 0 ? "Out of stock" : "Reorder"}
+            </Badge>
+          )}
         </span>
       ),
       size: 115,
