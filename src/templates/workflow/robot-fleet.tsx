@@ -4,6 +4,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { RobotFleetDashboard } from "./robot-fleet-dashboard";
 import { RobotFleetShell } from "./robot-fleet-shell";
 import { RobotFleetAssistant } from "./robot-fleet-assistant";
@@ -81,6 +82,7 @@ function FleetSignIn({ onEnter }: { onEnter: (name: string) => void }) {
 
 export default function RobotFleet() {
   const route = useRobotFleetRoute();
+  const mobile = useIsMobile();
   const [workspace, setWorkspace] = useState(createFleetWorkspace);
   const current = useRef<FleetWorkspace>(workspace);
   const [operatorName, setOperatorName] = useState("Rowan Blake");
@@ -90,23 +92,24 @@ export default function RobotFleet() {
   const { book } = data;
   function run(command: FleetCommand) {
     const result = applyFleetCommand(current.current, command);
+    // Keep the work order's bottom actions clear while Undo stays interactive.
+    const position = mobile && route.path === "/maintenance" ? "top-center" : undefined;
     if (result.error) {
-      toast.error(result.error);
+      toast.error(result.error, { position });
       return false;
     }
     current.current = result.workspace;
     setWorkspace(result.workspace);
-    toast.success(
-      result.message,
-      command.type === "undo"
-        ? undefined
-        : {
-            action: {
+    toast.success(result.message, {
+      position,
+      action:
+        command.type === "undo"
+          ? undefined
+          : {
               label: "Undo",
               onClick: () => run({ type: "undo", sequence: result.workspace.sequence }),
             },
-          },
-    );
+    });
     return true;
   }
   function reset() {
