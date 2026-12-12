@@ -1,5 +1,7 @@
 import type { miroInvoiceSummary } from "./miro-settings-model";
-import { miroClinicDoctors, miroClinicSeedDoctors } from "./miro-settings-integration";
+import { miroClinicSeedDoctors } from "./miro-settings-integration";
+import { miroBookingInterval, type MiroChairBooking } from "./miro-chair-board-model";
+import { formatMiroDuration } from "./miro-open-time-model";
 /* Clinic domain state is shared with the sidebar and records workspace. */
 /* eslint-disable react/only-export-components */
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
@@ -285,6 +287,7 @@ type Visit = {
   time: string;
   status: string;
   room: string;
+  note?: string;
 };
 const visitSeed = [
   [
@@ -328,13 +331,15 @@ const initialBoard = Object.fromEntries(
     })),
   ]),
 ) as Record<string, Visit[]>;
-type ClinicBooking = {
-  patient: string;
-  doctor: string;
-  procedure: string;
-  time: string;
-  status: string;
-};
+
+function visitRoom(booking: MiroChairBooking) {
+  const room = booking.room || "New visit";
+  const { start, end } = miroBookingInterval(booking);
+  if (!start || !end || end <= start) return room;
+  const minutes = (end.getTime() - start.getTime()) / 60_000;
+  return `${room} · ${formatMiroDuration(minutes)}`;
+}
+
 function StaffBoard({
   onBook,
   data,
@@ -342,7 +347,7 @@ function StaffBoard({
 }: {
   onBook: () => void;
   data: ClinicRecords;
-  bookings: ClinicBooking[];
+  bookings: readonly MiroChairBooking[];
 }) {
   const board = data.visits;
   const setBoard = data.setVisits;
@@ -351,15 +356,16 @@ function StaffBoard({
     setBoard((current) => {
       let changed = false;
       const next = { ...current };
-      for (const booking of bookings) {
-        const id = `booked-${booking.patient}-${booking.time}`;
-        if (
-          Object.values(current)
-            .flat()
-            .some((visit) => visit.id === id)
-        )
-          continue;
-        const doctor = miroClinicDoctors.includes(booking.doctor) ? booking.doctor : doctors[0];
+      const existing = new Set(
+        Object.values(current)
+          .flat()
+          .map((visit) => visit.id),
+      );
+      // Use the append-only list position so repeat visits at the same time stay distinct.
+      for (const [index, booking] of bookings.entries()) {
+        const id = `booked-${index}-${booking.patient}-${booking.time}`;
+        if (existing.has(id)) continue;
+        const doctor = booking.doctor;
         next[doctor] = [
           ...(next[doctor] ?? []),
           {
@@ -368,7 +374,8 @@ function StaffBoard({
             procedure: booking.procedure,
             time: booking.time,
             status: booking.status,
-            room: "New visit · 30m",
+            room: visitRoom(booking),
+            note: booking.note,
           },
         ];
         changed = true;
@@ -420,7 +427,7 @@ function StaffBoard({
                       }}
                     >
                       <strong>{visit.procedure}</strong>
-                      <small>{visit.room}</small>
+                      <small className="wrap-anywhere">{visit.room}</small>
                       <span className="bt-staff-patient-time">
                         <span>
                           <img src={demoAvatar(visit.patient)} alt="" />
@@ -443,7 +450,7 @@ function StaffBoard({
         </KanbanBoard>
       </Kanban>
       <Sheet open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <SheetContent className="bt-floating-sheet">
+        <SheetContent className="bt-floating-sheet overflow-y-auto">
           <SheetHeader>
             <SheetTitle>{selected?.visit.patient}</SheetTitle>
             <SheetDescription>
@@ -473,9 +480,17 @@ function StaffBoard({
                 options={["Booked", "Arrived", "In Chair", "Done", "Unpaid", "Cancelled"]}
               />
             </label>
-            <p>
+            <p className="wrap-anywhere">
               {selected?.visit.time} · {selected?.visit.room}
             </p>
+            {selected?.visit.note && (
+              <div>
+                <h3 className="text-sm font-medium">Note</h3>
+                <p className="mt-1 overflow-y-auto text-sm wrap-anywhere whitespace-pre-wrap max-h-40">
+                  {selected.visit.note}
+                </p>
+              </div>
+            )}
             <SheetFooter>
               <Button variant="outline" type="button" onClick={() => setSelected(null)}>
                 Cancel
@@ -512,7 +527,7 @@ export function ClinicWorkspace({
   onBook: () => void;
   create: boolean;
   onCreateChange: (open: boolean) => void;
-  bookings: ClinicBooking[];
+  bookings: readonly MiroChairBooking[];
 }) {
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState("All stages");

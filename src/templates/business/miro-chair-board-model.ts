@@ -69,6 +69,17 @@ export interface MiroChairProjection {
   unscheduled: MiroChairDiagnostic[];
 }
 
+export function miroBookingInterval(booking: MiroChairBooking) {
+  const start = localBookingTime(booking.date, booking.time);
+  const minutes = miroProcedures.find((procedure) => procedure.name === booking.procedure)?.minutes;
+  const end = booking.end
+    ? localBookingTime(booking.date, booking.end)
+    : start && minutes
+      ? new Date(start.getTime() + minutes * 60_000)
+      : null;
+  return { start, end };
+}
+
 /** Owner records stay intact. Unmatched resources remain visible in Week and
  * invalid scheduling inputs remain visible through diagnostic projections. */
 export function deriveMiroChairProjection(
@@ -90,21 +101,13 @@ export function deriveMiroChairProjection(
         .includes(search)
     )
       return;
-    const start = localBookingTime(booking.date, booking.time);
-    const minutes = miroProcedures.find(
-      (procedure) => procedure.name === booking.procedure,
-    )?.minutes;
-    const end = booking.end
-      ? localBookingTime(booking.date, booking.end)
-      : start && minutes
-        ? new Date(start.getTime() + minutes * 60_000)
-        : null;
+    const { start, end } = miroBookingInterval(booking);
     if (!start || !end || end <= start) {
       result.unscheduled.push({
         bookingIndex,
         reason: !start
           ? "Date or start time needs attention"
-          : !booking.end && !minutes
+          : !booking.end && !end
             ? "End time or procedure duration is missing"
             : "End time needs attention",
       });
