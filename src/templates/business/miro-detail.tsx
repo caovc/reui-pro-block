@@ -1,4 +1,5 @@
-import { miroClinicSeedDoctors } from "./miro-settings-integration";
+import { formatMiroClock, type MiroOpenTimeDraft } from "./miro-open-time-model";
+import { miroClinicAsOf, miroClinicSeedDoctors } from "./miro-settings-integration";
 import { useTable, type ColumnDef } from "@tanstack/react-table";
 import {
   DataGrid,
@@ -245,12 +246,16 @@ export function DayBreakdown() {
 export function BookingSheet({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   onSave,
   practitioners = doctors,
+  initialSlot,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   practitioners?: string[];
+  initialSlot?: MiroOpenTimeDraft;
   onSave: (v: {
     patient: string;
     doctor: string;
@@ -261,17 +266,38 @@ export function BookingSheet({
     status: string;
   }) => void;
 }) {
-  const [date, setDate] = useState("2026-10-22");
+  const [date, setDate] = useState(initialSlot?.date ?? miroClinicAsOf);
   const [patient, setPatient] = useState("");
   const [procedure, setProcedure] = useState("General Checkup");
-  const [doctor, setDoctor] = useState(doctors[0]);
+  const [doctor, setDoctor] = useState(initialSlot?.doctor ?? doctors[0]);
   const selectedDoctor = practitioners.includes(doctor) ? doctor : (practitioners[0] ?? "");
-  const [start, setStart] = useState("08:00 AM");
-  const [end, setEnd] = useState("08:30 AM");
+  const [start, setStart] = useState(initialSlot?.start ?? "08:00 AM");
+  const [end, setEnd] = useState(initialSlot?.end ?? "08:30 AM");
   const [status, setStatus] = useState("Booked");
+  const times = useMemo(() => {
+    const options: string[] = [];
+    for (let minute = 8 * 60; minute <= 19 * 60; minute += 15) {
+      options.push(formatMiroClock(minute));
+    }
+    return options;
+  }, []);
+  const startIndex = times.indexOf(start);
+  const endOptions = times.slice(startIndex + 1);
+  const canSave = Boolean(
+    patient && date && selectedDoctor && startIndex >= 0 && endOptions.includes(end),
+  );
+
+  function changeStart(next: string) {
+    const index = times.indexOf(next);
+    const nextQuarter = times[index + 1];
+    if (index < 0 || !nextQuarter) return;
+    setStart(next);
+    if (times.indexOf(end) <= index) setEnd(nextQuarter);
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="bt-floating-sheet">
+      <SheetContent className="bt-floating-sheet" onCloseAutoFocus={onCloseAutoFocus}>
         <SheetHeader>
           <SheetTitle>New Booking</SheetTitle>
           <SheetDescription className="sr-only">Book a chair for a patient.</SheetDescription>
@@ -280,7 +306,7 @@ export function BookingSheet({
           className="bt-sheet-form"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!selectedDoctor) return;
+            if (!canSave) return;
             onSave({ patient, doctor: selectedDoctor, procedure, time: start, end, date, status });
             onOpenChange(false);
           }}
@@ -345,18 +371,13 @@ export function BookingSheet({
                 <Choice
                   label="Start"
                   value={start}
-                  onChange={setStart}
-                  options={["08:00 AM", "08:30 AM", "09:00 AM", "09:30 AM", "10:00 AM"]}
+                  onChange={changeStart}
+                  options={times.slice(0, -1)}
                 />
               </label>
               <label>
                 End
-                <Choice
-                  label="End"
-                  value={end}
-                  onChange={setEnd}
-                  options={["08:30 AM", "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM"]}
-                />
+                <Choice label="End" value={end} onChange={setEnd} options={endOptions} />
               </label>
             </div>
             <label>
@@ -381,7 +402,7 @@ export function BookingSheet({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!patient || !selectedDoctor}>
+            <Button type="submit" disabled={!canSave}>
               Save
             </Button>
           </SheetFooter>

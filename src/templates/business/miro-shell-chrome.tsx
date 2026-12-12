@@ -1,9 +1,10 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import {
   Bell,
   CalendarDays,
   ChevronDown,
   Clock,
+  ClockPlus,
   CreditCard,
   LogOut,
   Monitor,
@@ -40,6 +41,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   useEventCalendarSelector,
@@ -49,6 +51,12 @@ import { useGlobalTheme } from "@/components/site/global-theme-store";
 import { commitCommerceAccountThemeMode } from "./commerce-account-theme";
 import { miroChairColors, type MiroChair, type MiroChairColor } from "./miro-settings-data";
 import { miroClinicAsOf } from "./miro-settings-integration";
+import {
+  formatMiroClock,
+  formatMiroDuration,
+  type MiroOpenTime,
+  type MiroOpenTimeDraft,
+} from "./miro-open-time-model";
 import {
   miroChairColor,
   type MiroChairBooking,
@@ -419,56 +427,71 @@ export function MiroCalendarSidebar({
   );
 }
 
-// Existing local open-time demonstration, not a generated availability service.
-const openTimeLabels = ["6h 45m", "6h", "7h 15m", "3h", "4h 30m"];
-const openSlots = [
-  "8:00 AM to 8:30 AM",
-  "8:00 AM to 9:00 AM",
-  "8:00 AM to 10:15 AM",
-  "8:45 AM to 9:15 AM",
-  "9:00 AM to 9:30 AM",
-];
-
 export function MiroDashboardSidebar({
-  chairs,
+  openTime,
   onCreate,
-  onShowAll,
   onOpenBoard,
+  firstSlotRef,
+  boardRef,
 }: {
-  chairs: readonly MiroChair[];
-  onCreate: () => void;
-  onShowAll: () => void;
+  openTime: MiroOpenTime;
+  onCreate: (draft: MiroOpenTimeDraft, opener: HTMLButtonElement) => void;
   onOpenBoard: () => void;
+  firstSlotRef?: Ref<HTMLButtonElement>;
+  boardRef?: Ref<HTMLButtonElement>;
 }) {
+  const { isMobile, setOpenMobile } = useSidebar();
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const { slots, chairs, percent } = openTime;
+  const active = chairs.filter((entry) => entry.active);
+  const inactive = chairs.filter((entry) => !entry.active);
+  const available = formatMiroDuration(openTime.openMinutes);
+  const capacity = formatMiroDuration(openTime.capacityMinutes);
+  const first = slots[0];
   const date = new Date(`${miroClinicAsOf}T12:00:00`);
   return (
     <div className="miro-secondary-sidebar miro-dashboard-sidebar">
       <div className="miro-secondary-header">
         <strong>Open Time</strong>
-        <Clock aria-hidden="true" />
+        <Button
+          ref={firstSlotRef}
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Book the first open slot from Open Time"
+          disabled={!first}
+          onClick={(event) => onCreate(first.draft, event.currentTarget)}
+        >
+          <ClockPlus aria-hidden="true" />
+        </Button>
       </div>
       <div className="miro-open-time-summary">
         <div>
           <strong>
             Today · {date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           </strong>
-          <span className="miro-sidebar-count">18 slots</span>
+          <span className="miro-sidebar-count">
+            {slots.length} {slots.length === 1 ? "slot" : "slots"}
+          </span>
         </div>
         <p>
-          <strong>27h 30m</strong>
+          <strong>{available}</strong>
           <small>still sellable</small>
         </p>
-        <Progress value={50} aria-label="Open time: 27 hours 30 minutes of 55 hours" />
-        <small>Across 5 chairs that ran</small>
+        <Progress value={percent} aria-label={`Open time: ${available} of ${capacity}`} />
+        <small>
+          Across {active.length} {active.length === 1 ? "chair" : "chairs"} that ran
+        </small>
       </div>
       <ScrollArea className="miro-secondary-scroll">
         <SidebarGroup className="miro-sidebar-section">
-          <SidebarSectionHeading count={`5 of ${chairs.length}`}>
+          <SidebarSectionHeading count={`${active.length} of ${chairs.length}`}>
             Open by chair
           </SidebarSectionHeading>
           {[
-            { title: "Chairs that ran", entries: chairs.slice(0, 5), open: true },
-            { title: "Never opened", entries: chairs.slice(5), open: false },
+            { title: "Chairs that ran", entries: active, open: true },
+            { title: "Never opened", entries: inactive, open: false },
           ].map((group) => (
             <Collapsible key={group.title} defaultOpen={group.open} className="miro-chair-group">
               <CollapsibleTrigger asChild>
@@ -480,63 +503,92 @@ export function MiroDashboardSidebar({
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenu>
-                  {group.entries.map((chair, index) => (
-                    <SidebarMenuItem key={chair.id} className="miro-open-chair">
-                      <ChairDot color={chair.color} />
-                      <span>{chair.name}</span>
-                      <span className="miro-sidebar-count">
-                        {group.open ? openTimeLabels[index] : "0h"}
-                      </span>
-                    </SidebarMenuItem>
-                  ))}
+                  {group.entries.map(({ chair, openMinutes }) => {
+                    const slot = slots.find((entry) => entry.chair.id === chair.id);
+                    return (
+                      <SidebarMenuItem key={chair.id}>
+                        <SidebarMenuButton
+                          className="miro-open-chair"
+                          disabled={!slot}
+                          onClick={(event) => slot && onCreate(slot.draft, event.currentTarget)}
+                        >
+                          <ChairDot color={chair.color} />
+                          <span>{chair.name}</span>
+                          <span className="miro-sidebar-count">
+                            {formatMiroDuration(openMinutes)}
+                          </span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </CollapsibleContent>
             </Collapsible>
           ))}
         </SidebarGroup>
         <SidebarGroup className="miro-sidebar-section">
-          <SidebarSectionHeading count={18}>Open slots · 30m+</SidebarSectionHeading>
-          <SidebarMenu>
-            {chairs.slice(0, 5).map((chair, index) => (
-              <SidebarMenuItem key={chair.id}>
+          <SidebarSectionHeading count={slots.length}>Open slots · 30m+</SidebarSectionHeading>
+          {!slots.length && <p className="miro-sidebar-empty">No open slots available</p>}
+          <SidebarMenu id={listId}>
+            {(expanded ? slots : slots.slice(0, 5)).map(({ chair, start, end, draft }) => (
+              <SidebarMenuItem key={`${chair.id}-${start}`}>
                 <SidebarMenuButton
                   className="miro-open-slot"
-                  onClick={onCreate}
+                  aria-label={`Book ${formatMiroClock(start, false)} with ${chair.name}`}
+                  onClick={(event) => onCreate(draft, event.currentTarget)}
                   style={
                     {
                       "--miro-booking-color": miroChairColor(chair),
                     } as CSSProperties
                   }
                 >
-                  <strong>{openSlots[index]}</strong>
+                  <strong>
+                    {formatMiroClock(start, false)} to {formatMiroClock(end, false)}
+                  </strong>
                   <small>
-                    {chair.name} · {index === 1 ? "1h" : index === 2 ? "2h 15m" : "30m"}
+                    {chair.name} · {formatMiroDuration(end - start)}
                   </small>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
-          <Button variant="ghost" className="miro-show-all-slots" onClick={onShowAll}>
-            Show all 18
-          </Button>
+          {slots.length > 5 && (
+            <Button
+              variant="ghost"
+              className="miro-show-all-slots"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? "Show fewer" : `Show all ${slots.length}`}
+            </Button>
+          )}
         </SidebarGroup>
         <div className="miro-open-time-actions">
-          <Button onClick={onCreate}>
+          <Button disabled={!first} onClick={(event) => onCreate(first.draft, event.currentTarget)}>
             <Plus />
             Book the first open slot
           </Button>
-          <Button variant="outline" onClick={onOpenBoard}>
+          <Button
+            ref={boardRef}
+            variant="outline"
+            onClick={() => {
+              if (isMobile) setOpenMobile(false);
+              onOpenBoard();
+            }}
+          >
             <CalendarDays />
             Open the board on this day
           </Button>
         </div>
+        <div className="miro-open-time-footer">
+          <Clock />
+          <span>
+            <small>Open time</small>
+            {available} of {capacity}
+          </span>
+        </div>
       </ScrollArea>
-      <div className="miro-open-time-footer">
-        <Clock />
-        <span>
-          <small>Open time</small>27h 30m of 55h
-        </span>
-      </div>
     </div>
   );
 }

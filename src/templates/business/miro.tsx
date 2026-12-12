@@ -3,14 +3,19 @@ import { ClinicSidebar, ClinicWorkspace, useClinicRecords } from "./miro-workspa
 import { Agenda, AppointmentCalendar } from "./miro-calendar";
 import { IconTile } from "@/components/reui/icon-tile";
 import { DayBreakdown, BookingSheet } from "./miro-detail";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { useEventCalendarSelector } from "@/components/reui/event-calendar/event-calendar";
 import { format, subDays } from "date-fns";
 import { MiroChairBoard } from "./miro-chair-board";
 import { useMiroChairCalendar } from "./miro-chair-calendar";
-import { miroChairStatuses } from "./miro-chair-board-model";
+import { miroChairInitialDate, miroChairStatuses } from "./miro-chair-board-model";
+import {
+  deriveMiroOpenTime,
+  formatMiroDuration,
+  type MiroOpenTimeDraft,
+} from "./miro-open-time-model";
 import { MiroCalendarSidebar, MiroDashboardSidebar, MiroSidebarAccount } from "./miro-shell-chrome";
 import { useMiroRoute } from "./miro-route";
 import { MiroSettings, MiroSettingsNavigation } from "./miro-settings";
@@ -72,7 +77,17 @@ export default function Miro() {
     routing.navigate(next);
   };
   const [query, setQuery] = useState("");
-  const [create, setCreate] = useState(false);
+  const firstSlotRef = useRef<HTMLButtonElement>(null);
+  const boardRef = useRef<HTMLButtonElement>(null);
+  const [booking, setBooking] = useState<{
+    id: number;
+    open: boolean;
+    slot?: MiroOpenTimeDraft;
+    opener?: HTMLButtonElement;
+  }>({ id: 0, open: false });
+  function startBooking(slot?: MiroOpenTimeDraft, opener?: HTMLButtonElement) {
+    setBooking((current) => ({ id: current.id + 1, open: true, slot, opener }));
+  }
   const [appointments, setAppointments] = useState<Appointment[]>([
     {
       patient: "Lena Morris",
@@ -110,6 +125,10 @@ export default function Miro() {
       status: "Completed",
     },
   ]);
+  const openTime = useMemo(
+    () => deriveMiroOpenTime(settings.chairs, appointments, settings.hours),
+    [settings.chairs, appointments, settings.hours],
+  );
   const [boardStatuses, setBoardStatuses] = useState<readonly string[]>(miroChairStatuses);
   const chairCalendar = useMiroChairCalendar({
     appointments,
@@ -117,7 +136,7 @@ export default function Miro() {
     hours: settings.hours,
     query,
     statuses: boardStatuses,
-    onCreate: () => setCreate(true),
+    onCreate: () => startBooking(),
   });
   const boardDate = useEventCalendarSelector((state) => state.date, { calendar: chairCalendar });
   const boardView = useEventCalendarSelector((state) => state.view, { calendar: chairCalendar });
@@ -206,7 +225,7 @@ export default function Miro() {
                   active,
                 ) ? (
                 <Button
-                  onClick={() => (active === "Staff" ? setCreate(true) : setClinicCreate(true))}
+                  onClick={() => (active === "Staff" ? startBooking() : setClinicCreate(true))}
                 >
                   {active === "Customers"
                     ? "+ Add Patient"
@@ -225,13 +244,13 @@ export default function Miro() {
                     <Printer />
                     <span className="miro-header-action-label">Print</span>
                   </Button>
-                  <Button size="sm" aria-label="New booking" onClick={() => setCreate(true)}>
+                  <Button size="sm" aria-label="New booking" onClick={() => startBooking()}>
                     <Plus />
                     <span className="miro-header-action-label">New Booking</span>
                   </Button>
                 </>
               ) : active === "Appointments" ? (
-                <Button size="sm" onClick={() => setCreate(true)}>
+                <Button size="sm" onClick={() => startBooking()}>
                   <Plus />
                   New Appointment
                 </Button>
@@ -276,7 +295,7 @@ export default function Miro() {
           active === "Settings" ? (
             <MiroSettingsNavigation model={settings} />
           ) : active === "Appointments" ? (
-            <Agenda bookings={appointments.slice(5)} onCreate={() => setCreate(true)} />
+            <Agenda bookings={appointments.slice(5)} onCreate={() => startBooking()} />
           ) : ["Customers", "Staff", "Payments"].includes(active) ? (
             <ClinicSidebar active={active} data={clinicRecords} onSelect={setClinicRecord} />
           ) : active === "Calendar" ? (
@@ -284,15 +303,20 @@ export default function Miro() {
               calendar={chairCalendar}
               chairs={settings.chairs}
               appointments={appointments}
-              onCreate={() => setCreate(true)}
+              onCreate={() => startBooking()}
               onChairChange={settings.updateChair}
             />
           ) : (
             <MiroDashboardSidebar
-              chairs={settings.chairs}
-              onCreate={() => setCreate(true)}
-              onShowAll={() => setActive("Appointments")}
-              onOpenBoard={() => setActive("Calendar")}
+              openTime={openTime}
+              onCreate={startBooking}
+              firstSlotRef={firstSlotRef}
+              boardRef={boardRef}
+              onOpenBoard={() => {
+                chairCalendar.api.goTo(miroChairInitialDate());
+                chairCalendar.api.setView("resource");
+                setActive("Calendar");
+              }}
             />
           )
         }
@@ -313,7 +337,7 @@ export default function Miro() {
             }
             record={clinicRecord}
             onRecord={setClinicRecord}
-            onBook={() => setCreate(true)}
+            onBook={() => startBooking()}
             bookings={appointments.slice(5)}
             create={clinicCreate}
             onCreateChange={setClinicCreate}
@@ -325,7 +349,7 @@ export default function Miro() {
               action={
                 ["Appointments", "Calendar"].includes(active) ? "Book appointment" : undefined
               }
-              onAction={() => setCreate(true)}
+              onAction={() => startBooking()}
               date="Today · 22 Oct"
             />
             {active === "Dashboard" ? (
@@ -341,7 +365,14 @@ export default function Miro() {
                       CalendarCheck,
                     ],
                     ["Capacity", "Chair Load", "Utilisation", "25%", "13h 30m (of 55h)", Gauge],
-                    ["Open Time", "Still Sellable", "Unbooked", "27h 30m", "50% (18 slots)", Clock],
+                    [
+                      "Open Time",
+                      "Still Sellable",
+                      "Unbooked",
+                      formatMiroDuration(openTime.openMinutes),
+                      `${openTime.percent}% (${openTime.slots.length} ${openTime.slots.length === 1 ? "slot" : "slots"})`,
+                      Clock,
+                    ],
                     ["Risk", "Watchlist", "Needs Desk", "2", "1 (unpaid)", TriangleAlert],
                   ].map(([group, title, label, value, note, Icon]) => {
                     const StatIcon = Icon as typeof Clock;
@@ -417,7 +448,7 @@ export default function Miro() {
                 bookings={appointments.slice(5)}
                 hours={settings.hours}
                 chairs={settings.chairs}
-                onCreate={() => setCreate(true)}
+                onCreate={() => startBooking()}
               />
             ) : active === "Calendar" ? (
               <div className="miro-board-page">
@@ -436,7 +467,7 @@ export default function Miro() {
                       statuses={boardStatuses}
                       onStatusesChange={setBoardStatuses}
                       onChairChange={settings.updateChair}
-                      onCreate={() => setCreate(true)}
+                      onCreate={() => startBooking()}
                       onCheckIn={(booking, index) => {
                         setAppointments((current) =>
                           current.map((item, position) =>
@@ -464,8 +495,21 @@ export default function Miro() {
           </>
         )}
         <BookingSheet
-          open={create}
-          onOpenChange={setCreate}
+          key={booking.id}
+          open={booking.open}
+          initialSlot={booking.slot}
+          onOpenChange={(open) => setBooking((current) => ({ ...current, open }))}
+          onCloseAutoFocus={(event) => {
+            const opener = booking.opener;
+            if (!opener) return;
+            event.preventDefault();
+            requestAnimationFrame(() => {
+              if (opener.isConnected && !opener.disabled) opener.focus();
+              else if (firstSlotRef.current && !firstSlotRef.current.disabled)
+                firstSlotRef.current.focus();
+              else boardRef.current?.focus();
+            });
+          }}
           practitioners={practitionerNames}
           onSave={(v) => {
             setAppointments((x) => [...x, v]);

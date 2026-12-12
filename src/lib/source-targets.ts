@@ -1001,6 +1001,7 @@ export function templateImplementationTargets(template: {
     ...(template.id === "signal"
       ? ["src/templates/workflow/signal-model.ts", "src/templates/workflow/signal.css"]
       : []),
+    ...(template.id === "miro" ? ["src/templates/business/miro-open-time-model.ts"] : []),
     ...(template.id === "mesh" ? ["src/components/reui/progress-circle.tsx"] : []),
     ...(["flowly", "tempo", "flux", "cohort", "roster", "surge", "pulse"].includes(template.id)
       ? ["src/components/ui/template-progress.tsx"]

@@ -38,7 +38,7 @@ const selectedPaths = [
 ] as const;
 const frozenHashes: Readonly<Record<string, string>> = {
   "src/templates/business/miro.tsx":
-    "4e4413b552e6ab55a5ad613b46c5cef9073960d9fd7cf168cb3083e48c407815",
+    "dd346a449603ff1af26f0e86aba9d2df8738bfe2624544c7dac94eef3bd65ab5",
   "src/templates/business/miro-dashboard-charts.tsx":
     "74dd76ace3ae834a42933c20cd14f0a7ee7d1f3e057b3a70f24a0ae862c6a0bc",
   "src/templates/business/miro-dashboard-charts.css":

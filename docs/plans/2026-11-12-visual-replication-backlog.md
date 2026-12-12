@@ -20,6 +20,11 @@ and unavailable backend services are intentional boundaries.
 - A closed Golf event previously offered an Add member action that always failed. A full event could still show Open in Details. The field, editor and list now share the same registration state, including the live-event exception.
 - The public booking page shows the weekday and day above the slots. At 1440px the extra month in the replica wrapped the title. The shorter heading keeps the full date in the booking summary. The phone calendar uses 42px minimum day buttons while retaining all seven columns.
 
+## Miro clinic openings
+
+- In the [public dashboard](https://miro-clinic.reui.io/dashboard), Show all expands five openings to eighteen in place. The original replica navigated to Appointments. Its chair summaries were static and each time button opened the same 8 AM booking. The header shortcut, chair summaries and individual slots now open the existing booking form with a 30-minute draft for the chosen chair and time.
+- The local one-day schedule uses Bricklane’s demo clinicians and hours. Saved bookings remove occupied time from the sidebar and dashboard, and the chair board displays the saved record. The local fixtures do not contact a clinic or an external appointment service.
+
 ## December 9 review
 
 - Pulse board actions now create tickets in the selected lane. The free ReUI Kanban and ticket sheet keep the initiating button as the focus target. Tickets started at SLA Risk carry the matching At Risk state into the detail view. The global New ticket action still starts in New.

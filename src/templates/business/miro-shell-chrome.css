@@ -28,9 +28,13 @@
   font-weight: 500;
 }
 
-.miro-secondary-header > svg {
-  width: 16px;
-  height: 16px;
+.miro-dashboard-sidebar .miro-secondary-header > button {
+  width: 28px;
+  height: 28px;
+}
+
+.miro-dashboard-sidebar .miro-chair-group-trigger {
+  height: 32px;
 }
 
 .miro-secondary-sidebar .miro-secondary-scroll {
@@ -352,7 +356,7 @@
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   padding: 12px;
   border-bottom: 1px solid var(--border);
 }
@@ -389,11 +393,21 @@
 
 .miro-open-time-summary [data-slot="progress"] {
   height: 6px;
-  background: var(--success);
+  transform: scaleX(-1);
+  background: var(--foreground);
 }
 
 .miro-open-time-summary [data-slot="progress-indicator"] {
-  background: var(--foreground);
+  background: var(--success);
+}
+
+.miro-dashboard-sidebar .miro-open-slot {
+  min-height: 55px;
+  margin-block: 1px;
+}
+
+.miro-dashboard-sidebar .miro-open-chair > span:nth-child(2) {
+  text-align: left;
 }
 
 .miro-secondary-sidebar .miro-show-all-slots {
@@ -413,7 +427,11 @@
 
 .miro-open-time-actions > button {
   width: 100%;
+  height: auto;
+  min-height: 32px;
   justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
 }
 
 .miro-open-time-footer {
@@ -437,6 +455,10 @@
 }
 
 @media (max-width: 767px) {
+  .miro-dashboard-sidebar .miro-secondary-header {
+    min-height: 29px;
+    padding-block: 0;
+  }
   .miro-calendar-sidebar .miro-secondary-header {
     min-height: 29px;
     padding-block: 2px;

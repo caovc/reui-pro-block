@@ -45,6 +45,7 @@ const implementationPaths = [
   "src/templates/business/miro-chair-board.tsx",
   "src/templates/business/miro-chair-board.css",
   "src/templates/business/miro-chair-board-model.ts",
+  "src/templates/business/miro-open-time-model.ts",
   "src/templates/business/miro-chair-calendar.ts",
   "src/templates/business/miro-route.ts",
   "src/templates/business/miro-route-model.ts",
