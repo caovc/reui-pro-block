@@ -168,6 +168,31 @@ for (const primitive of ["radix", "base"] as const) {
       await expect(times.getByText("No slots available", { exact: true })).toBeVisible();
     });
   }
+  test.describe(`${primitive} Asia/Jerusalem`, () => {
+    test.use({ timezoneId: "Asia/Jerusalem" });
+    test("Booking Page uses the slot's offset on the spring clock change", async ({ page }) => {
+      await openBooking(page, primitive, 390);
+      const frame = page.getByRole("region", { name: "Booking page" });
+      const host = frame.getByRole("region", { name: "Appointment details" });
+      const nextMonth = frame.getByRole("button", { name: "Next month" });
+      for (let step = 0; step < 5; step++) await nextMonth.click();
+      await frame.locator('button[data-day="3/25/2027"]').click();
+      await expect(host).toContainText("Asia/Jerusalem (GMT+2)");
+      await frame.locator('button[data-day="3/26/2027"]').click();
+      // At midnight it was still GMT+2. All Friday appointments are after the change.
+      await expect.soft(host).toContainText("Asia/Jerusalem (GMT+3)");
+      await frame.getByRole("button", { name: "10:30", exact: true }).click();
+      const status = frame.locator("footer").getByRole("status");
+      await expect
+        .soft(status)
+        .toContainText("Friday, March 26, 2027 at 10:30 Asia/Jerusalem (GMT+3)");
+      await frame.getByRole("button", { name: "Confirm booking", exact: true }).click();
+      await expect(status).toHaveText(
+        "Booked with Mina Patel for Friday, March 26, 2027 at 10:30 Asia/Jerusalem (GMT+3).",
+      );
+    });
+  });
+
   for (const [timezoneId, expected] of [
     ["Asia/Shanghai", "Asia/Shanghai (GMT+8)"],
     ["America/New_York", "America/New York (EDT)"],

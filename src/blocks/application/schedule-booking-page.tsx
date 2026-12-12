@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentProps } from "react";
-import { addDays, format } from "date-fns";
+import { addDays, format, parse } from "date-fns";
 import { CalendarDays, CircleCheck, Clock, Globe, PanelsTopLeft, Video } from "lucide-react";
 import { CalendarSelect } from "@/components/reui/calendar-select";
 import { Frame, FrameFooter, FramePanel } from "@/components/reui/frame";
@@ -75,8 +75,11 @@ export default function BookingPage() {
   const session = sessionFor(date);
   const fullDate = format(date, "EEEE, MMMM d, yyyy");
   const zone = zoneFormatter.resolvedOptions().timeZone.replaceAll("_", " ");
+  // The local offset can change between midnight and the first appointment.
+  const slotTime = time || session?.times[0];
+  const appointment = slotTime ? parse(slotTime, "HH:mm", date) : date;
   const abbreviation = zoneFormatter
-    .formatToParts(date)
+    .formatToParts(appointment)
     .find((part) => part.type === "timeZoneName")?.value;
   const zoneLabel = abbreviation ? `${zone} (${abbreviation})` : zone;
   const canConfirm = session?.times.includes(time);
