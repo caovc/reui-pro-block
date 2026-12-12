@@ -14,6 +14,7 @@ import {
   createGolfAdminBook,
   enterGolfEvent,
   golfEntryResult,
+  golfEventEntryState,
   golfEventHandicapStrokes,
   golfEventHoleNumbers,
   readGolfEventResults,
@@ -128,6 +129,17 @@ test("posting requires complete cards and protects their recorded scores", () =>
     () => saveGolfEvent(book, { ...book.admin.events[0], format: "Stroke play" }),
     /recorded format/,
   );
+});
+
+test("entry status respects capacity, live walk-ins and finished events", () => {
+  const live = workspace().admin.events.find((event) => event.status === "Live");
+  const closed = { ...live, status: "Upcoming", entriesOpen: false };
+  assert.equal(golfEventEntryState(closed), "Closed");
+  assert.equal(golfEventEntryState({ ...closed, entriesOpen: true }), "Open");
+  assert.equal(golfEventEntryState({ ...live, entriesOpen: false }), "Open");
+  assert.equal(golfEventEntryState({ ...live, capacity: live.entries.length }), "Full");
+  assert.equal(golfEventEntryState({ ...closed, capacity: closed.entries.length }), "Full");
+  assert.equal(golfEventEntryState({ ...live, status: "Results", entriesOpen: true }), "Closed");
 });
 
 test("entry admission validates member status, duplicate IDs, capacity and closed fields atomically", () => {

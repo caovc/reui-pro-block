@@ -2,7 +2,12 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { DomainRecordGrid } from "@/blocks/data/grid-advanced-model-grid";
 import { readGolfClubMembers } from "./golf-robot-fleet-club-model";
-import { golfDateLabel, golfMoney, type GolfEvent } from "./golf-robot-fleet-admin-model";
+import {
+  golfDateLabel,
+  golfEventEntryState,
+  golfMoney,
+  type GolfEvent,
+} from "./golf-robot-fleet-admin-model";
 import { GolfAdminButton, GolfAdminFrame, GolfAdminPanel } from "./golf-robot-fleet-admin-ui";
 import { golfTime, type GolfBook } from "./golf-robot-fleet-model";
 
@@ -48,7 +53,7 @@ export function GolfEventDetails({
     ["First tee time", golfTime(event.firstTee)],
     ...(event.start === "Tee times" ? [["Tee interval", `${event.interval} minutes`]] : []),
     ["Entry fee", golfMoney(event.feeCents)],
-    ["Entries", event.entriesOpen ? "Open" : "Closed"],
+    ["Entries", golfEventEntryState(event)],
   ];
   return (
     <GolfAdminFrame

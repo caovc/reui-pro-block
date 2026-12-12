@@ -853,6 +853,12 @@ export function saveGolfEvent(book: GolfBook, value: GolfEvent): GolfAdminChange
     previous ? "Event changes saved." : "Event created.",
   );
 }
+export function golfEventEntryState(event: GolfEvent): "Open" | "Full" | "Closed" {
+  if (event.status === "Results") return "Closed";
+  if (event.entries.length >= event.capacity) return "Full";
+  return event.status === "Live" || event.entriesOpen ? "Open" : "Closed";
+}
+
 export function enterGolfEvent(
   book: GolfBook,
   eventId: string,

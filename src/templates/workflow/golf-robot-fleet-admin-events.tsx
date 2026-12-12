@@ -16,6 +16,7 @@ import {
   golfDateLabel,
   golfMoney,
   golfEntryResult,
+  golfEventEntryState,
   golfEventFormats,
   golfEventHandicapStrokes,
   golfEventHoleNumbers,
@@ -65,6 +66,8 @@ function EventEditor({
   const [memberId, setMemberId] = useState(eligible[0]?.id ?? "");
   const [entrantHandicap, setEntrantHandicap] = useState<number | null>(null);
   const selectedMember = eligible.find((member) => member.id === memberId) ?? eligible[0];
+  const entryState = golfEventEntryState(current);
+  const canAddMember = entryState === "Open" && eligible.length > 0;
   const recorded = current.entries.some((entry) => entry.scores.some((score) => score !== null));
   return (
     <GolfAdminDialog
@@ -198,6 +201,11 @@ function EventEditor({
           <h3>
             Members in the field <span>{current.entries.length}</span>
           </h3>
+          {entryState !== "Open" && (
+            <p className="golf-admin-muted">
+              {entryState === "Full" ? "This event is full." : "Entries are closed for this event."}
+            </p>
+          )}
           <GolfAdminSelect
             label="Find a member to add"
             value={
@@ -215,9 +223,9 @@ function EventEditor({
               setMemberId(value);
               setEntrantHandicap(null);
             }}
-            disabled={!eligible.length || current.entries.length >= current.capacity}
+            disabled={!canAddMember}
           />
-          {selectedMember?.handicap === null && (
+          {canAddMember && selectedMember?.handicap === null && (
             <div className="golf-admin-field golf-admin-number">
               <span>Handicap index for {selectedMember.name}</span>
               <NumberField
@@ -240,7 +248,7 @@ function EventEditor({
             </div>
           )}
           <GolfAdminButton
-            disabled={!eligible.length || current.entries.length >= current.capacity}
+            disabled={!canAddMember}
             onClick={() => {
               const selected = eligible.find((row) => row.id === memberId) ?? eligible[0];
               if (
@@ -447,6 +455,7 @@ function GolfEventPage({
   }
   const live = admin.events.find((event) => event.status === "Live")!;
   const ahead = admin.events.filter((event) => event.status === "Upcoming");
+  const takingEntries = ahead.filter((event) => golfEventEntryState(event) === "Open").length;
   const results = admin.events.filter((event) => event.status === "Results");
   function rows(event: GolfEvent): ScoredEntry[] {
     const scored = event.entries
@@ -582,12 +591,7 @@ function GolfEventPage({
       badge={<Badge className="golf-admin-live-badge">In play</Badge>}
       summary={
         <>
-          {live.name} on the course · {ahead.length} events ahead ·{" "}
-          {
-            ahead.filter((event) => event.entriesOpen && event.entries.length < event.capacity)
-              .length
-          }{" "}
-          taking entries
+          {live.name} on the course · {ahead.length} events ahead · {takingEntries} taking entries
         </>
       }
       tabs={["Live", "Upcoming", "Results"]}
@@ -769,19 +773,12 @@ function GolfEventPage({
               </ToggleGroup>
               <div className="golf-admin-event-list">
                 {(tab === "Upcoming" ? ahead : results)
-                  .filter(
-                    (event) =>
-                      filter === "All" ||
-                      (filter === "Open"
-                        ? event.entriesOpen && event.entries.length < event.capacity
-                        : filter === "Full"
-                          ? event.entries.length >= event.capacity
-                          : filter === "Closed"
-                            ? !event.entriesOpen && event.entries.length < event.capacity
-                            : filter === "Pairs and teams"
-                              ? /ball|scramble/i.test(event.format)
-                              : !/ball|scramble/i.test(event.format)),
-                  )
+                  .filter((event) => {
+                    if (filter === "All") return true;
+                    if (tab === "Upcoming") return golfEventEntryState(event) === filter;
+                    const isTeamEvent = /ball|scramble/i.test(event.format);
+                    return filter === "Pairs and teams" ? isTeamEvent : !isTeamEvent;
+                  })
                   .map((event) => {
                     const winner = readGolfEventResults(book, event)[0];
                     const summary = (
@@ -836,11 +833,9 @@ function GolfEventPage({
                         <Badge variant="secondary">
                           {event.status === "Results"
                             ? `${event.entries.length} players`
-                            : event.entries.length >= event.capacity
-                              ? "Full"
-                              : event.entriesOpen
-                                ? "Entries open"
-                                : "Entries closed"}
+                            : { Open: "Entries open", Full: "Full", Closed: "Entries closed" }[
+                                golfEventEntryState(event)
+                              ]}
                         </Badge>
                         <ArrowUpRight />
                       </>
@@ -919,13 +914,7 @@ function GolfEventPage({
                 : tab === "Upcoming"
                   ? [
                       ["Events ahead", ahead.length, "Planned club events"],
-                      [
-                        "Taking entries",
-                        ahead.filter(
-                          (event) => event.entriesOpen && event.entries.length < event.capacity,
-                        ).length,
-                        "events",
-                      ],
+                      ["Taking entries", takingEntries, "events"],
                       [
                         "Players entered",
                         ahead.reduce((sum, event) => sum + event.entries.length, 0),
