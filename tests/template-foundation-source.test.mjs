@@ -26,6 +26,19 @@ test("template source resolves the selected UI foundation and exports the copied
   const template = templates.find(({ id }) => id === "filebox");
   assert.ok(template);
 
+  await t.test(
+    "Robot Fleet declares the GeoJSON types used by its map in isolated installs",
+    () => {
+      const fleet = templates.find(({ id }) => id === "robot-fleet");
+      assert.ok(fleet);
+      const files = templateFiles(fleet, defaultTheme);
+      const manifest = JSON.parse(files["package.json"]);
+      assert.ok(files["src/templates/workflow/robot-fleet-map-model.ts"]);
+      assert.ok(files["src/templates/workflow/robot-fleet-map.tsx"]);
+      assert.ok(manifest.devDependencies["@types/geojson"]);
+    },
+  );
+
   for (const [primitive, style] of ["radix", "base"].flatMap((primitive) =>
     UI_STYLES.map((style) => [primitive, style]),
   )) {
