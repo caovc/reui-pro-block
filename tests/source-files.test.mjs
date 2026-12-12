@@ -43,7 +43,11 @@ test("representative blocks expose their actual variant module and retain suppor
 
 test("specialized account and technical panels open their body and retain the form shell", () => {
   const panelIds = {
-    account: ["profile-2", "profile-4", "profile-6", "profile-7", "settings-5"],
+    "account-admin": ["profile-2"],
+    account: ["profile-4"],
+    "account-referrals": ["profile-6"],
+    "account-capture": ["profile-7"],
+    "account-capabilities": ["settings-5"],
     technical: Array.from({ length: 13 }, (_, i) => `sheet-${i + 12}`),
   };
   const blocks = catalog.flatMap((category) => category.blocks);
@@ -57,6 +61,11 @@ test("specialized account and technical panels open their body and retain the fo
       assert.equal(Object.keys(files)[0], panel, id);
       assert.equal(files[panel], raw[`/${panel}`], id);
       assert.equal(files[forms], raw[`/${forms}`], id);
+      assert.equal(
+        files["src/blocks/application/form-panel.ts"],
+        raw["/src/blocks/application/form-panel.ts"],
+        id,
+      );
     }
   }
   for (const id of ["sheet-11", "profile-3", "settings-4"]) {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -53,7 +53,11 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import TechnicalPanel from "./technical";
-import AccountPanel from "./account";
+import MailboxAccounts from "./account";
+import AccountAdmin from "./account-admin";
+import AccountCapabilities from "./account-capabilities";
+import AccountCapture from "./account-capture";
+import AccountReferrals from "./account-referrals";
 import { specializedFormPanel } from "./form-panel";
 import { Brand, Head, Team, NewItem, SearchInput, toast } from "./shared";
 import type { BlockProps, BlockMeta } from "@/data/types";
@@ -586,6 +590,64 @@ function BusinessForm({ block }: { block: BlockMeta }) {
   );
 }
 export function SettingsBlock({ block }: BlockProps) {
+  switch (specializedFormPanel(block)) {
+    case "account":
+      return <ProfileSubpage block={block} section="inboxes" />;
+    case "account-admin":
+      return <AccountAdmin />;
+    case "account-capabilities":
+      return <AccountCapabilities />;
+    case "account-capture":
+      return <AccountCapture />;
+    case "account-referrals":
+      return <ProfileSubpage block={block} section="rewards" />;
+    default:
+      return <GeneralSettings block={block} />;
+  }
+}
+
+function ProfileSubpage({ block, section }: BlockProps & { section: "inboxes" | "rewards" }) {
+  const [showProfile, setShowProfile] = useState(false);
+  const returnButton = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  function openProfile() {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setShowProfile(true);
+    requestAnimationFrame(() => returnButton.current?.focus());
+  }
+  return (
+    <>
+      <div hidden={showProfile}>
+        {section === "inboxes" ? (
+          <MailboxAccounts onBackToProfile={openProfile} />
+        ) : (
+          <AccountReferrals onBackToProfile={openProfile} />
+        )}
+      </div>
+      {showProfile && (
+        <>
+          <div className="mx-auto max-w-5xl px-6 pt-6 md:px-9">
+            <Button
+              ref={returnButton}
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setShowProfile(false);
+                requestAnimationFrame(() => opener.current?.focus());
+              }}
+            >
+              <ArrowLeft />
+              {section === "inboxes" ? "Return to inboxes" : "Return to rewards"}
+            </Button>
+          </div>
+          <GeneralSettings block={{ ...block, name: "Personal Profile" }} />
+        </>
+      )}
+    </>
+  );
+}
+
+function GeneralSettings({ block }: BlockProps) {
   const [section, setSection] = useState("General");
   const integration = /Integration|Connection|Connected|Import|App Connections/.test(block.name);
   const security = /Security|Privacy|Auth/.test(block.name);
@@ -669,9 +731,7 @@ export function SettingsBlock({ block }: BlockProps) {
               </p>
             </div>
             <Separator />
-            {section === "General" && specializedFormPanel(block) === "account" ? (
-              <AccountPanel block={block} />
-            ) : actual === "Connections" ? (
+            {actual === "Connections" ? (
               <Connections />
             ) : actual === "Security" ? (
               <SecuritySettings />

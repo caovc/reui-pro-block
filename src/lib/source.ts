@@ -15,6 +15,10 @@ const raw = import.meta.glob(
     "/src/components/icons/*.{ts,tsx}",
     "/src/components/reui/**/*.{ts,tsx,css}",
     "/src/templates/workflow/free/flowly-toggle-group.tsx",
+    "/src/templates/collaboration/drive-settings-free.tsx",
+    "/src/templates/collaboration/drive-settings-{data,options}.ts",
+    "/src/templates/collaboration/drive-settings-free/phone-input.tsx",
+    "/src/templates/collaboration/assets/drive-phone-LICENSES.txt",
     "/src/hooks/*.{ts,tsx}",
     "/src/lib/{utils,download,demo-artwork,maplibre-runtime,ui-foundation}.ts",
     "/src/data/types.ts",
@@ -38,6 +42,10 @@ export function blockFiles(
     theme,
     dark,
   });
+  if (files["src/templates/collaboration/drive-settings-free/phone-input.tsx"] !== undefined) {
+    const notice = "src/templates/collaboration/assets/drive-phone-LICENSES.txt";
+    files[notice] = raw[`/${notice}`];
+  }
   files["components.json"] = JSON.stringify(getFoundationComponentsConfig(theme), null, 2) + "\n";
   return files;
 }

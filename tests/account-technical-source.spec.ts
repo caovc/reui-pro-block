@@ -14,14 +14,49 @@ import {
 const cases = [
   { id: "sheet-13", category: "sheet", name: "New Cron Job", module: "technical", width: 390 },
   {
+    id: "profile-2",
+    category: "profile",
+    name: "Admin Permissions",
+    module: "account-admin",
+    width: 1440,
+  },
+  {
     id: "profile-4",
     category: "profile",
     name: "Mailbox Accounts",
     module: "account",
     width: 1440,
   },
+  {
+    id: "profile-6",
+    category: "profile",
+    name: "Referral Rewards",
+    module: "account-referrals",
+    width: 390,
+  },
+  {
+    id: "profile-7",
+    category: "profile",
+    name: "Meeting Capture",
+    module: "account-capture",
+    width: 390,
+  },
+  {
+    id: "settings-5",
+    category: "settings",
+    name: "Role Capabilities",
+    module: "account-capabilities",
+    width: 1440,
+  },
 ] as const;
 const forms = "src/blocks/application/forms.tsx";
+const adminControls = [
+  "src/templates/collaboration/drive-settings-free.tsx",
+  "src/templates/collaboration/drive-settings-data.ts",
+  "src/templates/collaboration/drive-settings-options.ts",
+  "src/templates/collaboration/drive-settings-free/phone-input.tsx",
+  "src/templates/collaboration/assets/drive-phone-LICENSES.txt",
+];
 
 for (const primitive of ["radix", "base"] as const) {
   for (const { id, category, name, module, width } of cases) {
@@ -40,7 +75,12 @@ for (const primitive of ["radix", "base"] as const) {
         route: `${primitive === "base" ? "./base/" : "./"}#/block/application/${category}/${id}?${preset}`,
         defaultPath: leaf,
         selectedPath: leaf,
-        requiredFiles: [leaf, forms],
+        requiredFiles: [
+          leaf,
+          forms,
+          "src/blocks/application/form-panel.ts",
+          ...(id === "profile-2" ? adminControls : []),
+        ],
       };
       await page.goto(target.route);
       await expect(page.locator("html")).toHaveAttribute("data-ui-primitive", primitive);
@@ -70,6 +110,7 @@ for (const primitive of ["radix", "base"] as const) {
 
       const { files } = await captureOriginalArchive(page, target, panel, info);
       for (const path of target.requiredFiles) {
+        expect(files[path], path).toBeDefined();
         expectRawBytes(files[path]!, await fileBytes(path), path);
       }
       expect(readStarterBlockMetadata(strFromU8(files["src/Example.tsx"]!))).toMatchObject({

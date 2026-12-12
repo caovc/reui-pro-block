@@ -144,7 +144,9 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     return paths("data", "solution-dev-ops-variants/deploy-board");
   if (block.group === "application") {
     const panel = specializedFormPanel(block);
-    if (panel) return paths("application", panel, "forms");
+    if (panel) {
+      return [...paths("application", panel, "forms"), "src/blocks/application/form-panel.ts"];
+    }
     if (block.category === "rich-text-editor") {
       return [
         ...paths(

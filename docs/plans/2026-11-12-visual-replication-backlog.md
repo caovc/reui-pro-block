@@ -6,6 +6,15 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Account settings
+
+The five public previews have distinct layouts. The previous shared settings form also submitted when some Radix actions were clicked. Each block now opens its own implementation in the source viewer.
+
+- [Admin Permissions](https://reui.io/blocks/application/profile/profile-2) has six tabs. Saving or cancelling edits affects the current tab. The free ReUI Data Grid displays members, and permission checks are independent across roles. Saved values stay in the browser session.
+- [Mailbox Accounts](https://reui.io/blocks/application/profile/profile-4) separates connected inboxes, reply routing and signature settings. Disconnecting an inbox then adding one could give two inboxes the same address. Each connection now gets an unused address.
+- [Referral Rewards](https://reui.io/blocks/application/profile/profile-6) shows progress, qualification rules, reward tiers and recent activity. The copy controls offer a manual fallback. The CSV uses the visible activity records.
+- [Meeting Capture](https://reui.io/blocks/application/profile/profile-7) provides meeting, consent, template and delivery preferences. [Role Capabilities](https://reui.io/blocks/application/settings/settings-5) groups ten switches inside a ReUI Frame and validates additional permission names. Changes are local demonstrations. No meeting is recorded, no mailbox is connected and no invitations are sent.
+
 ## Booking, customer records and fleet operations
 
 - Schedule 4 uses the selected date to show the host, platform, duration and available appointment times. Past dates are disabled. Days without appointments have their own empty state. The free ReUI calendar and frame use Bricklane’s October 22 fixture. [Public Booking Page](https://reui.io/blocks/application/schedule/schedule-4)
@@ -22,6 +31,7 @@ and unavailable backend services are intentional boundaries.
 - On March 26, 2027, Jerusalem changes from GMT+2 to GMT+3 before the first available session. The timezone label now follows the selected local time or the first available slot. The 10:30 confirmation retains the local time and shows GMT+3.
 - Switching a live Golf event to Shotgun left the last group at 11:52 AM on the leaderboard. All seven groups now start at 11:04 AM, including in the scorecard and elapsed time calculation. Switching back restores each group's staggered start.
 - A robot and its spare part can be at different hubs. Work orders and the reorder dialog identify the selected part by its SKU and its own hub, including when another hub uses the same SKU.
+- On a 390px phone, the maintenance confirmation covered Reorder part in both downloaded projects. It now appears at the top on phones so users can reorder or undo while it is visible.
 
 ## Miro clinic openings
 
