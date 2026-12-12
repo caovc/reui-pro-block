@@ -144,6 +144,7 @@
 }
 .miro-chair-preview dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .miro-chair-preview [data-slot="sheet-footer"] {
   flex-direction: row;

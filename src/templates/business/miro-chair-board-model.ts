@@ -13,6 +13,7 @@ export interface MiroChairBooking {
   date?: string;
   end?: string;
   room?: string;
+  note?: string;
 }
 export interface MiroChairEventData {
   bookingIndex: number;

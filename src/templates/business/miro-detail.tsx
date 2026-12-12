@@ -1,4 +1,5 @@
 import { formatMiroClock, type MiroOpenTimeDraft } from "./miro-open-time-model";
+import type { MiroChairBooking } from "./miro-chair-board-model";
 import { miroClinicAsOf, miroClinicSeedDoctors } from "./miro-settings-integration";
 import { useTable, type ColumnDef } from "@tanstack/react-table";
 import {
@@ -256,15 +257,7 @@ export function BookingSheet({
   onCloseAutoFocus?: (event: Event) => void;
   practitioners?: string[];
   initialSlot?: MiroOpenTimeDraft;
-  onSave: (v: {
-    patient: string;
-    doctor: string;
-    procedure: string;
-    time: string;
-    end: string;
-    date: string;
-    status: string;
-  }) => void;
+  onSave: (booking: MiroChairBooking) => void;
 }) {
   const [date, setDate] = useState(initialSlot?.date ?? miroClinicAsOf);
   const [patient, setPatient] = useState("");
@@ -297,7 +290,10 @@ export function BookingSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="bt-floating-sheet" onCloseAutoFocus={onCloseAutoFocus}>
+      <SheetContent
+        className="bt-floating-sheet miro-booking-sheet"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <SheetHeader>
           <SheetTitle>New Booking</SheetTitle>
           <SheetDescription className="sr-only">Book a chair for a patient.</SheetDescription>
@@ -307,7 +303,18 @@ export function BookingSheet({
           onSubmit={(e) => {
             e.preventDefault();
             if (!canSave) return;
-            onSave({ patient, doctor: selectedDoctor, procedure, time: start, end, date, status });
+            const fields = new FormData(e.currentTarget);
+            onSave({
+              patient,
+              doctor: selectedDoctor,
+              procedure,
+              time: start,
+              end,
+              date,
+              status,
+              room: fields.get("room")?.toString().trim() || undefined,
+              note: fields.get("note")?.toString().trim() || undefined,
+            });
             onOpenChange(false);
           }}
         >
@@ -365,7 +372,7 @@ export function BookingSheet({
                 required
               />
             </label>
-            <div className="bt-grid-2">
+            <div className="bt-grid-2 miro-booking-times">
               <label>
                 Start
                 <Choice
@@ -391,11 +398,11 @@ export function BookingSheet({
             </label>
             <label>
               Room
-              <Input placeholder="Op 1" />
+              <Input name="room" placeholder="Op 1" />
             </label>
             <label>
               Note
-              <Textarea placeholder="Note for the chairside team" rows={3} />
+              <Textarea name="note" placeholder="Note for the chairside team" rows={3} />
             </label>
           </div>
           <SheetFooter>

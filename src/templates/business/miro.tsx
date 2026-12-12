@@ -10,7 +10,11 @@ import { useEventCalendarSelector } from "@/components/reui/event-calendar/event
 import { format, subDays } from "date-fns";
 import { MiroChairBoard } from "./miro-chair-board";
 import { useMiroChairCalendar } from "./miro-chair-calendar";
-import { miroChairInitialDate, miroChairStatuses } from "./miro-chair-board-model";
+import {
+  miroChairInitialDate,
+  miroChairStatuses,
+  type MiroChairBooking,
+} from "./miro-chair-board-model";
 import {
   deriveMiroOpenTime,
   formatMiroDuration,
@@ -43,15 +47,7 @@ import { MiroProcedureMixChart, MiroPatientVolumeChart } from "./miro-dashboard-
 import "./miro-layout.css";
 
 const doctors = miroClinicSeedDoctors;
-type Appointment = {
-  patient: string;
-  doctor: string;
-  procedure: string;
-  time: string;
-  status: string;
-  date?: string;
-  end?: string;
-};
+
 export default function Miro() {
   const [procedureLegendPortal, setProcedureLegendPortal] = useState<HTMLDivElement | null>(null);
   const clinicRecords = useClinicRecords();
@@ -88,7 +84,7 @@ export default function Miro() {
   function startBooking(slot?: MiroOpenTimeDraft, opener?: HTMLButtonElement) {
     setBooking((current) => ({ id: current.id + 1, open: true, slot, opener }));
   }
-  const [appointments, setAppointments] = useState<Appointment[]>([
+  const [appointments, setAppointments] = useState<MiroChairBooking[]>([
     {
       patient: "Lena Morris",
       doctor: doctors[0],

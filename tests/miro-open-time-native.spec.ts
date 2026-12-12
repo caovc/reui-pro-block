@@ -96,9 +96,14 @@ for (const [primitive, mount] of [
     }) => {
       const { panel, slots, form } = await openTime(page);
       const slot = slots.filter({ hasText: "8:45 AM" });
+      const room = form.getByRole("textbox", { name: "Room", exact: true });
+      const note = form.getByRole("textbox", { name: "Note", exact: true });
+      const instructions = "Prepare the room.\nConfirm the follow-up date.";
       await expect(slot).toContainText("Dr. Felix Bennett");
       await slot.click();
       await expectSlot(form, "Dr. Felix Bennett", "08:45 AM", "09:15 AM");
+      await room.fill("Discarded room");
+      await note.fill("Discarded note");
       await page.keyboard.press("Escape");
       await expect(slot).toBeFocused();
       const longer = slots.filter({ hasText: "10:15 AM" });
@@ -107,8 +112,12 @@ for (const [primitive, mount] of [
       await form.getByRole("button", { name: "Cancel", exact: true }).click();
       await expect(longer).toBeFocused();
       await slot.click();
+      await expect(room).toHaveValue("");
+      await expect(note).toHaveValue("");
       await form.getByRole("combobox", { name: "Patient", exact: true }).click();
       await page.getByRole("option", { name: "Katherine Chen", exact: true }).click();
+      await room.fill(" Op 4 ");
+      await note.fill(instructions);
       await form.getByRole("button", { name: "Save", exact: true }).click();
       await expect(form).toBeHidden();
       await expect(slot).toHaveCount(0);
@@ -121,6 +130,8 @@ for (const [primitive, mount] of [
       ).toBeFocused();
       await panel.getByRole("button", { name: "Book the first open slot", exact: true }).click();
       await expectSlot(form, "Dr. Leila Hart", "08:00 AM", "08:30 AM");
+      await expect(room).toHaveValue("");
+      await expect(note).toHaveValue("");
       await expect(form.getByRole("combobox", { name: "Patient", exact: true })).toHaveText(
         "Search patients...",
       );
@@ -146,6 +157,10 @@ for (const [primitive, mount] of [
       const details = page.getByRole("dialog", { name: "Katherine Chen", exact: true });
       await expect(details).toContainText("8:45 AM – 9:15 AM");
       await expect(details).toContainText("Dr. Felix Bennett");
+      await expect(details.getByText("Op 4", { exact: true })).toBeVisible();
+      const savedNote = details.getByText(instructions, { exact: true });
+      await expect(savedNote).toBeVisible();
+      expect(await savedNote.textContent()).toBe(instructions);
     });
   }
 }

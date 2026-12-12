@@ -24,6 +24,7 @@ and unavailable backend services are intentional boundaries.
 
 - In the [public dashboard](https://miro-clinic.reui.io/dashboard), Show all expands five openings to eighteen in place. The original replica navigated to Appointments. Its chair summaries were static and each time button opened the same 8 AM booking. The header shortcut, chair summaries and individual slots now open the existing booking form with a 30-minute draft for the chosen chair and time.
 - The local one-day schedule uses Bricklane’s demo clinicians and hours. Saved bookings remove occupied time from the sidebar and dashboard, and the chair board displays the saved record. The local fixtures do not contact a clinic or an external appointment service.
+- At 390px the public sheet places Start and End side by side with a 12px gap. Stacking them in the replica put the lower part of Note behind the footer. The booking sheet now keeps the two controls on one row and lets the form scroll on short screens. Its Room and Note fields follow the saved appointment into the chair preview and stay out of the next draft.
 
 ## December 9 review
 

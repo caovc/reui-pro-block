@@ -358,6 +358,12 @@ export function MiroChairBoard({
                 </dd>
                 <dt>Room</dt>
                 <dd>{booking.room || "—"}</dd>
+                {booking.note && (
+                  <>
+                    <dt>Note</dt>
+                    <dd className="whitespace-pre-wrap">{booking.note}</dd>
+                  </>
+                )}
               </dl>
             </div>
           )}

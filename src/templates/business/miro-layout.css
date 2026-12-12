@@ -216,6 +216,42 @@
   border-radius: 0;
 }
 
+/* The free Sheet renders in a portal outside the clinic page. */
+.bt-floating-sheet.miro-booking-sheet[data-slot="sheet-content"] {
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  height: calc(100dvh - 32px);
+  border-left: 1px solid var(--border);
+}
+
+.miro-booking-sheet[data-slot="sheet-content"] > [data-slot="sheet-header"],
+.miro-booking-sheet .bt-sheet-form > .bt-form {
+  padding-block: 16px;
+}
+
+.miro-booking-sheet > [data-slot="sheet-close"] {
+  right: 16px;
+  width: 32px;
+  height: 32px;
+}
+
+.miro-booking-sheet .bt-form label {
+  min-width: 0;
+  gap: 6px;
+}
+
+.miro-booking-sheet .miro-booking-times {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.miro-booking-sheet .bt-sheet-form > [data-slot="sheet-footer"] {
+  padding-block: 12px;
+}
+
 @media (max-width: 767px) {
   .miro-layout-heading {
     font-size: 16px;
