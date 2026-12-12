@@ -5,6 +5,7 @@ import { readGolfClubMembers } from "./golf-robot-fleet-club-model";
 import {
   golfDateLabel,
   golfEventEntryState,
+  golfEventGroupStartMinute,
   golfMoney,
   type GolfEvent,
 } from "./golf-robot-fleet-admin-model";
@@ -38,7 +39,7 @@ export function GolfEventDetails({
   const teeTimes = Array.from(groups, ([group, names]) => ({
     group,
     names,
-    minute: event.start === "Shotgun" ? event.firstTee : event.firstTee + group * event.interval,
+    minute: golfEventGroupStartMinute(event, group),
   })).sort((a, b) => a.group - b.group);
   const unpaid = event.feeCents ? players.filter((player) => !player.paid).length : 0;
   const details = [

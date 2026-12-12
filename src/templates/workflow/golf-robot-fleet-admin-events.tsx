@@ -18,6 +18,7 @@ import {
   golfEntryResult,
   golfEventEntryState,
   golfEventFormats,
+  golfEventGroupStartMinute,
   golfEventHandicapStrokes,
   golfEventHoleNumbers,
   readGolfEventResults,
@@ -310,7 +311,7 @@ function ScoreEditor({
   const par = runtime.book.holes[hole - 1].par;
   return (
     <GolfAdminDialog
-      title={`Hole ${hole}, ${golfTime(event.firstTee + group * event.interval)} group`}
+      title={`Hole ${hole}, ${golfTime(golfEventGroupStartMinute(event, group))} group`}
       description={`Par ${par}, stroke index ${golfStrokeIndexes[hole - 1]}. Enter gross strokes; points follow from the playing handicap.`}
       open
       onClose={onClose}
@@ -463,7 +464,7 @@ function GolfEventPage({
         ...entry,
         ...golfEntryResult(book, entry, event),
         name: members.find((member) => member.id === entry.memberId)?.name ?? "Former member",
-        tee: event.firstTee + entry.group * event.interval,
+        tee: golfEventGroupStartMinute(event, entry.group),
       }))
       .sort((a, b) =>
         event.format === "Stroke play"
@@ -493,7 +494,15 @@ function GolfEventPage({
         return index < 0 ? live.holes : index + 1;
       }),
     );
-    return { group, entries, through, nextHole };
+    const startMinute = golfEventGroupStartMinute(live, group);
+    return {
+      group,
+      entries,
+      through,
+      nextHole,
+      startMinute,
+      elapsedMinutes: golfNowMinute - startMinute,
+    };
   });
   const field: DomainField<ScoredEntry>[] = [
     {
@@ -618,7 +627,8 @@ function GolfEventPage({
               >
                 <p className="golf-admin-event-description">
                   {live.format} · Full handicap · {live.entries.length} players in {groups.length}{" "}
-                  groups · Tee times from {golfTime(live.firstTee)} · {live.tees} tees
+                  groups · {live.start === "Shotgun" ? "Shotgun at" : "Tee times from"}{" "}
+                  {golfTime(live.firstTee)} · {live.tees} tees
                 </p>
               </GolfAdminPanel>
               <GolfAdminPanel
@@ -657,7 +667,7 @@ function GolfEventPage({
                 {groups.map((group) => (
                   <article key={group.group}>
                     <header>
-                      <strong>{golfTime(live.firstTee + group.group * live.interval)}</strong>
+                      <strong>{golfTime(group.startMinute)}</strong>
                       <Badge variant={group.through === live.holes ? "success-light" : "secondary"}>
                         {group.entries.every((entry) => entry.posted)
                           ? "Posted"
@@ -682,10 +692,7 @@ function GolfEventPage({
                       ))}
                     </div>
                     <small>
-                      {Math.floor(
-                        (golfNowMinute - live.firstTee - group.group * live.interval) / 60,
-                      )}
-                      h {(golfNowMinute - live.firstTee - group.group * live.interval) % 60}m out
+                      {Math.floor(group.elapsedMinutes / 60)}h {group.elapsedMinutes % 60}m out
                     </small>
                     {group.through === live.holes ? (
                       <GolfAdminButton
@@ -963,7 +970,7 @@ function GolfEventPage({
               {groups.map((group) => (
                 <div className="golf-admin-score-task" key={group.group}>
                   <div>
-                    <strong>{golfTime(live.firstTee + group.group * live.interval)} group</strong>
+                    <strong>{golfTime(group.startMinute)} group</strong>
                     <small>
                       {group.entries
                         .map((entry) =>

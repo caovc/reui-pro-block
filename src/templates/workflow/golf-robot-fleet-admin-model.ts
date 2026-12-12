@@ -639,6 +639,13 @@ export function golfStableford(
     ? null
     : Math.max(0, 2 + par + golfHandicapStrokes(handicap, strokeIndex) - gross);
 }
+export function golfEventGroupStartMinute(
+  event: Pick<GolfEvent, "start" | "firstTee" | "interval">,
+  group: number,
+) {
+  return event.start === "Shotgun" ? event.firstTee : event.firstTee + group * event.interval;
+}
+
 export function golfEventHoleNumbers(event: Pick<GolfEvent, "holes" | "firstHole">) {
   const first = event.holes === 9 && event.firstHole === 10 ? 10 : 1;
   return Array.from({ length: event.holes }, (_, index) => first + index);
