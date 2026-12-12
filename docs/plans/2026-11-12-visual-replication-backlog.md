@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Booking, customer records and fleet operations
+
+- Schedule 4 uses the selected date to show the host, platform, duration and available appointment times. Past dates are disabled. Days without appointments have their own empty state. The free ReUI calendar and frame use Bricklane’s October 22 fixture. [Public Booking Page](https://reui.io/blocks/application/schedule/schedule-4)
+- Each upcoming Golf event links to its own field, grouped tee times and event details. The field links to member records. Staggered starts follow the event interval and shotgun groups share the start time. A separate Edit button opens the existing form. [Public event](https://golf-robot-fleet.reui.io/events/ev-1119)
+- Robot Fleet maintenance can add a part to a hub and select it in a work order. Receiving stock releases a waiting order. The stock table and reorder form use the same price in cents. Three parts at $2.25 have a value of $6.75. [Public maintenance](https://robot-fleet.reui.io/maintenance)
+- Manifest’s Customers menu opens the directory and its groups. Group member exports follow the current local customer records. The directory exports its own rows in the selected sort order, including new customers and names containing commas or quotes. [Customers navigation audit](../templates-business-layout-review.md)
+- The Code tab and source drawer open the implementing file for 13 technical sheets and five account panels. The source picker also retains the shared form shell. Clipboard, single-file and project downloads use the selected implementation.
+
 ## December 9 review
 
 - Pulse board actions now create tickets in the selected lane. The free ReUI Kanban and ticket sheet keep the initiating button as the focus target. Tickets started at SLA Risk carry the matching At Risk state into the detail view. The global New ticket action still starts in New.

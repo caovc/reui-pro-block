@@ -717,6 +717,8 @@ export function templateImplementationTargets(template: {
       "golf-robot-fleet-club-members",
       "golf-robot-fleet-club-shop",
       "golf-robot-fleet-admin",
+      "golf-robot-fleet-admin-events",
+      "golf-robot-fleet-event-details",
     ],
     "robot-fleet": [
       "robot-fleet-dashboard",

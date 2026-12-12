@@ -132,9 +132,16 @@ for (const [foundation, root] of [
         await dialog.getByRole("button", { name: "Create event", exact: true }).click();
         await expect(dialog).toHaveCount(0);
         await expect(create).toBeFocused();
-        const event = main.getByRole("button", { name: /Juniper Back Nine Open/ });
+        const event = main.getByRole("link", {
+          name: "Open field for Juniper Back Nine Open",
+          exact: true,
+        });
         await expect(event).toContainText("$12.34");
-        await event.click();
+        const editEvent = main.getByRole("button", {
+          name: "Edit Juniper Back Nine Open",
+          exact: true,
+        });
+        await editEvent.click();
         const editor = page.getByRole("dialog", { name: "Juniper Back Nine Open", exact: true });
         await expect(editor.getByRole("combobox", { name: "Holes", exact: true })).toContainText(
           "Back nine",
@@ -143,7 +150,7 @@ for (const [foundation, root] of [
         await expect(editor.locator(".golf-admin-field-members a")).toHaveCount(1);
         await memberHref(editor.locator(".golf-admin-field-members a"), foundation, style);
         await editor.getByRole("button", { name: "Cancel", exact: true }).click();
-        await event.click();
+        await editEvent.click();
         await expect(editor.locator(".golf-admin-field-members a")).toHaveCount(1);
         await editor.getByRole("button", { name: "Cancel", exact: true }).click();
         await main.getByRole("tab", { name: "Results", exact: true }).click();

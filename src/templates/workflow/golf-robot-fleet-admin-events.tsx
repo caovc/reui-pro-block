@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "./free/flowly-toggle-group";
 import { GolfBeaconButton } from "./golf-robot-fleet-context";
+import { GolfEventDetails } from "./golf-robot-fleet-event-details";
 import { readGolfClubMembers } from "./golf-robot-fleet-club-model";
 import { golfAsOf, golfNowMinute, golfTime } from "./golf-robot-fleet-model";
 import {
@@ -376,7 +377,7 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
   const mobile = useIsMobile(1024);
   const { book, admin, run, clearError } = runtime;
   const members = useMemo(() => readGolfClubMembers(book), [book]);
-  const [tab, setTab] = useState("Live");
+  const [tab, setTab] = useState(runtime.path === "/events" ? "Live" : "Upcoming");
   const [filter, setFilter] = useState("All");
   const [editor, setEditor] = useState<GolfEvent | null>(null);
   const [recording, setRecording] = useState<{
@@ -386,6 +387,45 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
   } | null>(null);
   const [card, setCard] = useState<{ eventId: string; entryId: string } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  function openEventEditor(event: GolfEvent, button: HTMLButtonElement) {
+    clearError();
+    opener.current = button;
+    setEditor(event);
+  }
+  const eventForEditor = editor && (admin.events.find((event) => event.id === editor.id) ?? editor);
+  const eventEditor = eventForEditor && (
+    <EventEditor
+      key={eventForEditor.id}
+      runtime={runtime}
+      event={eventForEditor}
+      opener={opener}
+      onClose={() => setEditor(null)}
+    />
+  );
+  if (runtime.path !== "/events") {
+    const event = admin.events.find((item) => runtime.path === `/events/${item.id}`);
+    if (!event) {
+      return (
+        <GolfAdminPanel title="Event not found">
+          <a className="golf-admin-link" href={runtime.href("/events")}>
+            Back to events
+          </a>
+        </GolfAdminPanel>
+      );
+    }
+    return (
+      <>
+        <GolfEventDetails
+          key={event.id}
+          event={event}
+          book={book}
+          href={runtime.href}
+          onEdit={(button) => openEventEditor(event, button)}
+        />
+        {editor?.id === event.id && eventEditor}
+      </>
+    );
+  }
   const live = admin.events.find((event) => event.status === "Live")!;
   const ahead = admin.events.filter((event) => event.status === "Upcoming");
   const results = admin.events.filter((event) => event.status === "Results");
@@ -514,7 +554,6 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
       render: (row) => <strong data-golf-event-points={row.id}>{row.points}</strong>,
     },
   ];
-  const eventForEditor = editor && (admin.events.find((event) => event.id === editor.id) ?? editor);
   const scoreEvent = recording && admin.events.find((event) => event.id === recording.eventId);
   const cardEvent = card && admin.events.find((event) => event.id === card.eventId);
   const cardEntry = cardEvent?.entries.find((entry) => entry.id === card?.entryId);
@@ -729,17 +768,8 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
                   )
                   .map((event) => {
                     const winner = readGolfEventResults(book, event)[0];
-                    return (
-                      <GolfAdminButton
-                        variant="ghost"
-                        key={event.id}
-                        className="golf-admin-event-row"
-                        onClick={(e) => {
-                          clearError();
-                          opener.current = e.currentTarget;
-                          setEditor(event);
-                        }}
-                      >
+                    const summary = (
+                      <>
                         <span className="golf-admin-date">
                           <small>
                             {new Date(event.date + "T12:00:00Z").toLocaleDateString("en-US", {
@@ -797,7 +827,38 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
                                 : "Entries closed"}
                         </Badge>
                         <ArrowUpRight />
-                      </GolfAdminButton>
+                      </>
+                    );
+                    if (event.status !== "Upcoming") {
+                      return (
+                        <GolfAdminButton
+                          key={event.id}
+                          variant="ghost"
+                          className="golf-admin-event-row"
+                          onClick={(e) => openEventEditor(event, e.currentTarget)}
+                        >
+                          {summary}
+                        </GolfAdminButton>
+                      );
+                    }
+                    return (
+                      <div key={event.id} className="golf-admin-event-actions">
+                        <GolfAdminButton asChild variant="ghost" className="golf-admin-event-row">
+                          <a
+                            aria-label={`Open field for ${event.name}`}
+                            href={runtime.href(`/events/${event.id}`)}
+                          >
+                            {summary}
+                          </a>
+                        </GolfAdminButton>
+                        <GolfAdminButton
+                          variant="ghost"
+                          aria-label={`Edit ${event.name}`}
+                          onClick={(e) => openEventEditor(event, e.currentTarget)}
+                        >
+                          Edit
+                        </GolfAdminButton>
+                      </div>
                     );
                   })}
               </div>
@@ -934,15 +995,7 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
           <GolfBeaconButton />
         </aside>
       </div>
-      {eventForEditor && (
-        <EventEditor
-          key={eventForEditor.id}
-          runtime={runtime}
-          event={eventForEditor}
-          opener={opener}
-          onClose={() => setEditor(null)}
-        />
-      )}
+      {eventEditor}
       {recording && scoreEvent && (
         <ScoreEditor
           key={`${scoreEvent.id}-${recording.group}`}

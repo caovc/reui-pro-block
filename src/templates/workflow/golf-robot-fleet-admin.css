@@ -442,6 +442,50 @@
   width: 16px;
   color: var(--muted-foreground);
 }
+.golf-admin-event-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.golf-admin-event-actions > .golf-admin-event-row {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  border-bottom: 0;
+}
+.golf-admin-event-actions > button {
+  flex: none;
+}
+.golf-admin-event-detail {
+  height: 100%;
+}
+.golf-admin-page:has(.golf-admin-event-detail) .golf-admin-page-heading h1 {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow-wrap: anywhere;
+}
+.golf-admin-page:has(.golf-admin-event-detail) .golf-admin-page-heading p {
+  flex-shrink: 0;
+}
+.golf-admin-event-detail td.golf-admin-tee-players {
+  white-space: normal;
+}
+.golf-admin-event-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 16px;
+  margin: 8px 12px 12px;
+}
+.golf-admin-event-facts dt {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.golf-admin-event-facts dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
 .golf-admin-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
