@@ -261,6 +261,9 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     if (block.category === "schedule" && ["schedule-1", "schedule-8"].includes(block.id)) {
       return paths("application", "schedule-agendas", "schedule");
     }
+    if (block.id === "schedule-4") {
+      return paths("application", "schedule-booking-page", "schedule");
+    }
     if (
       block.category === "schedule" &&
       ["schedule-2", "schedule-3", "schedule-9"].includes(block.id)

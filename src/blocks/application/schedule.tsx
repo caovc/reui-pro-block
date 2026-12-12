@@ -1,5 +1,6 @@
 import ScheduleAgendas from "./schedule-agendas";
 import { TimeRangePicker, MeetingScheduler, SessionBooking } from "./schedule-booking";
+import BookingPage from "./schedule-booking-page";
 import { useState } from "react";
 import { ArrowRight, CalendarDays, Check, ChevronDown, Clock, Globe, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -506,6 +507,7 @@ export default function ScheduleBlock({ block }: BlockProps) {
     return <ScheduleAgendas block={block} />;
   if (block.id === "schedule-2") return <TimeRangePicker />;
   if (block.id === "schedule-3") return <MeetingScheduler />;
+  if (block.id === "schedule-4") return <BookingPage />;
   if (block.id === "schedule-9") return <SessionBooking />;
   return <LegacyScheduleBlock block={block} />;
 }
