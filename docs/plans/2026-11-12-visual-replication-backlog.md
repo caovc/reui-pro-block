@@ -13,6 +13,9 @@ and unavailable backend services are intentional boundaries.
 - Robot Fleet maintenance can add a part to a hub and select it in a work order. Receiving stock releases a waiting order. The stock table and reorder form use the same price in cents. Three parts at $2.25 have a value of $6.75. [Public maintenance](https://robot-fleet.reui.io/maintenance)
 - Manifest’s Customers menu opens the directory and its groups. Group member exports follow the current local customer records. The directory exports its own rows in the selected sort order, including new customers and names containing commas or quotes. [Customers navigation audit](../templates-business-layout-review.md)
 - The Code tab and source drawer open the implementing file for 13 technical sheets and five account panels. The source picker also retains the shared form shell. Clipboard, single-file and project downloads use the selected implementation.
+- The public Booking Page shows different time zone labels in Shanghai and New York while keeping the local slot times. The replica follows this behavior. Reset returns the calendar to its initial month and focuses the first appointment date.
+- Upcoming event titles wrap inside their column at narrow and wide widths. Shotgun starts disable the interval control. Browser Back closes the event editor without saving its draft.
+- Maintenance uses the free ReUI Badge to distinguish empty stock from a positive quantity at or below the reorder threshold. Receiving more than the minimum clears the warning. The downloadable template declares the GeoJSON types imported by its map.
 
 ## December 9 review
 
