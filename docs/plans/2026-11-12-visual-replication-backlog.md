@@ -16,6 +16,9 @@ and unavailable backend services are intentional boundaries.
 - The public Booking Page shows different time zone labels in Shanghai and New York while keeping the local slot times. The replica follows this behavior. Reset returns the calendar to its initial month and focuses the first appointment date.
 - Upcoming event titles wrap inside their column at narrow and wide widths. Shotgun starts disable the interval control. Browser Back closes the event editor without saving its draft.
 - Maintenance uses the free ReUI Badge to distinguish empty stock from a positive quantity at or below the reorder threshold. Receiving more than the minimum clears the warning. The downloadable template declares the GeoJSON types imported by its map.
+- On Manifest and Surge, opening an order from the filtered table changed its fulfillment immediately. The order dialog now shows the record first. After an explicit change, focus returns to the order or to search if the row has left the results. Order exports use the current search and sort order. Surge customer exports follow the same table behavior as Manifest.
+- A closed Golf event previously offered an Add member action that always failed. A full event could still show Open in Details. The field, editor and list now share the same registration state, including the live-event exception.
+- The public booking page shows the weekday and day above the slots. At 1440px the extra month in the replica wrapped the title. The shorter heading keeps the full date in the booking summary. The phone calendar uses 42px minimum day buttons while retaining all seven columns.
 
 ## December 9 review
 

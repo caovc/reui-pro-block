@@ -121,6 +121,52 @@ for (const primitive of ["radix", "base"] as const) {
         expect(first.x).toBeGreaterThan(calendar.x + calendar.width);
       }
     });
+
+    test(`${primitive} ${width}px Booking Page shows a compact date above evenly spaced slots`, async ({
+      page,
+    }) => {
+      await openBooking(page, primitive, width);
+      const frame = page.getByRole("region", { name: "Booking page" });
+      const times = frame.getByRole("region", { name: "Appointment times" });
+      const heading = times.getByRole("heading", { level: 3 });
+      const day = (number: number) => frame.locator(`button[data-day="10/${number}/2026"]`);
+      await expect(heading).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const title = await heading.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        const row = element.getBoundingClientRect();
+        return {
+          text: element.textContent,
+          lines: text.getClientRects().length,
+          bottom: row.bottom,
+        };
+      });
+      const first = (await times.getByRole("button", { name: "09:00" }).boundingBox())!;
+      const second = (await times.getByRole("button", { name: "09:30" }).boundingBox())!;
+      const current = (await day(22).boundingBox())!;
+      const nextWeek = (await day(29).boundingBox())!;
+      expect.soft(title.text).toBe("Thursday, 22");
+      expect.soft(title.lines).toBe(1);
+      expect.soft(first.y - title.bottom).toBeCloseTo(6, 0);
+      expect.soft(first.height).toBeCloseTo(32, 0);
+      expect.soft(second.y - first.y - first.height).toBeCloseTo(6, 0);
+      expect.soft(current.height).toBeCloseTo(42, 0);
+      expect.soft(nextWeek.y - current.y).toBeCloseTo(46, 0);
+
+      await day(23).click();
+      await expect(heading).toHaveText("Friday, 23");
+      await times.getByRole("button", { name: "10:30" }).click();
+      const status = frame.locator("footer").getByRole("status");
+      await expect(status).toContainText("Ready to confirm");
+      await expect(status).toContainText("Friday, October 23, 2026 at 10:30");
+      await frame.getByRole("button", { name: "Reset" }).click();
+      await expect(heading).toHaveText("Thursday, 22");
+      await expect(status).toHaveText("Select a date and time to continue");
+      await day(24).click();
+      await expect(heading).toHaveText("Saturday, 24");
+      await expect(times.getByText("No slots available", { exact: true })).toBeVisible();
+    });
   }
   for (const [timezoneId, expected] of [
     ["Asia/Shanghai", "Asia/Shanghai (GMT+8)"],

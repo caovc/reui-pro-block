@@ -55,7 +55,7 @@ function AvailabilityDay({
     <CalendarDayButton
       {...props}
       modifiers={modifiers}
-      className={cn(className, "min-w-0 rounded-md bg-muted/30")}
+      className={cn(className, "min-h-10.5 min-w-0 rounded-md bg-muted/30")}
       aria-label={`${props["aria-label"]}, ${availability}`}
     >
       {children}
@@ -186,7 +186,9 @@ export default function BookingPage() {
             aria-label="Appointment times"
             className="min-h-88 min-w-0 border-t p-5 md:min-h-0 md:border-t-0 md:border-l"
           >
-            <h3 className="mb-3 text-sm font-semibold">{format(date, "EEEE, MMM d")}</h3>
+            <h3 className="mb-1.5 flex min-h-8 items-center text-sm font-semibold">
+              {format(date, "EEEE, d")}
+            </h3>
             {session ? (
               <ScrollArea className="h-72" type="auto">
                 <div className="grid gap-1.5 pr-1">
@@ -228,7 +230,7 @@ export default function BookingPage() {
               {confirmed && session
                 ? `Booked with ${session.host} for ${fullDate} at ${time} ${zoneLabel}.`
                 : time
-                  ? `${fullDate} at ${time} ${zoneLabel}`
+                  ? `Ready to confirm. ${fullDate} at ${time} ${zoneLabel}`
                   : "Select a date and time to continue"}
             </span>
           </p>
