@@ -54,6 +54,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import TechnicalPanel from "./technical";
 import AccountPanel from "./account";
+import { specializedFormPanel } from "./form-panel";
 import { Brand, Head, Team, NewItem, SearchInput, toast } from "./shared";
 import type { BlockProps, BlockMeta } from "@/data/types";
 const connections = [
@@ -668,10 +669,7 @@ export function SettingsBlock({ block }: BlockProps) {
               </p>
             </div>
             <Separator />
-            {section === "General" &&
-            /Admin Permissions|Role Capabilities|Mailbox Accounts|Referral Rewards|Meeting Capture/.test(
-              block.name,
-            ) ? (
+            {section === "General" && specializedFormPanel(block) === "account" ? (
               <AccountPanel block={block} />
             ) : actual === "Connections" ? (
               <Connections />
@@ -911,8 +909,7 @@ export function DialogBlock({ block }: BlockProps) {
   const cancel = /Cancel/.test(block.name);
   const content = (
     <div className="flex flex-col gap-6 py-4">
-      {/Cron|Deploy|Rollout|Firewall|SLO|Error Budget|Data|Connection|Audit/.test(block.name) &&
-      isSheet ? (
+      {specializedFormPanel(block) === "technical" ? (
         <TechnicalPanel block={block} />
       ) : invite ? (
         <FieldGroup>

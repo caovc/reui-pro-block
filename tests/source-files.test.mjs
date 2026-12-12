@@ -40,3 +40,28 @@ test("representative blocks expose their actual variant module and retain suppor
     assert.ok(Object.keys(files).some((path) => path.startsWith("src/components/")));
   }
 });
+
+test("specialized account and technical panels open their body and retain the form shell", () => {
+  const panelIds = {
+    account: ["profile-2", "profile-4", "profile-6", "profile-7", "settings-5"],
+    technical: Array.from({ length: 13 }, (_, i) => `sheet-${i + 12}`),
+  };
+  const blocks = catalog.flatMap((category) => category.blocks);
+  const forms = "src/blocks/application/forms.tsx";
+  for (const [module, ids] of Object.entries(panelIds)) {
+    const panel = `src/blocks/application/${module}.tsx`;
+    for (const id of ids) {
+      const block = blocks.find((entry) => entry.id === id);
+      assert.ok(block, id);
+      const files = assembleBlockFiles(block, raw);
+      assert.equal(Object.keys(files)[0], panel, id);
+      assert.equal(files[panel], raw[`/${panel}`], id);
+      assert.equal(files[forms], raw[`/${forms}`], id);
+    }
+  }
+  for (const id of ["sheet-11", "profile-3", "settings-4"]) {
+    const block = blocks.find((entry) => entry.id === id);
+    assert.ok(block, id);
+    assert.equal(Object.keys(assembleBlockFiles(block, raw))[0], forms, id);
+  }
+});

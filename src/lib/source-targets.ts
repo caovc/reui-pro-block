@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 
 // These are implementation modules, not the family routers or the generated
 // usage example. Keep variant-specific modules ahead of their shared fallback.
@@ -142,6 +143,8 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
   if (block.id === "solution-dev-ops-7")
     return paths("data", "solution-dev-ops-variants/deploy-board");
   if (block.group === "application") {
+    const panel = specializedFormPanel(block);
+    if (panel) return paths("application", panel, "forms");
     if (block.category === "rich-text-editor") {
       return [
         ...paths(
