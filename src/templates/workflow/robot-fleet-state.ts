@@ -31,12 +31,22 @@ export type FleetAccessArea = (typeof fleetAccessAreas)[number];
 export interface FleetPart {
   id: string;
   name: string;
+  sku: string;
   hubId: string;
   onHand: number;
   minimum: number;
   leadDays: number;
   unitCostCents: number;
   ordered: number;
+}
+export interface FleetPartDraft {
+  name: string;
+  sku: string;
+  hubId: string;
+  onHand: number | null;
+  minimum: number | null;
+  leadDays: number | null;
+  unitCost: number | null;
 }
 export interface FleetWorkOrder {
   id: string;
@@ -97,6 +107,7 @@ export type FleetCommand =
   | { type: "issue-assign"; id: string; personId: string }
   | { type: "work-order-add"; draft: Omit<FleetWorkOrder, "id" | "status"> }
   | { type: "work-order-status"; id: string; status: FleetWorkOrder["status"] }
+  | { type: "part-add"; draft: FleetPartDraft }
   | { type: "part-order"; id: string; quantity: number }
   | { type: "part-receive"; id: string }
   | {
@@ -129,6 +140,7 @@ export function createFleetWorkspace(): FleetWorkspace {
   const parts: FleetPart[] = names.map((name, index) => ({
     id: `part-${index + 1}`,
     name,
+    sku: `BL-FL-${String(index + 1).padStart(3, "0")}`,
     hubId: book.hubs[index % book.hubs.length].id,
     onHand: [0, 7, 11, 3, 18, 2, 9, 1, 4][index],
     minimum: [6, 4, 8, 4, 10, 3, 6, 3, 2][index],
@@ -207,6 +219,31 @@ export function createFleetWorkspace(): FleetWorkspace {
     issueAssignments: {},
   };
   return { data, undo: [], sequence: 0 };
+}
+
+function wholeUnits(value: number | null, minimum: number): value is number {
+  return value !== null && Number.isSafeInteger(value) && value >= minimum;
+}
+
+export function readFleetPartDraft(
+  draft: FleetPartDraft,
+): Omit<FleetPart, "id" | "ordered"> | null {
+  const name = draft.name.trim();
+  const sku = draft.sku.trim();
+  const { hubId, onHand, minimum, leadDays, unitCost } = draft;
+  if (
+    !name ||
+    !sku ||
+    !hubId ||
+    !wholeUnits(onHand, 0) ||
+    !wholeUnits(minimum, 1) ||
+    !wholeUnits(leadDays, 0) ||
+    unitCost === null
+  )
+    return null;
+  const unitCostCents = Math.round(unitCost * 100);
+  if (!wholeUnits(unitCostCents, 1) || !Number.isSafeInteger(onHand * unitCostCents)) return null;
+  return { name, sku, hubId, onHand, minimum, leadDays, unitCostCents };
 }
 
 export function validateFleetMission(
@@ -497,6 +534,21 @@ export function applyFleetCommand(
         ),
       };
     label = `${command.status}: ${order.title}`;
+  } else if (command.type === "part-add") {
+    const part = readFleetPartDraft(command.draft);
+    if (!part || !book.hubs.some((hub) => hub.id === part.hubId))
+      return fail("Complete the part details and choose a stock location.");
+    if (
+      data.parts.some(
+        (row) => row.hubId === part.hubId && row.sku.toLowerCase() === part.sku.toLowerCase(),
+      )
+    )
+      return fail("This SKU is already stocked at the selected hub.");
+    data = {
+      ...data,
+      parts: [{ ...part, id: `part-custom-${sequence}`, ordered: 0 }, ...data.parts],
+    };
+    label = `Add ${part.name}`;
   } else if (command.type === "part-order") {
     const part = data.parts.find((row) => row.id === command.id);
     if (

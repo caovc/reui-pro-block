@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Bot,
   CalendarDays,
@@ -11,18 +11,23 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NumberField, NumberFieldGroup, NumberFieldInput } from "@/components/reui/number-field";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { type DomainField } from "@/blocks/data/grid-advanced-model-grid";
-import { robotFleetDate, robotFleetMoney, robotFleetTime } from "./robot-fleet-model";
+import { robotFleetDate, robotFleetTime } from "./robot-fleet-model";
 import {
+  readFleetPartDraft,
   type FleetData,
   type FleetPart,
+  type FleetPartDraft,
   type FleetWorkOrder,
   type RunFleetCommand,
 } from "./robot-fleet-state";
@@ -36,6 +41,13 @@ import {
   type RobotHref,
 } from "./robot-fleet-ui";
 import "./robot-fleet-maintenance.css";
+
+const stockCurrency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 
 function WorkOrderForm({
   data,
@@ -154,7 +166,7 @@ function WorkOrderForm({
               { value: "none", label: "No part needed" },
               ...data.parts.map((row) => ({
                 value: row.id,
-                label: `${row.name} · ${row.onHand} in stock`,
+                label: `${row.name} · ${row.sku} · ${data.book.hubs.find((hub) => hub.id === row.hubId)?.name} · ${row.onHand} in stock`,
               })),
             ]}
           />
@@ -164,6 +176,128 @@ function WorkOrderForm({
             </Button>
             <Button type="submit" disabled={!valid}>
               Create work order
+            </Button>
+          </footer>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const emptyPartDraft: FleetPartDraft = {
+  name: "",
+  sku: "",
+  hubId: "",
+  onHand: null,
+  minimum: null,
+  leadDays: null,
+  unitCost: null,
+};
+
+const partAmounts = [
+  { key: "onHand", label: "Stock", unit: "units", placeholder: "12", min: 0, step: 1 },
+  { key: "minimum", label: "Minimum", unit: "units", placeholder: "6", min: 1, step: 1 },
+  { key: "leadDays", label: "Lead time", unit: "days", placeholder: "3", min: 0, step: 1 },
+  { key: "unitCost", label: "Unit cost", unit: "USD", placeholder: "24", min: 0.01, step: 0.01 },
+] as const;
+
+function AddPart({ data, run }: { data: FleetData; run: RunFleetCommand }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(emptyPartDraft);
+  function change<K extends keyof FleetPartDraft>(key: K, value: FleetPartDraft[K]) {
+    setDraft((previous) => ({ ...previous, [key]: value }));
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDraft(emptyPartDraft);
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus />
+          Add part
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="reui-reference robot-fleet-form-dialog">
+        <DialogHeader>
+          <DialogTitle>Add part</DialogTitle>
+          <DialogDescription>Record a spare part at a maintenance hub.</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (run({ type: "part-add", draft })) setOpen(false);
+          }}
+        >
+          <label className="robot-fleet-field">
+            Name
+            <Input
+              required
+              placeholder="Dock sensor"
+              value={draft.name}
+              onChange={(event) => change("name", event.target.value)}
+            />
+          </label>
+          <label className="robot-fleet-field">
+            SKU
+            <Input
+              required
+              placeholder="BL-DS-12"
+              value={draft.sku}
+              onChange={(event) => change("sku", event.target.value)}
+            />
+          </label>
+          <RobotFleetSelect
+            label="Hub"
+            value={draft.hubId}
+            onChange={(value) => change("hubId", value)}
+            options={data.book.hubs.map((hub) => ({ value: hub.id, label: hub.name }))}
+          />
+          <div className="robot-fleet-form-grid">
+            {partAmounts.map(({ key, label, unit, placeholder, min, step }) => (
+              <div className="robot-fleet-field" key={key}>
+                <label htmlFor={`${id}-${key}`}>{label}</label>
+                <NumberField
+                  id={`${id}-${key}`}
+                  value={draft[key]}
+                  onValueChange={(value) => change(key, value)}
+                  min={min}
+                  step={step}
+                  allowOutOfRange
+                  required
+                >
+                  <NumberFieldGroup>
+                    <NumberFieldInput
+                      className="text-start"
+                      placeholder={placeholder}
+                      aria-describedby={`${id}-${key}-unit${key === "minimum" ? ` ${id}-minimum-help` : ""}`}
+                    />
+                    <span
+                      id={`${id}-${key}-unit`}
+                      className="self-center pe-2 text-xs text-muted-foreground"
+                    >
+                      {unit}
+                    </span>
+                  </NumberFieldGroup>
+                </NumberField>
+                {key === "minimum" && (
+                  <small id={`${id}-minimum-help`}>Reorder at or below this stock level.</small>
+                )}
+              </div>
+            ))}
+          </div>
+          <footer>
+            <DialogClose asChild>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={!readFleetPartDraft(draft)}>
+              Add part
             </Button>
           </footer>
         </form>
@@ -219,7 +353,7 @@ function ReorderPart({
             />
           </label>
           <p className="robot-fleet-muted">
-            Order value: {robotFleetMoney(quantity * part.unitCostCents)}
+            Order value: {stockCurrency.format((quantity * part.unitCostCents) / 100)}
           </p>
           <footer>
             <Button type="button" variant="outline" onClick={onClose}>
@@ -264,12 +398,13 @@ export function RobotFleetMaintenance({
   const technicians = book.staff.filter((row) => row.role === "Technician");
   const fields: DomainField<FleetPart>[] = [
     { id: "name", title: "Part", value: (row) => row.name, size: 160 },
+    { id: "sku", title: "SKU", value: (row) => row.sku, size: 115 },
     {
       id: "stock",
       title: "On hand",
       value: (row) => row.onHand,
       render: (row) => (
-        <span className={row.onHand < row.minimum ? "robot-fleet-warning" : ""}>
+        <span className={row.onHand <= row.minimum ? "robot-fleet-warning" : ""}>
           {row.onHand} / {row.minimum} min
         </span>
       ),
@@ -292,7 +427,7 @@ export function RobotFleetMaintenance({
       id: "value",
       title: "Stock value",
       value: (row) => row.onHand * row.unitCostCents,
-      render: (row) => robotFleetMoney(row.onHand * row.unitCostCents),
+      render: (row) => stockCurrency.format((row.onHand * row.unitCostCents) / 100),
       size: 100,
     },
     { id: "ordered", title: "On order", value: (row) => row.ordered, size: 80 },
@@ -553,7 +688,10 @@ export function RobotFleetMaintenance({
         </>
       )}
       {tab === "Parts" && (
-        <RobotFleetPanel title={`Parts · ${data.parts.length}`}>
+        <RobotFleetPanel
+          title={`Parts · ${data.parts.length}`}
+          action={<AddPart data={data} run={run} />}
+        >
           <RobotFleetRecordGrid title="Maintenance parts" rows={data.parts} fields={fields} />
         </RobotFleetPanel>
       )}
