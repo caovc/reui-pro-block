@@ -309,11 +309,13 @@ function AddPart({ data, run }: { data: FleetData; run: RunFleetCommand }) {
 
 function ReorderPart({
   part,
+  stockLocation,
   run,
   origin,
   onClose,
 }: {
   part: FleetPart;
+  stockLocation: string;
   run: RunFleetCommand;
   origin: HTMLElement;
   onClose: () => void;
@@ -333,6 +335,7 @@ function ReorderPart({
         <DialogHeader>
           <DialogTitle>Reorder {part.name}</DialogTitle>
           <DialogDescription>
+            <span className="block wrap-anywhere">{stockLocation}</span>
             {part.onHand} on hand · minimum {part.minimum} · {part.leadDays}-day lead time
           </DialogDescription>
         </DialogHeader>
@@ -395,6 +398,10 @@ export function RobotFleetMaintenance({
   const [reorder, setReorder] = useState<{ part: FleetPart; origin: HTMLElement } | null>(null);
   const [expanded, setExpanded] = useState<string[]>(query.get("work") ? [query.get("work")!] : []);
   const { book } = data;
+  function stockLocation(part: FleetPart) {
+    const hub = book.hubs.find((hub) => hub.id === part.hubId);
+    return `Stock location · ${hub?.name ?? part.hubId} · ${part.sku}`;
+  }
   const open = data.workOrders.filter((row) => row.status !== "Completed");
   const technicians = book.staff.filter((row) => row.role === "Technician");
   const fields: DomainField<FleetPart>[] = [
@@ -568,12 +575,23 @@ export function RobotFleetMaintenance({
                             {order.hours}h
                           </span>
                         </div>
-                        <div>
+                        <div
+                          className={
+                            part && expanded.includes(order.id)
+                              ? "max-md:col-span-full max-md:grid!"
+                              : undefined
+                          }
+                        >
                           <span>{book.hubs.find((row) => row.id === robot.hubId)?.name}</span>
                           <span>
                             <Package />
                             {part ? `${part.name} · ${part.onHand} in stock` : "No parts"}
                           </span>
+                          {part && (
+                            <small className="text-muted-foreground wrap-anywhere">
+                              {stockLocation(part)}
+                            </small>
+                          )}
                         </div>
                         <Button
                           variant="ghost"
@@ -707,6 +725,7 @@ export function RobotFleetMaintenance({
       {reorder && (
         <ReorderPart
           part={reorder.part}
+          stockLocation={stockLocation(reorder.part)}
           run={run}
           origin={reorder.origin}
           onClose={() => setReorder(null)}

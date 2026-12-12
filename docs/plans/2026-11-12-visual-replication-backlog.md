@@ -19,12 +19,16 @@ and unavailable backend services are intentional boundaries.
 - On Manifest and Surge, opening an order from the filtered table changed its fulfillment immediately. The order dialog now shows the record first. After an explicit change, focus returns to the order or to search if the row has left the results. Order exports use the current search and sort order. Surge customer exports follow the same table behavior as Manifest.
 - A closed Golf event previously offered an Add member action that always failed. A full event could still show Open in Details. The field, editor and list now share the same registration state, including the live-event exception.
 - The public booking page shows the weekday and day above the slots. At 1440px the extra month in the replica wrapped the title. The shorter heading keeps the full date in the booking summary. The phone calendar uses 42px minimum day buttons while retaining all seven columns.
+- On March 26, 2027, Jerusalem changes from GMT+2 to GMT+3 before the first available session. The timezone label now follows the selected local time or the first available slot. The 10:30 confirmation retains the local time and shows GMT+3.
+- Switching a live Golf event to Shotgun left the last group at 11:52 AM on the leaderboard. All seven groups now start at 11:04 AM, including in the scorecard and elapsed time calculation. Switching back restores each group's staggered start.
+- A robot and its spare part can be at different hubs. Work orders and the reorder dialog identify the selected part by its SKU and its own hub, including when another hub uses the same SKU.
 
 ## Miro clinic openings
 
 - In the [public dashboard](https://miro-clinic.reui.io/dashboard), Show all expands five openings to eighteen in place. The original replica navigated to Appointments. Its chair summaries were static and each time button opened the same 8 AM booking. The header shortcut, chair summaries and individual slots now open the existing booking form with a 30-minute draft for the chosen chair and time.
 - The local one-day schedule uses Bricklane’s demo clinicians and hours. Saved bookings remove occupied time from the sidebar and dashboard, and the chair board displays the saved record. The local fixtures do not contact a clinic or an external appointment service.
 - At 390px the public sheet places Start and End side by side with a 12px gap. Stacking them in the replica put the lower part of Note behind the footer. The booking sheet now keeps the two controls on one row and lets the form scroll on short screens. Its Room and Note fields follow the saved appointment into the chair preview and stay out of the next draft.
+- Staff previously labeled all new visits as 30 minutes. Its Kanban cards use the same start and end as the chair calendar. A booking from 8:45 to 9:30 in Op 4 displays “Op 4 · 45m”. The full note stays in the visit sheet.
 
 ## December 9 review
 
