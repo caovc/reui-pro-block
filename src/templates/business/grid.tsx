@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useImperativeHandle, useMemo, type ReactNode, type Ref } from "react";
 import { useTable, type ColumnDef } from "@tanstack/react-table";
 import {
   DataGrid,
@@ -13,10 +13,10 @@ import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SlidersHorizontal, MoreHorizontal } from "lucide-react";
-type GridRecord = { id: string; cells: ReactNode[] };
-export function BusinessGrid({
+export function BusinessGrid<Row extends ReactNode[]>({
   headers,
   rows,
+  rowsForExport,
   pageSize,
   selectable = false,
   settings = false,
@@ -25,7 +25,8 @@ export function BusinessGrid({
   toolbar,
 }: {
   headers: string[];
-  rows: ReactNode[][];
+  rows: Row[];
+  rowsForExport?: Ref<() => Row[]>;
   pageSize?: number;
   selectable?: boolean;
   settings?: boolean;
@@ -33,6 +34,7 @@ export function BusinessGrid({
   className?: string;
   toolbar?: ReactNode;
 }) {
+  type GridRecord = { id: string; cells: Row };
   const data = useMemo(() => rows.map((cells, i) => ({ id: String(i), cells })), [rows]);
   const columns = useMemo<ColumnDef<DataGridFeatures, GridRecord>[]>(
     () => [
@@ -101,6 +103,11 @@ export function BusinessGrid({
     initialState: { pagination: { pageIndex: 0, pageSize: pageSize ?? 100 } },
     manualPagination: !pageSize,
   });
+  useImperativeHandle(
+    rowsForExport,
+    () => () => table.getSortedRowModel().rows.map((row) => row.original.cells),
+    [table],
+  );
   return (
     <DataGrid
       table={table}

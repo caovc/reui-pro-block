@@ -87,6 +87,7 @@ type Product = {
   stock: number;
   image: string;
 };
+const customerHeaders = ["Customer", "Email", "Orders", "Total spent"];
 const initial: Product[] = [
   {
     name: "Merino Ribbed Beanie",
@@ -220,6 +221,7 @@ export default function CommerceTemplate({ id }: { id: string }) {
     ["Sofia Bennett", "sofia@example.com", "3", "$428"],
     ["Lucas Chen", "lucas@example.com", "12", "$2,140"],
   ]);
+  const customerRowsForExport = useRef<() => string[][]>(null);
   const closeTransientForms = useCallback(() => {
     setCreate(false);
     setDetail(null);
@@ -768,12 +770,19 @@ export default function CommerceTemplate({ id }: { id: string }) {
               else setCreate(true);
             }}
             date="Sep 23 - Oct 22"
-            onExport={() =>
+            onExport={() => {
+              if (id === "manifest" && active === "Customers") {
+                exportCsv("customers", [
+                  customerHeaders,
+                  ...(customerRowsForExport.current?.() ?? customers),
+                ]);
+                return;
+              }
               exportCsv("products", [
                 ["Product", "Category", "Price", "Stock"],
                 ...products.map((p) => [p.name, p.category, String(p.price), String(p.stock)]),
-              ])
-            }
+              ]);
+            }}
           />
           {["Dashboard", "Analytics"].includes(active) ? (
             <>
@@ -949,8 +958,9 @@ export default function CommerceTemplate({ id }: { id: string }) {
           ) : active === "Customers" ? (
             <Panel title="Customers" description="People who shop with your store">
               <DataTable
-                columns={["Customer", "Email", "Orders", "Total spent"]}
+                columns={customerHeaders}
                 rows={customers}
+                rowsForExport={id === "manifest" ? customerRowsForExport : undefined}
                 onRow={(i) => toast(customers[i][0] + " · " + customers[i][1])}
               />
             </Panel>

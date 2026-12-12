@@ -28,7 +28,14 @@ import { demoAvatar } from "@/lib/demo-artwork";
 const userAvatar = demoAvatar("Nick Bold");
 /* Shared template primitives and small data helpers intentionally share one module. */
 /* eslint-disable react/only-export-components */
-import { createContext, useContext, useState, type ReactNode, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+  type ComponentProps,
+  type Ref,
+} from "react";
 import {
   Search,
   Plus,
@@ -1009,15 +1016,17 @@ export function RecordDialog({
     </Dialog>
   );
 }
-export function DataTable({
+export function DataTable<Row extends ReactNode[]>({
   columns,
   rows,
+  rowsForExport,
   query = "",
   onRow,
   onReset,
 }: {
   columns: string[];
-  rows: (string | ReactNode)[][];
+  rows: Row[];
+  rowsForExport?: Ref<() => Row[]>;
   query?: string;
   onRow?: (i: number) => void;
   onReset?: () => void;
@@ -1032,6 +1041,7 @@ export function DataTable({
       <BusinessGrid
         headers={columns}
         rows={filtered.map((x) => x.row)}
+        rowsForExport={rowsForExport}
         onRow={onRow ? (i) => onRow(filtered[i].i) : undefined}
       />
       {!filtered.length && onReset && (
