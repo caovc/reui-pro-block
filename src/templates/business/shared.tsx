@@ -1020,6 +1020,7 @@ export function DataTable<Row extends ReactNode[]>({
   columns,
   rows,
   rowsForExport,
+  getRowActionRef,
   query = "",
   onRow,
   onReset,
@@ -1027,6 +1028,7 @@ export function DataTable<Row extends ReactNode[]>({
   columns: string[];
   rows: Row[];
   rowsForExport?: Ref<() => Row[]>;
+  getRowActionRef?: (row: Row) => Ref<HTMLButtonElement> | undefined;
   query?: string;
   onRow?: (i: number) => void;
   onReset?: () => void;
@@ -1042,6 +1044,7 @@ export function DataTable<Row extends ReactNode[]>({
         headers={columns}
         rows={filtered.map((x) => x.row)}
         rowsForExport={rowsForExport}
+        getRowActionRef={getRowActionRef}
         onRow={onRow ? (i) => onRow(filtered[i].i) : undefined}
       />
       {!filtered.length && onReset && (

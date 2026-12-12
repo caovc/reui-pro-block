@@ -17,6 +17,7 @@ export function BusinessGrid<Row extends ReactNode[]>({
   headers,
   rows,
   rowsForExport,
+  getRowActionRef,
   pageSize,
   selectable = false,
   settings = false,
@@ -27,6 +28,7 @@ export function BusinessGrid<Row extends ReactNode[]>({
   headers: string[];
   rows: Row[];
   rowsForExport?: Ref<() => Row[]>;
+  getRowActionRef?: (row: Row) => Ref<HTMLButtonElement> | undefined;
   pageSize?: number;
   selectable?: boolean;
   settings?: boolean;
@@ -81,6 +83,7 @@ export function BusinessGrid<Row extends ReactNode[]>({
               size: 40,
               cell: ({ row }: { row: { original: GridRecord } }) => (
                 <Button
+                  ref={getRowActionRef?.(row.original.cells)}
                   variant="ghost"
                   size="icon-sm"
                   aria-label={"Open record " + (Number(row.original.id) + 1)}
@@ -93,7 +96,7 @@ export function BusinessGrid<Row extends ReactNode[]>({
           ]
         : []),
     ],
-    [headers, onRow, selectable],
+    [getRowActionRef, headers, onRow, selectable],
   );
   const table = useTable({
     features: dataGridFeatures,

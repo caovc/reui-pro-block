@@ -28,6 +28,7 @@ import {
   RecordDialog,
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -88,6 +89,7 @@ type Product = {
   image: string;
 };
 const customerHeaders = ["Customer", "Email", "Orders", "Total spent"];
+const orderHeaders = ["Order", "Customer", "Total", "Payment", "Fulfillment"];
 const initial: Product[] = [
   {
     name: "Merino Ribbed Beanie",
@@ -215,19 +217,25 @@ export default function CommerceTemplate({ id }: { id: string }) {
     ["#MF-1036", "Sofia Bennett", "$79.00", "Pending", "Unfulfilled"],
     ["#MF-1035", "Lucas Chen", "$447.00", "Paid", "Fulfilled"],
   ]);
+  const [viewedOrderNumber, setViewedOrderNumber] = useState("");
+  const [orderRecordOpen, setOrderRecordOpen] = useState(false);
+  const orderSearchInput = useRef<HTMLInputElement>(null);
+  const orderOpener = useRef<HTMLButtonElement>(null);
+  const viewedOrder = orders.find(([number]) => number === viewedOrderNumber);
   const [customers, setCustomers] = useState([
     ["Maya Thompson", "maya@example.com", "8", "$1,240"],
     ["Alexander Reed", "alex@example.com", "5", "$889"],
     ["Sofia Bennett", "sofia@example.com", "3", "$428"],
     ["Lucas Chen", "lucas@example.com", "12", "$2,140"],
   ]);
-  const customerRowsForExport = useRef<() => string[][]>(null);
+  const tableRowsForExport = useRef<() => string[][]>(null);
   const closeTransientForms = useCallback(() => {
     setCreate(false);
     setDetail(null);
     setEditing(undefined);
     setEditor(false);
     setOrderEditor(false);
+    setOrderRecordOpen(false);
   }, []);
   useEffect(() => {
     // Browser history changes bypass sidebar onSelect. Close transient record
@@ -771,10 +779,11 @@ export default function CommerceTemplate({ id }: { id: string }) {
             }}
             date="Sep 23 - Oct 22"
             onExport={() => {
-              if (id === "manifest" && active === "Customers") {
-                exportCsv("customers", [
-                  customerHeaders,
-                  ...(customerRowsForExport.current?.() ?? customers),
+              if (active === "Orders" || active === "Customers") {
+                const headers = active === "Orders" ? orderHeaders : customerHeaders;
+                exportCsv(active.toLowerCase(), [
+                  headers,
+                  ...(tableRowsForExport.current?.() ?? []),
                 ]);
                 return;
               }
@@ -934,6 +943,7 @@ export default function CommerceTemplate({ id }: { id: string }) {
           ) : active === "Orders" ? (
             <Panel title="All orders" description="Track payment and fulfillment">
               <Input
+                ref={orderSearchInput}
                 aria-label="Search orders"
                 placeholder="Search orders..."
                 value={query}
@@ -941,17 +951,15 @@ export default function CommerceTemplate({ id }: { id: string }) {
               />
               <DataTable
                 query={query}
-                columns={["Order", "Customer", "Total", "Payment", "Fulfillment"]}
+                columns={orderHeaders}
                 rows={orders}
+                rowsForExport={tableRowsForExport}
+                getRowActionRef={([number]) =>
+                  number === viewedOrderNumber ? orderOpener : undefined
+                }
                 onRow={(i) => {
-                  setOrders((rows) =>
-                    rows.map((r, j) =>
-                      i === j
-                        ? [...r.slice(0, 4), r[4] === "Fulfilled" ? "Unfulfilled" : "Fulfilled"]
-                        : r,
-                    ),
-                  );
-                  toast.success("Order fulfillment updated");
+                  setViewedOrderNumber(orders[i][0]);
+                  setOrderRecordOpen(true);
                 }}
               />
             </Panel>
@@ -960,7 +968,7 @@ export default function CommerceTemplate({ id }: { id: string }) {
               <DataTable
                 columns={customerHeaders}
                 rows={customers}
-                rowsForExport={id === "manifest" ? customerRowsForExport : undefined}
+                rowsForExport={tableRowsForExport}
                 onRow={(i) => toast(customers[i][0] + " · " + customers[i][1])}
               />
             </Panel>
@@ -1035,6 +1043,50 @@ export default function CommerceTemplate({ id }: { id: string }) {
             </Panel>
           )}
         </>
+      )}
+      {viewedOrder && (
+        <Dialog open={orderRecordOpen && active === "Orders"} onOpenChange={setOrderRecordOpen}>
+          <DialogContent
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              requestAnimationFrame(() => {
+                (orderOpener.current ?? orderSearchInput.current)?.focus();
+              });
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Order {viewedOrderNumber}</DialogTitle>
+            </DialogHeader>
+            <dl className="grid gap-2">
+              {orderHeaders.slice(1).map((label, index) => (
+                <div className="flex items-baseline justify-between gap-4" key={label}>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="min-w-0 text-right wrap-anywhere">{viewedOrder[index + 1]}</dd>
+                </div>
+              ))}
+            </dl>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOrderRecordOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  const status = viewedOrder[4] === "Fulfilled" ? "Unfulfilled" : "Fulfilled";
+                  setOrders((current) =>
+                    current.map((row) =>
+                      row[0] === viewedOrderNumber ? [...row.slice(0, 4), status] : row,
+                    ),
+                  );
+                  setOrderRecordOpen(false);
+                  toast.success("Order fulfillment updated");
+                }}
+              >
+                {viewedOrder[4] === "Fulfilled" ? "Mark unfulfilled" : "Mark fulfilled"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
       <RecordDialog
         title={
