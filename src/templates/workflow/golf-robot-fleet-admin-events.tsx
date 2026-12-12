@@ -145,6 +145,7 @@ function EventEditor({
           />
           <GolfAdminSelect
             label="Tee interval"
+            disabled={draft.start === "Shotgun"}
             value={String(draft.interval)}
             onChange={(value) =>
               setDraft({ ...draft, interval: Number(value) as GolfEvent["interval"] })
@@ -178,8 +179,10 @@ function EventEditor({
           />
         </label>
         <p className="golf-admin-muted">
-          {current.entries.length} already entered · Tee times from {golfTime(draft.firstTee)},
-          every {draft.interval} minutes.
+          {current.entries.length} already entered ·{" "}
+          {draft.start === "Shotgun"
+            ? `All groups start at ${golfTime(draft.firstTee)}.`
+            : `Tee times from ${golfTime(draft.firstTee)}, every ${draft.interval} minutes.`}
         </p>
         <footer>
           <GolfAdminButton type="button" variant="outline" onClick={onClose}>
@@ -373,12 +376,28 @@ function ScoreEditor({
   );
 }
 
+type EventListView = { tab: string; filter: string };
+
 export function GolfAdminEvents(runtime: GolfAdminRuntime) {
+  const [view, setView] = useState<EventListView>({
+    tab: runtime.path === "/events" ? "Live" : "Upcoming",
+    filter: "All",
+  });
+  return <GolfEventPage key={runtime.path} runtime={runtime} view={view} onViewChange={setView} />;
+}
+
+function GolfEventPage({
+  runtime,
+  view: { tab, filter },
+  onViewChange,
+}: {
+  runtime: GolfAdminRuntime;
+  view: EventListView;
+  onViewChange: (view: EventListView) => void;
+}) {
   const mobile = useIsMobile(1024);
   const { book, admin, run, clearError } = runtime;
   const members = useMemo(() => readGolfClubMembers(book), [book]);
-  const [tab, setTab] = useState(runtime.path === "/events" ? "Live" : "Upcoming");
-  const [filter, setFilter] = useState("All");
   const [editor, setEditor] = useState<GolfEvent | null>(null);
   const [recording, setRecording] = useState<{
     eventId: string;
@@ -573,10 +592,7 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
       }
       tabs={["Live", "Upcoming", "Results"]}
       tab={tab}
-      onTabChange={(value) => {
-        setTab(value);
-        setFilter("All");
-      }}
+      onTabChange={(value) => onViewChange({ tab: value, filter: "All" })}
     >
       <div className="golf-admin-columns">
         <div className="golf-admin-primary-scroll">
@@ -606,7 +622,7 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
                 actions={
                   <ToggleGroup
                     value={[filter]}
-                    onValueChange={(value) => value[0] && setFilter(value[0])}
+                    onValueChange={(value) => value[0] && onViewChange({ tab, filter: value[0] })}
                     className="golf-admin-filter"
                   >
                     <ToggleGroupItem value="All">All</ToggleGroupItem>
@@ -739,7 +755,7 @@ export function GolfAdminEvents(runtime: GolfAdminRuntime) {
             >
               <ToggleGroup
                 value={[filter]}
-                onValueChange={(value) => value[0] && setFilter(value[0])}
+                onValueChange={(value) => value[0] && onViewChange({ tab, filter: value[0] })}
                 className="golf-admin-filter golf-admin-list-filter"
               >
                 {(tab === "Upcoming"

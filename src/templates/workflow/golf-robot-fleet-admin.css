@@ -422,6 +422,7 @@
 .golf-admin-event-row strong {
   display: block;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 500;
 }
@@ -1091,6 +1092,10 @@
 @media (max-width: 1199px) and (min-width: 1024px) {
   .golf-admin-columns {
     grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .golf-admin-event-row {
+    grid-template-columns: 36px minmax(0, 1fr) 128px 110px 16px;
+    gap: 10px;
   }
   .golf-admin-page-tabs {
     width: 320px;
