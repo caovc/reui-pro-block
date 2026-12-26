@@ -13,7 +13,7 @@ export type NotificationsFeedModel = {
   dismiss: (id: string) => void;
   setFilter: (filter: NotificationFilter) => void;
   respondToInvitation: (id: string, response: "Accepted" | "Declined") => void;
-  performLocalAction: (id: string, action: string) => void;
+  performLocalAction: (id: string, action: string, feedback?: string) => void;
 };
 
 // The parent may retain this local model across Sidebar remounts.
@@ -52,10 +52,10 @@ export function useNotificationsFeedModel(
       setInvitation(response);
       markRead(id);
     },
-    performLocalAction: (id, action) => {
+    performLocalAction: (id, action, feedback) => {
       setActionResults((current) => ({
         ...current,
-        [id]: `${action} selected locally; no remote action was performed.`,
+        [id]: feedback ?? `${action} selected locally; no remote action was performed.`,
       }));
       markRead(id);
     },

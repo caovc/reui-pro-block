@@ -207,15 +207,36 @@ function MemberSelectionRow({ option }: { option: MemberSelectionItem }) {
 export function ProjectMembersPicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
+  readOnly = false,
   value,
   onChange,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
+  readOnly?: boolean;
   value: string[];
   onChange: (value: string[]) => void;
 }) {
   const members = teamMembers.filter((member) => value.includes(member.id));
+  if (readOnly) {
+    return members.length ? (
+      <span className="flex min-w-0 flex-wrap gap-1.5">
+        {members.map((member) => (
+          <span
+            key={member.id}
+            className="inline-flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-xs"
+          >
+            <MemberAvatar member={member} className="size-4" />
+            <span className="truncate">{member.label}</span>
+          </span>
+        ))}
+      </span>
+    ) : (
+      <span className="text-muted-foreground">Unassigned</span>
+    );
+  }
   function handleMembersChange(nextMembers: MemberSelectionItem[]) {
     onChange(
       nextMembers.some(isNoMembersOption)
@@ -256,10 +277,7 @@ export function ProjectMembersPicker({
           </ComboboxValue>
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
           <ComboboxInput showTrigger={false} placeholder="Select members" className="mb-1" />
           <ComboboxEmpty>No members found.</ComboboxEmpty>
           <ComboboxList>

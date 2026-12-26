@@ -163,11 +163,15 @@ function isLabelSelectionItemEqual(item: LabelSelectionItem, value: LabelSelecti
 export function EntryLabelsPicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
+  placeholder = "Add label",
   value,
   onChange,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
+  placeholder?: string;
   value: string[];
   onChange: (value: string[]) => void;
 }) {
@@ -208,17 +212,17 @@ export function EntryLabelsPicker({
             />
           }
         >
-          <ComboboxValue placeholder="Add label">
+          <ComboboxValue placeholder={placeholder}>
             {(selectedLabels: LabelOption[]) => (
-              <LabelTriggerSummary selectedLabels={selectedLabels ?? []} placeholder="Add label" />
+              <LabelTriggerSummary
+                selectedLabels={selectedLabels ?? []}
+                placeholder={placeholder}
+              />
             )}
           </ComboboxValue>
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
           <ComboboxInput showTrigger={false} placeholder="Select labels" className="mb-1" />
           <ComboboxEmpty>No labels found.</ComboboxEmpty>
           <ComboboxList>

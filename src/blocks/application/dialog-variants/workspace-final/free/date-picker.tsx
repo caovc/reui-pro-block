@@ -170,12 +170,18 @@ function getUpcomingMonthEnd(today: Date) {
 export function EntryDatePicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
+  placeholder = "Set start",
+  numberOfMonths = 2,
   referenceNow,
   value,
   onValueChange,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
+  placeholder?: string;
+  numberOfMonths?: 1 | 2;
 
   referenceNow: Date;
   value: DateSelectionValue;
@@ -298,13 +304,10 @@ export function EntryDatePicker({
             />
           }
         >
-          <DateTriggerLabel value={value} placeholder="Set start" />
+          <DateTriggerLabel value={value} placeholder={placeholder} />
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
           <ComboboxList>
             <ComboboxItem value={noDateOption}>
               <DateOptionRow option={noDateOption} />
@@ -337,7 +340,7 @@ export function EntryDatePicker({
               selected={draftDate}
               onSelect={setDraftDate}
               defaultMonth={draftDate ?? today}
-              numberOfMonths={2}
+              numberOfMonths={numberOfMonths}
               pagedNavigation
               showOutsideDays={false}
             />

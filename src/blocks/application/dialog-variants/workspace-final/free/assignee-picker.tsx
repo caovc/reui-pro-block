@@ -64,6 +64,7 @@ const teamMembers: TeamMember[] = [
 
 const inviteOption: NoLeadOption = { type: "none", value: "invite", label: "Invite..." };
 const leadOptions: LeadOption[] = [noLeadOption, ...teamMembers, inviteOption];
+const projectLeadOptions: LeadOption[] = [{ ...noLeadOption, label: "No lead" }, ...teamMembers];
 
 function UserGlyph({ className }: { className?: string }) {
   return <UserIcon className={cn("size-4 shrink-0", className)} />;
@@ -123,27 +124,30 @@ function LeadListRow({ option }: { option: LeadOption }) {
 export function EntryAssigneePicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
   value,
   onChange,
   onInvite,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
 
   value: string;
   onChange: (value: string) => void;
-  onInvite: () => void;
+  onInvite?: () => void;
 }) {
   const { triggerRef, actionsRef, onTriggerKeyDown, onOpenChange } = useEntryPickerFocus();
-  const lead = leadOptions.find((option) => option.value === value) ?? noLeadOption;
+  const options = onInvite ? leadOptions : projectLeadOptions;
+  const lead = options.find((option) => option.value === value) ?? options[0];
   const setLead = (option: LeadOption | null) =>
-    option?.value === "invite" ? onInvite() : onChange(option?.value ?? "none");
+    option?.value === "invite" ? onInvite?.() : onChange(option?.value ?? "none");
 
   return (
     <Field className="max-w-xs">
       <Combobox
         actionsRef={actionsRef}
-        items={leadOptions}
+        items={options}
         value={lead}
         onOpenChange={onOpenChange}
         onValueChange={setLead}
@@ -173,11 +177,12 @@ export function EntryAssigneePicker({
           </ComboboxValue>
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
-          <ComboboxInput showTrigger={false} placeholder="Select assignee" className="mb-1" />
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
+          <ComboboxInput
+            showTrigger={false}
+            placeholder={onInvite ? "Select assignee" : "Select lead"}
+            className="mb-1"
+          />
           <ComboboxEmpty>No team members found.</ComboboxEmpty>
           <ComboboxList>
             {(option) => (

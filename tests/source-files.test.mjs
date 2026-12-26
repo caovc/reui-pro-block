@@ -48,6 +48,15 @@ test("specialized account and technical panels open their body and retain the fo
     "account-referrals": ["profile-6"],
     "account-capture": ["profile-7"],
     "account-capabilities": ["settings-5"],
+    "sheet-project": ["sheet-1"],
+    "sheet-help": ["sheet-2", "sheet-3"],
+    "sheet-chat": ["sheet-4", "sheet-10"],
+    "sheet-comments": ["sheet-5"],
+    "sheet-view": ["sheet-6"],
+    "sheet-notifications": ["sheet-7"],
+    "sheet-relay": ["sheet-8"],
+    "sheet-ticket": ["sheet-9"],
+    "sheet-metric": ["sheet-11"],
     "technical-cron": ["sheet-12", "sheet-13"],
     "technical-audit": ["sheet-14"],
     "technical-deploy": ["sheet-15", "sheet-16"],
@@ -66,6 +75,11 @@ test("specialized account and technical panels open their body and retain the fo
       assert.equal(Object.keys(files)[0], panel, id);
       assert.equal(files[panel], raw[`/${panel}`], id);
       assert.equal(files[forms], raw[`/${forms}`], id);
+      if (id.startsWith("sheet-")) {
+        const shell = "src/blocks/application/sheets.tsx";
+        assert.ok(files[shell], id);
+        assert.equal(files[shell], raw[`/${shell}`], id);
+      }
       if (module.startsWith("technical-")) {
         const helpers = module === "technical-audit" ? "events" : "model";
         for (const name of [`${module}-${helpers}.ts`, "technical-inspector.tsx"]) {
@@ -81,7 +95,7 @@ test("specialized account and technical panels open their body and retain the fo
       );
     }
   }
-  for (const id of ["sheet-11", "profile-3", "settings-4"]) {
+  for (const id of ["profile-3", "settings-4"]) {
     const block = blocks.find((entry) => entry.id === id);
     assert.ok(block, id);
     assert.equal(Object.keys(assembleBlockFiles(block, raw))[0], forms, id);

@@ -127,11 +127,13 @@ function PriorityLabel({ priority, className }: { priority: PriorityOption; clas
 export function EntryPriorityPicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
   value,
   onChange,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -172,10 +174,7 @@ export function EntryPriorityPicker({
           </ComboboxValue>
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
           <ComboboxInput showTrigger={false} placeholder="Change priority" className="mb-1" />
           <ComboboxEmpty>No priorities found.</ComboboxEmpty>
           <ComboboxList>

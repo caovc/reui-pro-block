@@ -85,11 +85,12 @@ export type NotificationsFeedItem = Notification & {
 export type { NotificationsFeedModel } from "./notification-feed-model";
 
 export type NotificationsFeedProps = {
-  variant?: "tempo";
+  variant?: "tempo" | "embedded";
   items?: readonly NotificationsFeedItem[];
   triggerClassName?: string;
   collisionBoundary?: HTMLElement | null;
   model?: NotificationsFeedModel;
+  onAttachment?: (item: NotificationsFeedItem, action: "preview" | "download") => void;
 };
 
 export default function NotificationsFeed({
@@ -98,10 +99,11 @@ export default function NotificationsFeed({
   triggerClassName,
   collisionBoundary,
   model: controlledModel,
+  onAttachment,
 }: NotificationsFeedProps = {}) {
   const ownModel = useNotificationsFeedModel(items);
   const model = controlledModel ?? ownModel;
-  const tempo = variant === "tempo";
+  const tempo = variant === "tempo" || variant === "embedded";
   const read = model.readIds;
   const invitation = model.invitation;
   const activeItems = tempo ? items.filter((item) => !model.dismissedIds.includes(item.id)) : items;
@@ -177,7 +179,9 @@ export default function NotificationsFeed({
                             variant="outline"
                             size="sm"
                             onClick={() =>
-                              model.performLocalAction(notification.id, "Attachment preview")
+                              onAttachment
+                                ? onAttachment(notification, "preview")
+                                : model.performLocalAction(notification.id, "Attachment preview")
                             }
                           >
                             <Paperclip aria-hidden="true" />
@@ -189,7 +193,12 @@ export default function NotificationsFeed({
                             size="icon-sm"
                             aria-label={`Download ${notification.attachment.name}`}
                             onClick={() =>
-                              model.performLocalAction(notification.id, "Demo attachment download")
+                              onAttachment
+                                ? onAttachment(notification, "download")
+                                : model.performLocalAction(
+                                    notification.id,
+                                    "Demo attachment download",
+                                  )
                             }
                           >
                             <Download aria-hidden="true" />
@@ -347,6 +356,8 @@ export default function NotificationsFeed({
       </div>
     </ScrollArea>
   );
+
+  if (variant === "embedded") return feed;
 
   return (
     <Popover>

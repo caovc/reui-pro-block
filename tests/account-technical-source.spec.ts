@@ -12,6 +12,39 @@ import {
 } from "./fidelity-next-source.helpers";
 
 const cases = [
+  { id: "sheet-1", category: "sheet", name: "Create Project", module: "sheet-project", width: 390 },
+  { id: "sheet-2", category: "sheet", name: "Help Center", module: "sheet-help", width: 1440 },
+  { id: "sheet-4", category: "sheet", name: "AI Model Chat", module: "sheet-chat", width: 1440 },
+  {
+    id: "sheet-5",
+    category: "sheet",
+    name: "Comment Thread",
+    module: "sheet-comments",
+    width: 390,
+  },
+  { id: "sheet-6", category: "sheet", name: "View Customizer", module: "sheet-view", width: 1440 },
+  {
+    id: "sheet-7",
+    category: "sheet",
+    name: "Notifications Feed",
+    module: "sheet-notifications",
+    width: 390,
+  },
+  { id: "sheet-8", category: "sheet", name: "Relay Settings", module: "sheet-relay", width: 1440 },
+  {
+    id: "sheet-9",
+    category: "sheet",
+    name: "Ticket Edit Sheet",
+    module: "sheet-ticket",
+    width: 390,
+  },
+  {
+    id: "sheet-11",
+    category: "sheet",
+    name: "Metric Detail Sheet",
+    module: "sheet-metric",
+    width: 390,
+  },
   {
     id: "sheet-16",
     category: "sheet",
@@ -102,6 +135,17 @@ const panelDependencies: Record<string, string[]> = {
     "src/templates/workflow/strata-services-model.ts",
     "src/templates/workflow/strata-slo-engine.ts",
   ],
+  "sheet-notifications": [
+    "src/templates/workflow/tempo-notifications-data.ts",
+    "src/templates/workflow/tempo-notifications.css",
+    "src/blocks/application/navbar-variants/toolbars/notification-feed-model.ts",
+  ],
+  "sheet-chat": [
+    "src/blocks/application/sheet-chat-composer.tsx",
+    "src/blocks/data/ai-chat-session.ts",
+  ],
+  "sheet-ticket": ["src/blocks/application/sheet-edit-model.ts"],
+  "sheet-project": ["src/blocks/application/sheet-edit-shared.tsx"],
   "technical-cron": [
     `${workflow}/strata-cron.ts`,
     `${workflow}/strata-jobs-model.ts`,
@@ -145,6 +189,7 @@ for (const primitive of ["radix", "base"] as const) {
         requiredFiles: [
           leaf,
           forms,
+          ...(category === "sheet" ? ["src/blocks/application/sheets.tsx"] : []),
           "src/blocks/application/form-panel.ts",
           ...(panelDependencies[module] ?? []),
           ...(id === "profile-2" ? adminControls : []),

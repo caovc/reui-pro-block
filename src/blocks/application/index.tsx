@@ -15,7 +15,8 @@ import Whiteboard from "./whiteboard";
 import RichEditorBlock from "./editor";
 import ScheduleBlock from "./schedule";
 import CardsBlock from "./cards";
-import { SettingsBlock, WizardBlock, DialogBlock } from "./forms";
+import { SettingsBlock, WizardBlock } from "./forms";
+import { SheetBlock } from "./sheets";
 import { DashboardBlock, StatsBlock, NavBlock, ListBlock } from "./workspace";
 import AppShell from "./shells/audited";
 import { CalendarBlock, BoardBlock, GanttBlock, FlowBlock, TimelineBlock } from "./planning";
@@ -63,7 +64,7 @@ export default function ApplicationBlock({ block }: BlockProps) {
         <FinalWorkspaceDialogBlock block={block} />
       );
     case "sheet":
-      return <DialogBlock block={block} />;
+      return <SheetBlock block={block} />;
     case "event-calendar":
       return <CalendarBlock block={block} />;
     case "schedule":

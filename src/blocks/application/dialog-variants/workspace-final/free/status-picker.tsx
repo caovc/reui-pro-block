@@ -96,11 +96,13 @@ function StatusLabel({ status, className }: { status: StatusOption; className?: 
 export function EntryStatusPicker({
   id,
   portalContainer,
+  contentClassName = "max-w-(--anchor-width) min-w-(--anchor-width)",
   value,
   onChange,
 }: {
   id: string;
   portalContainer?: ComponentProps<typeof ComboboxContent>["portalContainer"];
+  contentClassName?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
@@ -143,10 +145,7 @@ export function EntryStatusPicker({
           </ComboboxValue>
         </ComboboxTrigger>
 
-        <ComboboxContent
-          portalContainer={portalContainer}
-          className="max-w-(--anchor-width) min-w-(--anchor-width)"
-        >
+        <ComboboxContent portalContainer={portalContainer} className={contentClassName}>
           <ComboboxInput showTrigger={false} placeholder="Change status" className="mb-1" />
           <ComboboxEmpty>No statuses found.</ComboboxEmpty>
           <ComboboxList>
