@@ -90,7 +90,7 @@ export function BoardLane({
   const collapsible = workflow || progress;
   const plain = layout === "sales" || layout === "renewals";
   const rim = layout === "roadmap" || layout === "release" || layout === "recruiting";
-  const dragName = "Move " + stage.name + (plain || layout === "access" ? " stage" : " column");
+  const dragName = "Move " + stage.name + (plain ? " stage" : " column");
   const label = stage.add ?? "Add card to " + stage.name;
   const title = progress ? (
     <Badge
@@ -173,6 +173,7 @@ export function BoardLane({
         workflow &&
           "min-h-[calc(100svh-8.5rem)] w-76 gap-3 bg-card p-3 sm:min-h-[calc(100svh-6rem)] sm:w-86",
         (progress || layout === "access" || layout === "support") && "w-64",
+        layout === "release" && "w-76",
         plain && "w-74 border-transparent bg-transparent",
         rim && "rounded-2xl p-1.5",
         folded && "w-11 gap-0 p-0 sm:w-11",

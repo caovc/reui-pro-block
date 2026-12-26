@@ -18,7 +18,8 @@ import CardsBlock from "./cards";
 import { SettingsBlock } from "./forms";
 import FormFlow from "./form-flow";
 import { SheetBlock } from "./sheets";
-import { DashboardBlock, StatsBlock, NavBlock, ListBlock } from "./workspace";
+import { DashboardBlock, StatsBlock, NavBlock } from "./workspace";
+import ListBlock from "./lists";
 import AppShell from "./shells/audited";
 import PlanningBlock, { GanttBlock, FlowBlock } from "./planning";
 export default function ApplicationBlock({ block }: BlockProps) {

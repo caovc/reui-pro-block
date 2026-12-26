@@ -6,6 +6,12 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Lists and board dimensions
+
+The eleven [list examples](https://reui.io/blocks/application/list/list-1) now have six implementation modules. Check the fund range, holding validation and recalculated totals, persistent toggles when lists collapse, and company search with no results. The examples use local records.
+
+Measure the Kanban scroll region at 1440px. Issue, workflow and progress boards use 1180px, sales, roadmap and renewals use 1240px, and support, release and access use 1280px. Recruiting has 1392px so the fifth lane is partly visible. Check the ticket actions below the heading on a phone.
+
 ## Admin and connection source panels
 
 The [admin profile](https://reui.io/blocks/application/profile/profile-2) and [data connection](https://reui.io/blocks/application/sheet/sheet-22) previews keep their implementation files first. The member list, integrations, dataset view, connection form and other sections are separate modules. Compare the source view, clipboard, single file, and each file in the downloaded starter with the checkout. Keep the original source-loading and highlighting budgets.

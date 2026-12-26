@@ -112,6 +112,27 @@ async function openBoard(page: Page, primitive: "base" | "radix", width: number,
   await expect(lanes).toHaveCount(example.id === 2 ? 8 : 6);
   await expect(board.getByRole("article")).toHaveCount(example.visible);
   await fits(board);
+  if (width === 1440) {
+    const viewport = board.getByRole("region", { name: / columns$/ });
+    const bounds = await viewport.boundingBox();
+    if (!bounds) throw new Error("Missing board viewport");
+    const expected = [1180, 1180, 1240, 1240, 1180, 1280, 1240, 1280, 1392, 1280][example.id - 1];
+    expect(bounds.width).toBe(expected);
+    expect(bounds.x).toBe((width - expected) / 2);
+    if (example.id === 9) {
+      const fifth = await lanes.nth(4).boundingBox();
+      if (!fifth) throw new Error("Missing recruiting lane");
+      const visible = bounds.x + bounds.width - fifth.x;
+      expect(visible).toBeGreaterThan(100);
+      expect(visible).toBeLessThan(fifth.width);
+    }
+  }
+  if (width === 390 && example.id === 6) {
+    const title = await board.getByRole("heading", { level: 1 }).boundingBox();
+    const controls = await button(board, "Filters").boundingBox();
+    if (!title || !controls) throw new Error("Missing ticket controls");
+    expect(controls.y).toBeGreaterThan(title.y + title.height);
+  }
   return { board, lanes };
 }
 

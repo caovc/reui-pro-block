@@ -237,3 +237,45 @@ test("every planning entry starts with the displayed view and ships its dependen
     }
   }
 });
+
+test("every list entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "list-orders": ["list-1"],
+    "list-capital": ["list-2", "list-3"],
+    "list-portfolio": ["list-4"],
+    "list-transactions": ["list-5", "list-6", "list-7"],
+    "list-directory": ["list-8", "list-9"],
+    "list-companies": ["list-10", "list-11"],
+  };
+  const shared = ["src/blocks/application/lists.tsx", "src/blocks/application/lists-entries.ts"];
+  const dependencies = {
+    list: ["src/blocks/application/list-shared.tsx"],
+    "list-portfolio": [
+      "src/blocks/application/list-model.ts",
+      "src/blocks/application/dialog-variants/first-run/free/dialog-surface.tsx",
+    ],
+    "list-orders": ["src/blocks/application/dialog-variants/first-run/free/dialog-surface.tsx"],
+    "list-capital": ["src/blocks/application/list-model.ts"],
+    "list-transactions": ["src/blocks/application/list-model.ts"],
+    "list-companies": ["src/blocks/application/list-model.ts"],
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "application" && ["list"].includes(block.category));
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});

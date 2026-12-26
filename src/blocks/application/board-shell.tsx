@@ -68,6 +68,7 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
   const columns = moving && preview ? preview : view;
   const count = Object.values(columns).flat().length;
   const folding = layout === "workflow" || layout === "progress";
+  const compactColumns = layout === "support" || layout === "access";
   const globalCount = layout === "sales" || layout === "renewals" || layout === "access";
   const first =
     Object.keys(columns).find((lane) => !board.folded.includes(lane)) ?? Object.keys(columns)[0];
@@ -209,19 +210,23 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
       role="region"
       aria-label={block.name}
       className={cn(
-        "reui-reference mx-auto min-h-svh w-full min-w-0 max-w-[76rem] px-4 py-4 text-sm outline-none sm:px-5",
+        "reui-reference mx-auto min-h-svh w-full min-w-0 max-w-[1220px] px-4 py-4 text-sm outline-none sm:px-5",
         layout === "bugs" && "bg-muted/20",
         layout === "progress" && "px-6 py-7 sm:py-9",
+        (layout === "sales" || layout === "roadmap" || layout === "renewals") && "max-w-7xl",
+        (compactColumns || layout === "release") && "max-w-[1320px]",
+        (layout === "renewals" || layout === "release" || layout === "support") && "sm:pt-7",
+        layout === "recruiting" && "max-w-[1440px] sm:px-6 sm:pt-6",
       )}
     >
       <header
         className={cn(
-          "mb-5 flex min-w-0 flex-wrap items-end justify-between gap-3 px-0.5",
-          folding && "items-center",
-          layout === "bugs" && "mb-6",
+          "mb-5 flex min-w-0 flex-wrap items-center justify-between gap-3 px-1",
+          layout === "bugs" && "mb-7 items-end",
+          layout === "recruiting" && "mb-4",
         )}
       >
-        <div className="min-w-0 space-y-0.5">
+        <div className={cn("min-w-0", layout !== "recruiting" && "space-y-0.5")}>
           <div className="flex items-center gap-2">
             <h1
               className={cn(
@@ -246,7 +251,8 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
         <div
           className={cn(
             "flex flex-wrap items-center gap-2",
-            !folding && "[&_button]:h-7 [&_button]:text-[13px]",
+            !folding && "[&_button]:h-7 [&_button]:px-2 [&_button]:text-[13px]",
+            layout === "support" && "max-sm:w-full",
           )}
         >
           {(history.past.length > 0 || history.future.length > 0) && (
@@ -286,7 +292,15 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
             </Button>
           )}
           {Tools && <Tools board={board} edit={edit} />}
-          <Button type="button" onClick={() => open({ type: "edit", lane: first })}>
+          <Button
+            type="button"
+            variant={
+              compactColumns || layout === "roadmap" || layout === "renewals"
+                ? "outline"
+                : "default"
+            }
+            onClick={() => open({ type: "edit", lane: first })}
+          >
             {layout === "recruiting" ? <UserPlus /> : <Plus />}
             {create}
           </Button>
@@ -341,9 +355,9 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
         >
           <KanbanBoard
             className={cn(
-              "flex w-max items-start gap-3 px-0.5 pt-1 pb-3",
+              "flex w-max items-start gap-3 px-1 pt-1 pb-3",
               layout === "workflow" && "items-stretch gap-2.5",
-              layout === "progress" && "gap-5",
+              (layout === "progress" || compactColumns) && "gap-5",
             )}
           >
             {Object.keys(columns).map((name) => lane(name))}
@@ -351,7 +365,7 @@ export function BoardShell({ block, definition, tile: Tile, tools: Tools }: Prop
               <Button
                 variant="outline"
                 type="button"
-                className="mt-1 shrink-0"
+                className={cn("mt-1 shrink-0", layout === "access" ? "w-64" : "w-74")}
                 onClick={() => open({ type: "stage" })}
               >
                 <Plus />

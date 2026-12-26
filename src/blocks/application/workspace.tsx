@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Bell,
-  CalendarDays,
-  ChevronDown,
-  Folder,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, CalendarDays, ChevronDown, Folder } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -48,7 +40,6 @@ import {
   Person,
   SearchInput,
   SmallTabs,
-  Spark,
   Status,
   Team,
   Brand,
@@ -498,106 +489,6 @@ export function StatsBlock({ block }: BlockProps) {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-export function ListBlock({ block }: BlockProps) {
-  const [q, setQ] = useState("");
-  const [followed, setFollowed] = useState<string[]>([]);
-  const crypto = /Crypto|Wallet|Movers/.test(block.name);
-  const directory = /Integration|Capability/.test(block.name);
-  const rows = crypto
-    ? ["Bitcoin", "Ethereum", "Solana", "Chainlink", "Avalanche"]
-    : directory
-      ? ["Slack", "Linear", "Notion", "GitHub", "Figma"]
-      : [
-          "Apex Ventures",
-          "Horizon Capital",
-          "Sequoia Growth",
-          "Pioneer Partners",
-          "Northstar Fund",
-        ];
-  return (
-    <div className="mx-auto max-w-3xl p-6 md:p-10">
-      <Card className="shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>{block.name}</CardTitle>
-            <CardDescription className="mt-1">
-              {crypto
-                ? "Market prices and recent portfolio activity."
-                : directory
-                  ? "Connect the tools you use every day."
-                  : "Your latest updates, all in one place."}
-            </CardDescription>
-          </div>
-          <More />
-        </CardHeader>
-        <CardContent>
-          <SearchInput value={q} onChange={setQ} placeholder="Search items…" />
-          <div className="mt-4 divide-y">
-            {rows
-              .filter((n) => n.toLowerCase().includes(q.toLowerCase()))
-              .map((n, i) => (
-                <div key={n} className="flex items-center justify-between gap-4 py-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="rounded-xl">
-                      <AvatarFallback className="rounded-xl">{n.slice(0, 2)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-medium">{n}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {crypto
-                          ? ["BTC", "ETH", "SOL", "LINK", "AVAX"][i]
-                          : directory
-                            ? "Productivity & collaboration"
-                            : `${i + 2} transactions this month`}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="hidden sm:block">
-                    <Spark index={i} />
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-medium">
-                      {directory ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() =>
-                            setFollowed((v) =>
-                              v.includes(n) ? v.filter((x) => x !== n) : [...v, n],
-                            )
-                          }
-                        >
-                          {followed.includes(n) ? "Connected" : "Connect"}
-                        </Button>
-                      ) : (
-                        `$${[68420.5, 2840.2, 142.8, 12.62, 28.4][i].toLocaleString()}`
-                      )}
-                    </p>
-                    {!directory && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        +{[2.48, 1.32, 4.81, 0.92, 3.25][i]}%
-                      </p>
-                    )}
-                  </div>
-                  {!directory && <More />}
-                </div>
-              ))}
-          </div>
-        </CardContent>
-        <CardFooter className="justify-center border-t pt-4">
-          <Button
-            variant="link"
-            size="sm"
-            onClick={() => toast("You’re viewing all available records")}
-          >
-            View all activity
-            <ArrowRight />
-          </Button>
-        </CardFooter>
-      </Card>
     </div>
   );
 }
