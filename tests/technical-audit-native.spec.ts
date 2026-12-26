@@ -79,7 +79,15 @@ for (const primitive of ["base", "radix"]) {
       await tab("Related").click();
       await sheet.getByRole("button", { name: /^View EVT-.*deployment.create/ }).click();
       await expect(tab("Details")).toHaveAttribute("aria-selected", "true");
-      await expect(sheet.getByRole("heading", { name: "deployment.create" })).toBeFocused();
+      // The outgoing timeline can still contain a level-three title for the same event.
+      const title = sheet.getByRole("heading", {
+        name: "deployment.create",
+        level: 2,
+        exact: true,
+      });
+      await expect(title).toBeFocused();
+      await expect(sheet.getByRole("tabpanel", { name: "Related", exact: true })).toBeHidden();
+      await expect(title).toBeFocused();
       await expect(button("Next event")).toBeDisabled();
       await button("Resource history").click();
       await button("Next event").click();
