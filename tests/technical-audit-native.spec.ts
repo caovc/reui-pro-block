@@ -130,6 +130,19 @@ for (const primitive of ["base", "radix"]) {
       await page.goto(link.href);
       await expect(sheet.getByText(id, { exact: true })).toBeVisible();
       await expect(sheet.getByRole("alert")).toContainText("Access denied");
+      // Navigating to a shared link mounts a fresh sheet. A visible title can
+      // precede the end of the slide-in on both desktop and mobile.
+      await expect
+        .poll(() =>
+          sheet.evaluate((node) => ({
+            moving: node
+              .getAnimations()
+              .some((animation) => animation.pending || animation.playState === "running"),
+            transform: getComputedStyle(node).transform,
+            translate: getComputedStyle(node).translate,
+          })),
+        )
+        .toEqual({ moving: false, transform: "none", translate: "none" });
       const bounds = (await sheet.boundingBox())!;
       expect(bounds.x).toBeGreaterThan(0);
       expect(bounds.x + bounds.width).toBeLessThan(width);

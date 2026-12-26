@@ -7,6 +7,20 @@ function button(scope: Locator, name: string) {
   return scope.getByRole("button", { name, exact: true });
 }
 async function fits(sheet: Locator) {
+  // The feed lays out text while the selected style and its fonts load.
+  // Check the actual scroll extents once the panel has reached its final size.
+  await sheet.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect
+    .poll(() =>
+      sheet.evaluate((node) => ({
+        fonts: document.fonts.status,
+        moving: node
+          .getAnimations()
+          .some((animation) => animation.pending || animation.playState === "running"),
+        opacity: getComputedStyle(node).opacity,
+      })),
+    )
+    .toEqual({ fonts: "loaded", moving: false, opacity: "1" });
   const width = (node: HTMLElement | SVGElement) => node.scrollWidth - node.clientWidth;
   expect(await sheet.evaluate(width)).toBe(0);
   expect(await sheet.locator('[data-slot="scroll-area-viewport"]').first().evaluate(width)).toBe(0);
