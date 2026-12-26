@@ -48,7 +48,10 @@ test("specialized account and technical panels open their body and retain the fo
     "account-referrals": ["profile-6"],
     "account-capture": ["profile-7"],
     "account-capabilities": ["settings-5"],
-    technical: Array.from({ length: 13 }, (_, i) => `sheet-${i + 12}`),
+    "technical-cron": ["sheet-12", "sheet-13"],
+    "technical-audit": ["sheet-14"],
+    technical: Array.from({ length: 7 }, (_, i) => `sheet-${i + 15}`),
+    "technical-data": ["sheet-22", "sheet-23", "sheet-24"],
   };
   const blocks = catalog.flatMap((category) => category.blocks);
   const forms = "src/blocks/application/forms.tsx";
@@ -61,6 +64,14 @@ test("specialized account and technical panels open their body and retain the fo
       assert.equal(Object.keys(files)[0], panel, id);
       assert.equal(files[panel], raw[`/${panel}`], id);
       assert.equal(files[forms], raw[`/${forms}`], id);
+      if (module.startsWith("technical-")) {
+        const helpers = module === "technical-audit" ? "events" : "model";
+        for (const name of [`${module}-${helpers}.ts`, "technical-inspector.tsx"]) {
+          const path = `src/blocks/application/${name}`;
+          assert.ok(files[path], `${id} should include ${name}`);
+          assert.equal(files[path], raw[`/${path}`], id);
+        }
+      }
       assert.equal(
         files["src/blocks/application/form-panel.ts"],
         raw["/src/blocks/application/form-panel.ts"],

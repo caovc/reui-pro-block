@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -53,6 +53,9 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import TechnicalPanel from "./technical";
+import AuditEvent from "./technical-audit";
+import CronPanel from "./technical-cron";
+import DataPanel from "./technical-data";
 import MailboxAccounts from "./account";
 import AccountAdmin from "./account-admin";
 import AccountCapabilities from "./account-capabilities";
@@ -958,7 +961,89 @@ export function WizardBlock({ block }: BlockProps) {
     </div>
   );
 }
+function TechnicalSheet({
+  block,
+  Panel,
+  wide = false,
+}: BlockProps & {
+  Panel: ComponentType<{
+    block: BlockMeta;
+    onClose: () => void;
+    onSaved: (message: string) => void;
+  }>;
+  wide?: boolean;
+}) {
+  const [open, setOpen] = useState(true);
+  const [receipt, setReceipt] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="reui-reference grid min-h-svh place-items-center p-4">
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (next) setReceipt("");
+          setOpen(next);
+        }}
+      >
+        <div className="grid min-w-0 justify-items-center gap-3">
+          <SheetTrigger asChild>
+            <Button ref={trigger} variant="outline" type="button">
+              Open {block.name}
+              <ChevronRight />
+            </Button>
+          </SheetTrigger>
+          {receipt && (
+            <p role="status" className="text-center text-sm wrap-anywhere">
+              {receipt}
+            </p>
+          )}
+        </div>
+        <SheetContent
+          className={`reui-reference gap-0 overflow-hidden rounded-xl border bg-background p-0
+            data-[side=right]:inset-y-2 data-[side=right]:right-2
+            data-[side=right]:h-[calc(100dvh-1rem)] data-[side=right]:w-[calc(100vw-1rem)]
+            data-[side=right]:sm:inset-y-4 data-[side=right]:sm:right-4
+            data-[side=right]:sm:h-[calc(100dvh-2rem)] data-[side=right]:sm:w-[calc(100vw-2rem)]
+            ${wide ? "data-[side=right]:sm:max-w-[40rem]" : "data-[side=right]:sm:max-w-[35rem]"}`}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            trigger.current?.focus();
+          }}
+        >
+          <SheetHeader className="shrink-0 border-b py-3.5 pr-12 sm:pl-5">
+            <SheetTitle className="text-base font-semibold">{block.name}</SheetTitle>
+            <SheetDescription className="sr-only">{block.description}</SheetDescription>
+          </SheetHeader>
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+            <Panel
+              block={block}
+              onClose={() => setOpen(false)}
+              onSaved={(message) => {
+                setReceipt(message);
+                setOpen(false);
+              }}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
 export function DialogBlock({ block }: BlockProps) {
+  switch (specializedFormPanel(block)) {
+    case "technical-cron":
+      return <TechnicalSheet key={block.id} block={block} Panel={CronPanel} />;
+    case "technical-audit":
+      return <TechnicalSheet block={block} Panel={AuditEvent} />;
+    case "technical-data":
+      return <TechnicalSheet key={block.id} block={block} Panel={DataPanel} wide />;
+    default:
+      return <WorkspaceDialog block={block} />;
+  }
+}
+
+function WorkspaceDialog({ block }: BlockProps) {
   const [open, setOpen] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
   const isSheet = block.category === "sheet";

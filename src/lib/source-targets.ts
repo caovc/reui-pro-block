@@ -145,6 +145,9 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
   if (block.group === "application") {
     const panel = specializedFormPanel(block);
     if (panel) {
+      // These sheets mount their own inspector or editor. A missing body is
+      // an export error even if the shared trigger and shell are present.
+      if (panel.startsWith("technical-")) return paths("application", panel);
       return [...paths("application", panel, "forms"), "src/blocks/application/form-panel.ts"];
     }
     if (block.category === "rich-text-editor") {

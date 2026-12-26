@@ -12,7 +12,21 @@ import {
 } from "./fidelity-next-source.helpers";
 
 const cases = [
-  { id: "sheet-13", category: "sheet", name: "New Cron Job", module: "technical", width: 390 },
+  { id: "sheet-13", category: "sheet", name: "New Cron Job", module: "technical-cron", width: 390 },
+  {
+    id: "sheet-14",
+    category: "sheet",
+    name: "Audit Event Detail",
+    module: "technical-audit",
+    width: 1440,
+  },
+  {
+    id: "sheet-23",
+    category: "sheet",
+    name: "New Connection",
+    module: "technical-data",
+    width: 390,
+  },
   {
     id: "profile-2",
     category: "profile",
@@ -50,6 +64,23 @@ const cases = [
   },
 ] as const;
 const forms = "src/blocks/application/forms.tsx";
+const workflow = "src/templates/workflow";
+const panelDependencies: Record<string, string[]> = {
+  "technical-cron": [
+    `${workflow}/strata-cron.ts`,
+    `${workflow}/strata-jobs-model.ts`,
+    `${workflow}/strata-domain.ts`,
+  ],
+  "technical-audit": [
+    "src/components/reui/timeline.tsx",
+    "src/components/reui/code-block/code-block.tsx",
+  ],
+  "technical-data": [
+    `${workflow}/strata-source-providers.ts`,
+    `${workflow}/strata-sources-model.ts`,
+    `${workflow}/strata-domain.ts`,
+  ],
+};
 const adminControls = [
   "src/templates/collaboration/drive-settings-free.tsx",
   "src/templates/collaboration/drive-settings-data.ts",
@@ -79,6 +110,7 @@ for (const primitive of ["radix", "base"] as const) {
           leaf,
           forms,
           "src/blocks/application/form-panel.ts",
+          ...(panelDependencies[module] ?? []),
           ...(id === "profile-2" ? adminControls : []),
         ],
       };

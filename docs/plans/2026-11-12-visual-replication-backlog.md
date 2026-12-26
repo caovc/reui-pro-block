@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Operational sheets
+
+The previous panel required opening a duplicate card, then exposed the same save action on editors and read-only records. The public [Sheet collection](https://reui.io/blocks/application/sheet) opens the working surface directly. Bricklane keeps an inset on small screens and returns focus to the trigger on close.
+
+- [Cron Job Detail](https://reui.io/blocks/application/sheet/sheet-12) and [New Cron Job](https://reui.io/blocks/application/sheet/sheet-13) share a schedule editor. A five-part string used to pass even with invalid minutes and hours. The preview now derives future runs from the expression and the selected time zone. Retry, skip, pause, and duplicate operate on local jobs.
+- [Audit Event Detail](https://reui.io/blocks/application/sheet/sheet-14) separates details, changes, JSON and the request timeline. Resource history limits navigation to the same resource. Review state is local to the open inspector. A copied link identifies an event without carrying local review state.
+- [Data Connection](https://reui.io/blocks/application/sheet/sheet-22), [New Connection](https://reui.io/blocks/application/sheet/sheet-23) and [Dataset Preview](https://reui.io/blocks/application/sheet/sheet-24) replace a connection test that accepted blank fields. Configuration changes invalidate the simulated result. Relinking a dataset starts with protected values masked.
+
 ## Account settings
 
 The five public previews have distinct layouts. The previous shared settings form also submitted when some Radix actions were clicked. Each block now opens its own implementation in the source viewer.

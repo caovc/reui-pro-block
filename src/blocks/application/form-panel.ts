@@ -1,13 +1,24 @@
 import type { BlockMeta } from "@/data/types";
 
-export function specializedFormPanel({ id, category, name }: BlockMeta) {
-  if (
-    category === "sheet" &&
-    /Cron|Deploy|Rollout|Firewall|SLO|Error Budget|Data|Connection|Audit/.test(name)
-  ) {
-    return "technical";
-  }
+export function specializedFormPanel({ id }: BlockMeta) {
   switch (id) {
+    case "sheet-12":
+    case "sheet-13":
+      return "technical-cron";
+    case "sheet-14":
+      return "technical-audit";
+    case "sheet-15":
+    case "sheet-16":
+    case "sheet-17":
+    case "sheet-18":
+    case "sheet-19":
+    case "sheet-20":
+    case "sheet-21":
+      return "technical";
+    case "sheet-22":
+    case "sheet-23":
+    case "sheet-24":
+      return "technical-data";
     case "profile-2":
       return "account-admin";
     case "profile-4":
