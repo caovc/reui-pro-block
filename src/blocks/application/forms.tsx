@@ -1,10 +1,7 @@
 import { useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
   Bell,
-  Check,
-  CheckCircle2,
   Copy,
   CreditCard,
   KeyRound,
@@ -41,7 +38,7 @@ import AccountCapabilities from "./account-capabilities";
 import AccountCapture from "./account-capture";
 import AccountReferrals from "./account-referrals";
 import { specializedFormPanel } from "./form-panel";
-import { Brand, Head, NewItem, SearchInput, toast } from "./shared";
+import { Head, NewItem, SearchInput, toast } from "./shared";
 import type { BlockProps, BlockMeta } from "@/data/types";
 const connections = [
   ["Linear", "Project management", "Connected"],
@@ -761,182 +758,6 @@ function GeneralSettings({ block }: BlockProps) {
           </form>
         </div>
       )}
-    </div>
-  );
-}
-export function WizardBlock({ block }: BlockProps) {
-  const [step, setStep] = useState(0);
-  const [selectedPlan, setSelectedPlan] = useState(1);
-  const [done, setDone] = useState(false);
-  const isBilling = /Billing|Upgrade|Transfer/.test(block.name);
-  const steps = isBilling
-    ? ["Choose your plan", "Billing details", "Review & confirm"]
-    : ["Workspace details", "Invite your team", "Connect your tools", "Ready to launch"];
-  return (
-    <div className="flex min-h-[620px] bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-muted/30 p-7 md:flex">
-        <Brand />
-        <h3 className="mt-12 text-lg font-semibold">Let’s get you set up</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          A few quick steps and you’re on your way.
-        </p>
-        <div className="mt-9 flex flex-col gap-7">
-          {steps.map((s, i) => (
-            <div className="flex items-center gap-3" key={s}>
-              <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-xs ${i <= step ? "bg-foreground text-background" : "text-muted-foreground"}`}
-              >
-                {i < step ? <Check className="size-3" /> : i + 1}
-              </span>
-              <span className={`text-sm ${i === step ? "font-medium" : "text-muted-foreground"}`}>
-                {s}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-auto pt-12 text-xs text-muted-foreground">Need help? support@acme.com</p>
-      </aside>
-      <div className="flex flex-1 items-center justify-center p-7">
-        <div className="w-full max-w-lg">
-          {done ? (
-            <div className="flex flex-col items-center gap-5 py-16 text-center">
-              <CheckCircle2 className="size-14" />
-              <h2 className="text-2xl font-semibold">You’re all set!</h2>
-              <p className="text-sm text-muted-foreground">
-                Your workspace is ready. Great things start here.
-              </p>
-              <Button
-                onClick={() => {
-                  setStep(0);
-                  setDone(false);
-                }}
-              >
-                Start again
-                <ArrowRight />
-              </Button>
-            </div>
-          ) : (
-            <>
-              <p className="text-xs text-muted-foreground">
-                Step {step + 1} of {steps.length}
-              </p>
-              <Progress className="my-4 h-1" value={((step + 1) / steps.length) * 100} />
-              <h2 className="mt-7 text-2xl font-semibold tracking-tight">{steps[step]}</h2>
-              <p className="mb-7 mt-2 text-sm text-muted-foreground">
-                {step === 0
-                  ? "Make this space your own. You can change these details later."
-                  : step === 1
-                    ? "Everything works better when you build together."
-                    : "One last step before you start building."}
-              </p>
-              <form
-                className="flex flex-col gap-6"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (step < steps.length - 1) {
-                    setStep(step + 1);
-                  } else {
-                    setDone(true);
-                  }
-                }}
-              >
-                {isBilling ? (
-                  step === 0 ? (
-                    <div className="grid gap-3">
-                      {["Starter · $0 / month", "Pro · $29 / month", "Business · $99 / month"].map(
-                        (p, i) => (
-                          <label
-                            key={p}
-                            className="flex cursor-pointer items-center gap-3 rounded-lg border p-5 text-sm"
-                          >
-                            <Checkbox
-                              checked={selectedPlan === i}
-                              onCheckedChange={() => setSelectedPlan(i)}
-                              aria-label={p}
-                            />
-                            {p}
-                            {i === 1 && (
-                              <Badge variant="secondary" className="ml-auto">
-                                Popular
-                              </Badge>
-                            )}
-                          </label>
-                        ),
-                      )}
-                    </div>
-                  ) : step === 1 ? (
-                    <FieldGroup>
-                      <TextField label="Name on card" placeholder="Alex Morgan" />
-                      <TextField label="Card number" placeholder="4242 4242 4242 4242" />
-                      <div className="grid grid-cols-2 gap-4">
-                        <TextField label="Expiry date" placeholder="MM / YY" />
-                        <TextField label="CVC" placeholder="123" />
-                      </div>
-                    </FieldGroup>
-                  ) : (
-                    <Billing />
-                  )
-                ) : step === 0 ? (
-                  <FieldGroup>
-                    <TextField label="Workspace name" placeholder="Your company name" />
-                    <Pick
-                      label="What best describes your role?"
-                      options={["Designer", "Developer", "Product manager", "Founder", "Other"]}
-                    />
-                    <Pick
-                      label="Team size"
-                      options={["1–10 people", "11–50 people", "51–200 people", "200+ people"]}
-                    />
-                  </FieldGroup>
-                ) : step === 1 ? (
-                  <FieldGroup>
-                    <TextField
-                      label="Team member email"
-                      type="email"
-                      placeholder="colleague@company.com"
-                    />
-                    <TextField
-                      label="Team member email"
-                      type="email"
-                      placeholder="another@company.com"
-                    />
-                    <Pick label="Default role" options={["Member", "Admin", "Viewer"]} />
-                  </FieldGroup>
-                ) : step === 2 ? (
-                  <Connections compact />
-                ) : (
-                  <div className="flex flex-col gap-4 rounded-lg border p-6">
-                    {["Workspace configured", "Team invitations ready", "Tools connected"].map(
-                      (t) => (
-                        <div key={t} className="flex gap-3 text-sm">
-                          <Check className="size-4" />
-                          {t}
-                        </div>
-                      ),
-                    )}
-                  </div>
-                )}
-                <Separator />
-                <div className="flex justify-between">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setStep(Math.max(0, step - 1))}
-                    disabled={!step}
-                  >
-                    <ArrowLeft />
-                    Back
-                  </Button>
-                  <Button type="submit">
-                    {step === steps.length - 1 ? "Complete setup" : "Continue"}
-                    <ArrowRight />
-                  </Button>
-                </div>
-              </form>
-            </>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

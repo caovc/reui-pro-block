@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
 import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 
 // These are implementation modules, not the family routers or the generated
@@ -12,8 +13,6 @@ const application: Record<string, string> = {
   form: "forms",
   settings: "forms",
   profile: "forms",
-  wizard: "forms",
-  onboarding: "forms",
   dialog: "forms",
   sheet: "forms",
   "event-calendar": "planning",
@@ -143,6 +142,10 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
   if (block.id === "solution-dev-ops-7")
     return paths("data", "solution-dev-ops-variants/deploy-board");
   if (block.group === "application") {
+    if (block.category === "wizard" || block.category === "onboarding") {
+      const flow = formFlowModule(block);
+      return flow ? paths("application", flow) : [];
+    }
     const panel = specializedFormPanel(block);
     if (panel) {
       // These sheets mount their own inspector or editor. A missing body is

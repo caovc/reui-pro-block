@@ -12,6 +12,118 @@ import {
 } from "./fidelity-next-source.helpers";
 
 const cases = [
+  {
+    id: "wizard-1",
+    category: "wizard",
+    name: "Billing Setup",
+    module: "wizard-billing",
+    width: 1440,
+  },
+  {
+    id: "wizard-2",
+    category: "wizard",
+    name: "Vendor Onboarding",
+    module: "wizard-vendor",
+    width: 390,
+  },
+  {
+    id: "wizard-3",
+    category: "wizard",
+    name: "Send Invoice",
+    module: "wizard-invoice",
+    width: 1440,
+  },
+  {
+    id: "wizard-4",
+    category: "wizard",
+    name: "Plan Upgrade",
+    module: "wizard-upgrade",
+    width: 390,
+  },
+  {
+    id: "wizard-5",
+    category: "wizard",
+    name: "Team Invitations",
+    module: "wizard-invites",
+    width: 1440,
+  },
+  {
+    id: "wizard-6",
+    category: "wizard",
+    name: "Product Setup Wizard",
+    module: "wizard-product",
+    width: 390,
+  },
+  {
+    id: "wizard-7",
+    category: "wizard",
+    name: "Fund Transfer",
+    module: "wizard-transfer",
+    width: 1440,
+  },
+  {
+    id: "onboarding-1",
+    category: "onboarding",
+    name: "Live Preview Wizard",
+    module: "onboarding-showcase",
+    width: 390,
+  },
+  {
+    id: "onboarding-2",
+    category: "onboarding",
+    name: "Sidebar Stepper Wizard",
+    module: "onboarding-sidebar",
+    width: 1440,
+  },
+  {
+    id: "onboarding-3",
+    category: "onboarding",
+    name: "Split-Screen Signup",
+    module: "onboarding-sidebar",
+    width: 390,
+  },
+  {
+    id: "onboarding-4",
+    category: "onboarding",
+    name: "Centered Setup Flow",
+    module: "onboarding-progress",
+    width: 1440,
+  },
+  {
+    id: "onboarding-5",
+    category: "onboarding",
+    name: "Onboarding Dialog",
+    module: "onboarding-modal",
+    width: 390,
+  },
+  {
+    id: "onboarding-6",
+    category: "onboarding",
+    name: "Agent & API Setup",
+    module: "onboarding-agent",
+    width: 1440,
+  },
+  {
+    id: "onboarding-7",
+    category: "onboarding",
+    name: "Screenshot Carousel Setup",
+    module: "onboarding-showcase",
+    width: 390,
+  },
+  {
+    id: "onboarding-8",
+    category: "onboarding",
+    name: "CLI Agent Setup",
+    module: "onboarding-terminal",
+    width: 1440,
+  },
+  {
+    id: "onboarding-9",
+    category: "onboarding",
+    name: "Marketing Hero Signup",
+    module: "onboarding-showcase",
+    width: 390,
+  },
   { id: "sheet-1", category: "sheet", name: "Create Project", module: "sheet-project", width: 390 },
   { id: "sheet-2", category: "sheet", name: "Help Center", module: "sheet-help", width: 1440 },
   { id: "sheet-4", category: "sheet", name: "AI Model Chat", module: "sheet-chat", width: 1440 },
@@ -120,6 +232,78 @@ const cases = [
 const forms = "src/blocks/application/forms.tsx";
 const workflow = "src/templates/workflow";
 const panelDependencies: Record<string, string[]> = {
+  "wizard-billing": ["src/blocks/application/wizard-billing-model.ts"],
+  "wizard-vendor": [
+    "src/blocks/application/wizard-vendor-model.ts",
+    "src/blocks/application/wizard-vendor-frame.tsx",
+    "src/blocks/application/wizard-vendor-flow.ts",
+  ],
+  "wizard-invoice": [
+    "src/blocks/application/wizard-invoice-model.ts",
+    "src/blocks/application/wizard-billing-fields.tsx",
+  ],
+  "wizard-upgrade": [
+    "src/blocks/application/wizard-upgrade-model.ts",
+    "src/blocks/application/wizard-billing-fields.tsx",
+  ],
+  "wizard-invites": [
+    "src/blocks/application/wizard-invites-model.ts",
+    "src/blocks/application/wizard-vendor-frame.tsx",
+    "src/blocks/application/wizard-vendor-flow.ts",
+  ],
+  "wizard-product": [
+    "src/blocks/application/wizard-product-model.ts",
+    "src/blocks/application/wizard-product-media.ts",
+    "src/blocks/application/wizard-product-gallery.tsx",
+    "src/blocks/application/wizard-product-options.tsx",
+    "src/blocks/application/wizard-product-variants.tsx",
+  ],
+  "wizard-transfer": ["src/blocks/application/wizard-transfer-model.ts"],
+  "onboarding-showcase": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+    "src/blocks/application/onboarding-showcase-media.tsx",
+    "src/blocks/application/auth-growth.css",
+  ],
+  "onboarding-sidebar": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+    "src/blocks/application/onboarding-sidebar-art.tsx",
+  ],
+  "onboarding-progress": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+  ],
+  "onboarding-modal": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+    "src/blocks/application/onboarding-modal.css",
+  ],
+  "onboarding-agent": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+    "src/blocks/application/onboarding-agent-model.ts",
+    "src/blocks/application/onboarding-agent-setup.tsx",
+  ],
+  "onboarding-terminal": [
+    "src/blocks/application/onboarding-model.ts",
+    "src/blocks/application/onboarding-shared.ts",
+    "src/blocks/application/onboarding-fields.tsx",
+    "src/blocks/application/onboarding-steps.tsx",
+    "src/blocks/application/onboarding-agent-model.ts",
+    "src/blocks/application/onboarding-agent-setup.tsx",
+  ],
+
   "technical-deploy": [
     "src/blocks/data/trend-foundation.tsx",
     "src/blocks/application/technical-deploy-model.ts",
@@ -189,6 +373,12 @@ for (const primitive of ["radix", "base"] as const) {
         requiredFiles: [
           leaf,
           forms,
+          ...(["wizard", "onboarding"].includes(category)
+            ? [
+                "src/blocks/application/form-flow.tsx",
+                "src/blocks/application/form-flow-entries.ts",
+              ]
+            : []),
           ...(category === "sheet" ? ["src/blocks/application/sheets.tsx"] : []),
           "src/blocks/application/form-panel.ts",
           ...(panelDependencies[module] ?? []),

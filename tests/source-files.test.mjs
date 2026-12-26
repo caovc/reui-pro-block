@@ -101,3 +101,42 @@ test("specialized account and technical panels open their body and retain the fo
     assert.equal(Object.keys(assembleBlockFiles(block, raw))[0], forms, id);
   }
 });
+
+test("every wizard and onboarding variant opens the matching flow and includes its local controls", () => {
+  const modules = {
+    "wizard-billing": ["wizard-1"],
+    "wizard-vendor": ["wizard-2"],
+    "wizard-invoice": ["wizard-3"],
+    "wizard-upgrade": ["wizard-4"],
+    "wizard-invites": ["wizard-5"],
+    "wizard-product": ["wizard-6"],
+    "wizard-transfer": ["wizard-7"],
+    "onboarding-showcase": ["onboarding-1", "onboarding-7", "onboarding-9"],
+    "onboarding-sidebar": ["onboarding-2", "onboarding-3"],
+    "onboarding-progress": ["onboarding-4"],
+    "onboarding-modal": ["onboarding-5"],
+    "onboarding-agent": ["onboarding-6"],
+    "onboarding-terminal": ["onboarding-8"],
+  };
+  const shared = [
+    "src/blocks/application/form-flow.tsx",
+    "src/blocks/application/form-flow-entries.ts",
+  ];
+  const flows = catalog
+    .flatMap((group) => group.blocks)
+    .filter(
+      (block) => block.group === "application" && ["wizard", "onboarding"].includes(block.category),
+    );
+  assert.deepEqual(flows.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of flows) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const panel = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], panel, block.id);
+    const model = module.startsWith("wizard") ? module + "-model.ts" : "onboarding-model.ts";
+    for (const path of [panel, ...shared, "src/blocks/application/" + model]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});

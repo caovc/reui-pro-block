@@ -15,7 +15,8 @@ import Whiteboard from "./whiteboard";
 import RichEditorBlock from "./editor";
 import ScheduleBlock from "./schedule";
 import CardsBlock from "./cards";
-import { SettingsBlock, WizardBlock } from "./forms";
+import { SettingsBlock } from "./forms";
+import FormFlow from "./form-flow";
 import { SheetBlock } from "./sheets";
 import { DashboardBlock, StatsBlock, NavBlock, ListBlock } from "./workspace";
 import AppShell from "./shells/audited";
@@ -54,7 +55,7 @@ export default function ApplicationBlock({ block }: BlockProps) {
       return <SettingsBlock block={block} />;
     case "wizard":
     case "onboarding":
-      return <WizardBlock block={block} />;
+      return <FormFlow block={block} />;
     case "dialog":
       return block.index < 5 ? (
         <RefinedDialogBlock block={block} />

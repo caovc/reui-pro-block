@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Setup flows
+
+- The seven [wizard examples](https://reui.io/blocks/application/wizard/wizard-1) cover billing, a vendor application, invoicing, a plan upgrade, invitations, product setup and a transfer. The invoice and upgrade share the calendar and selection controls adapted from free ReUI examples. Step validation, totals, line items and confirmation state follow each task.
+- The nine [onboarding examples](https://reui.io/blocks/application/onboarding/onboarding-1) use a live preview, two sidebar layouts, a centered progress flow, a dialog, two agent setups, a carousel and a signup hero. The step controls use the free ReUI Stepper. The setup artwork and product previews are local replacements.
+- Each of the 16 source selectors starts at the implementation displayed by the preview. The archive also includes its form router, model and controls. Agent setup, invitation, payment and transfer results stay inside the current preview. No command is executed and no credentials are sent.
+
+- The 390 px Sera workspace step exposed a checkmark extending three pixels beyond the panel. The size choices reserve room for it, with a separate 320 px test for all eight selections on both foundations.
+
 ## Operational sheets
 
 The previous panel required opening a duplicate card, then exposed the same save action on editors and read-only records. The public [Sheet collection](https://reui.io/blocks/application/sheet) opens the working surface directly. Bricklane keeps an inset on small screens and returns focus to the trigger on close.
