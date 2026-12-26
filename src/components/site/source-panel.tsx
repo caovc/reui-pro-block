@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, type RefObject } from "react";
 import { ArrowDownToLine, Terminal } from "lucide-react";
 import { toast } from "sonner";
+import { loadBlockSources } from "@/lib/source";
 import type { BlockMeta } from "@/data/types";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -72,6 +73,7 @@ export function SourcePanel({
   const [themeSourceRequested, setThemeSourceRequested] = useState(false);
   const command = `${manager} install\n${manager === "yarn" ? "yarn dev" : `${manager} run dev`}`;
   const themeCode = themeCSS(theme);
+  const sources = loadBlockSources(block);
   async function download() {
     setDownloading(true);
     try {
@@ -142,6 +144,7 @@ export function SourcePanel({
           <CodeViewer
             key={`${block.group}/${block.id}`}
             block={block}
+            sources={sources}
             dark={dark}
             pickerPortal={pickerPortal}
           />

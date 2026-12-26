@@ -2,7 +2,7 @@ import { zipSync, strToU8 } from "fflate";
 import type { BlockMeta } from "@/data/types";
 import { getCurrentPreviewTheme } from "@/components/site/global-theme-store";
 import { excalidrawExportFiles } from "./excalidraw-export";
-import { blockFiles } from "./source";
+import { blockFiles, loadBlockSources } from "./source";
 import { starterMain, starterViteConfig, starterHTML } from "./starter-files";
 const assets = import.meta.glob("/src/blocks/**/assets/**/*.{jpg,jpeg,png,webp,svg,woff,woff2}", {
   query: "?url",
@@ -22,7 +22,7 @@ const packageManifest = import.meta.glob("/package.json", {
 export async function downloadBundle(block: BlockMeta) {
   const theme = getCurrentPreviewTheme();
   const dark = document.documentElement.classList.contains("dark");
-  const files = blockFiles(block, theme, dark);
+  const files = blockFiles(block, await loadBlockSources(block), theme, dark);
   const mode = theme.primitive === "base" ? " --mode base-ui" : "";
   const engineSetup = excalidrawExportFiles(files);
   const payload: Record<string, Uint8Array> = {};

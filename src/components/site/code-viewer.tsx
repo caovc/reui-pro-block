@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { use, useMemo, useRef, useState, type RefObject } from "react";
 import { FileCode2 } from "lucide-react";
 import { toast } from "sonner";
 import type { BlockMeta } from "@/data/types";
@@ -18,17 +18,20 @@ import "./code-viewer.css";
 
 export function CodeViewer({
   block,
+  sources,
   dark,
   pickerPortal,
 }: {
   block: BlockMeta;
+  sources: Promise<Record<string, string>>;
   dark: boolean;
   pickerPortal?: RefObject<HTMLDivElement | null>;
 }) {
   const { theme } = useGlobalTheme();
+  const raw = use(sources);
   const files = useMemo(
-    () => blockFiles(block, { ...theme, primitive: uiFoundation.primitive }, dark),
-    [block, theme, dark],
+    () => blockFiles(block, raw, { ...theme, primitive: uiFoundation.primitive }, dark),
+    [block, raw, theme, dark],
   );
   const names = useMemo(() => Object.keys(files), [files]);
   const [selected, setSelected] = useState(names[0]);

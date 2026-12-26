@@ -2,18 +2,21 @@ import type { BlockMeta } from "@/data/types";
 import type { PreviewTheme } from "@/components/site/preview-theme";
 import { blockImplementationCandidates, implementationFirst } from "./source-targets.ts";
 
+export function blockFamily(block: BlockMeta) {
+  return block.group === "application"
+    ? "application"
+    : ["marketing", "ecommerce"].includes(block.group)
+      ? "commerce"
+      : "data";
+}
+
 export function assembleBlockFiles(
   block: BlockMeta,
   raw: Readonly<Record<string, string>>,
   customizationCss?: string,
   exportedTheme?: { theme: PreviewTheme; dark: boolean },
 ) {
-  const family =
-    block.group === "application"
-      ? "application"
-      : ["marketing", "ecommerce"].includes(block.group)
-        ? "commerce"
-        : "data";
+  const family = blockFamily(block);
   const component = `${family === "application" ? "Application" : family === "commerce" ? "Commerce" : "Data"}Block`;
   const themeImports = exportedTheme
     ? `import { useLayoutEffect } from 'react';

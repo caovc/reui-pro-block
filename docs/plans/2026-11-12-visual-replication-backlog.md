@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Source delivery
+
+The code panel and ZIP generator share a source request for each block family. A fresh export still uses the selected theme and UI foundation. The inventory test compares the resulting file names and bytes with an unrestricted source tree for both foundations. In local cold-load samples for sheet-20, blog-1 and chart-1, compressed transfer fell by about 49%, 64% and 30%. The sheet took about 0.37 seconds longer to finish rendering on that sample. These timings cover the three measured pages.
+
 ## Setup flows
 
 - The seven [wizard examples](https://reui.io/blocks/application/wizard/wizard-1) cover billing, a vendor application, invoicing, a plan upgrade, invitations, product setup and a transfer. The invoice and upgrade share the calendar and selection controls adapted from free ReUI examples. Step validation, totals, line items and confirmation state follow each task.
