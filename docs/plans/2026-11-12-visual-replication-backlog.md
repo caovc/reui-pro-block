@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Application downloads and mobile dashboard controls
+
+Compare the source picker and ZIP against the implementation in the selected foundation. The list, dashboard, planning, schedule, form flow, sheet and account examples now start in the same category component used by the preview. Their local files include the shared font and relevant form helpers. Verify the actual starter with both libraries and keep the complete family graph for categories without a separate entry. On dashboard 4 check that the voice filter count and label both fit at 320px after selecting two filters.
+
+## Eight application dashboards
+
+Follow the [dashboard collection](https://reui.io/blocks/application/dashboard/dashboard-1) in numerical order. Check fulfillment queues, module search and sharing, time entry changes, call reports, traffic ranges, service coverage, orders and royalty balances. Filtered exports use the current local records. Check the narrow table controls and the actual model selected in Code for each dashboard.
+
 ## Lists and board dimensions
 
 The eleven [list examples](https://reui.io/blocks/application/list/list-1) now have six implementation modules. Check the fund range, holding validation and recalculated totals, persistent toggles when lists collapse, and company search with no results. The examples use local records.

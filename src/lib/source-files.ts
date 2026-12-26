@@ -10,6 +10,31 @@ export function blockFamily(block: BlockMeta) {
       : "data";
 }
 
+// A category router still runs the same preview and exposes every local variant.
+// Keep unrelated editors, whiteboards and their font installer out of these ZIPs.
+function applicationEntry(category: string) {
+  switch (category) {
+    case "list":
+      return { module: "lists" };
+    case "dashboard":
+      return { module: "dashboards" };
+    case "kanban-board":
+    case "timeline":
+    case "event-calendar":
+      return { module: "planning" };
+    case "schedule":
+      return { module: "schedule" };
+    case "wizard":
+    case "onboarding":
+      return { module: "form-flow", includeForms: true };
+    case "sheet":
+      return { module: "sheets", name: "SheetBlock", includeForms: true };
+    case "settings":
+    case "profile":
+      return { module: "forms", name: "SettingsBlock" };
+  }
+}
+
 export function assembleBlockFiles(
   block: BlockMeta,
   raw: Readonly<Record<string, string>>,
@@ -18,6 +43,10 @@ export function assembleBlockFiles(
 ) {
   const family = blockFamily(block);
   const component = `${family === "application" ? "Application" : family === "commerce" ? "Commerce" : "Data"}Block`;
+  const scope = family === "application" ? applicationEntry(block.category) : undefined;
+  const module = scope ? family + "/" + scope.module : family;
+  const binding = scope?.name ? "{ " + scope.name + " as " + component + " }" : component;
+  const typography = scope ? "import '@/blocks/reference.css';\n" : "";
   const themeImports = exportedTheme
     ? `import { useLayoutEffect } from 'react';
 import { setInheritedPreviewTheme, useGlobalTheme } from '@/components/site/global-theme-store';
@@ -35,7 +64,7 @@ setInheritedPreviewTheme(exportedTheme, ${exportedTheme.dark});
   useLayoutEffect(() => applyTheme(theme, dark), [theme, dark]);
 `
     : "";
-  const entry = `${themeImports}import ${component} from '@/blocks/${family}';
+  const entry = `${themeImports}${typography}import ${binding} from '@/blocks/${module}';
 
 // Independent implementation. Local demo data; connect your own backend.
 const block = ${JSON.stringify(block, null, 2)};
@@ -73,7 +102,11 @@ ${themeEffect}  return <${component} block={block} />;
       }
     }
   }
-  visit(`/src/blocks/${family}/index.tsx`);
+  visit(`/src/blocks/${module}`);
+  if (scope) visit("/src/blocks/reference.css");
+  // Sheet and setup downloads also expose the form shell and panel registry
+  // used by the account examples, even when the selected flow renders alone.
+  if (scope?.includeForms) visit("/src/blocks/application/forms.tsx");
   // Resolve the starter's providers through the selected foundation as well.
   visit("/src/components/ui/tooltip");
   visit("/src/components/ui/sonner");

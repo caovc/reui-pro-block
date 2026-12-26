@@ -279,3 +279,50 @@ test("every list entry starts with the displayed view and ships its dependencies
     }
   }
 });
+
+test("every dashboard entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "dash-fulfillment": ["dashboard-1"],
+    "dash-modules": ["dashboard-2"],
+    "dash-worklog": ["dashboard-3"],
+    "dash-voice": ["dashboard-4"],
+    "dash-edge": ["dashboard-5"],
+    "dash-coverage": ["dashboard-6"],
+    "dash-retail": ["dashboard-7"],
+    "dash-royalty": ["dashboard-8"],
+  };
+  const shared = [
+    "src/blocks/application/dashboards.tsx",
+    "src/blocks/application/dashboards-entries.ts",
+  ];
+  const dependencies = {
+    dashboard: ["src/blocks/application/dash-shared.tsx"],
+    "dash-fulfillment": ["src/blocks/application/dash-fulfillment-model.ts"],
+    "dash-modules": ["src/blocks/application/dash-modules-model.ts"],
+    "dash-worklog": ["src/blocks/application/dash-worklog-model.ts"],
+    "dash-voice": ["src/blocks/application/dash-voice-model.ts"],
+    "dash-edge": ["src/blocks/application/dash-edge-model.ts"],
+    "dash-coverage": ["src/blocks/application/dash-coverage-model.ts"],
+    "dash-retail": ["src/blocks/application/dash-retail-model.ts"],
+    "dash-royalty": ["src/blocks/application/dash-royalty-model.ts"],
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "application" && ["dashboard"].includes(block.category));
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});
