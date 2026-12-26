@@ -66,6 +66,23 @@ test("specialized account and technical panels open their body and retain the fo
   };
   const blocks = catalog.flatMap((category) => category.blocks);
   const forms = "src/blocks/application/forms.tsx";
+  const panels = {
+    "account-admin": [
+      "account-admin-state.ts",
+      "account-admin-fields.tsx",
+      "account-admin-identity.tsx",
+      "account-admin-members.tsx",
+      "account-admin-notifications.tsx",
+      "account-admin-integrations.tsx",
+    ],
+    "technical-data": [
+      "technical-data-fields.tsx",
+      "technical-data-datasets.tsx",
+      "technical-data-overview.tsx",
+      "technical-data-configuration.tsx",
+      "technical-data-create.tsx",
+    ],
+  };
   for (const [module, ids] of Object.entries(panelIds)) {
     const panel = `src/blocks/application/${module}.tsx`;
     for (const id of ids) {
@@ -79,6 +96,11 @@ test("specialized account and technical panels open their body and retain the fo
         const shell = "src/blocks/application/sheets.tsx";
         assert.ok(files[shell], id);
         assert.equal(files[shell], raw[`/${shell}`], id);
+      }
+      for (const name of panels[module] ?? []) {
+        const path = "src/blocks/application/" + name;
+        assert.ok(files[path], id + " needs " + name);
+        assert.equal(files[path], raw["/" + path], id);
       }
       if (module.startsWith("technical-")) {
         const helpers = module === "technical-audit" ? "events" : "model";

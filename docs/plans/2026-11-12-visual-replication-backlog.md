@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Admin and connection source panels
+
+The [admin profile](https://reui.io/blocks/application/profile/profile-2) and [data connection](https://reui.io/blocks/application/sheet/sheet-22) previews keep their implementation files first. The member list, integrations, dataset view, connection form and other sections are separate modules. Compare the source view, clipboard, single file, and each file in the downloaded starter with the checkout. Keep the original source-loading and highlighting budgets.
+
 ## Calendar, boards and timelines
 
 - The six [event calendars](https://reui.io/blocks/application/event-calendar/event-calendar-1) use the ReUI Event Calendar, event editing and local scheduling controls. Creating an event now uses the toolbar and an explicit start date.
