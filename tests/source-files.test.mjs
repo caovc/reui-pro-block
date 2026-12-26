@@ -50,7 +50,9 @@ test("specialized account and technical panels open their body and retain the fo
     "account-capabilities": ["settings-5"],
     "technical-cron": ["sheet-12", "sheet-13"],
     "technical-audit": ["sheet-14"],
-    technical: Array.from({ length: 7 }, (_, i) => `sheet-${i + 15}`),
+    "technical-deploy": ["sheet-15", "sheet-16"],
+    "technical-firewall": ["sheet-17", "sheet-18", "sheet-19"],
+    "technical-slo": ["sheet-20", "sheet-21"],
     "technical-data": ["sheet-22", "sheet-23", "sheet-24"],
   };
   const blocks = catalog.flatMap((category) => category.blocks);

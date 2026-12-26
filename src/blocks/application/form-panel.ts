@@ -9,12 +9,14 @@ export function specializedFormPanel({ id }: BlockMeta) {
       return "technical-audit";
     case "sheet-15":
     case "sheet-16":
+      return "technical-deploy";
     case "sheet-17":
     case "sheet-18":
     case "sheet-19":
+      return "technical-firewall";
     case "sheet-20":
     case "sheet-21":
-      return "technical";
+      return "technical-slo";
     case "sheet-22":
     case "sheet-23":
     case "sheet-24":

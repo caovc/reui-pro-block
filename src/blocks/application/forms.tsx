@@ -52,10 +52,12 @@ import {
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
-import TechnicalPanel from "./technical";
 import AuditEvent from "./technical-audit";
 import CronPanel from "./technical-cron";
 import DataPanel from "./technical-data";
+import DeployPanel from "./technical-deploy";
+import FirewallPanel from "./technical-firewall";
+import SloPanel from "./technical-slo";
 import MailboxAccounts from "./account";
 import AccountAdmin from "./account-admin";
 import AccountCapabilities from "./account-capabilities";
@@ -1014,7 +1016,7 @@ function TechnicalSheet({
             <SheetTitle className="text-base font-semibold">{block.name}</SheetTitle>
             <SheetDescription className="sr-only">{block.description}</SheetDescription>
           </SheetHeader>
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-24 px-4 pt-4 after:block after:h-4 sm:px-5 sm:pt-5 sm:after:h-5">
             <Panel
               block={block}
               onClose={() => setOpen(false)}
@@ -1036,6 +1038,12 @@ export function DialogBlock({ block }: BlockProps) {
       return <TechnicalSheet key={block.id} block={block} Panel={CronPanel} />;
     case "technical-audit":
       return <TechnicalSheet block={block} Panel={AuditEvent} />;
+    case "technical-deploy":
+      return <TechnicalSheet key={block.id} block={block} Panel={DeployPanel} wide />;
+    case "technical-firewall":
+      return <TechnicalSheet key={block.id} block={block} Panel={FirewallPanel} />;
+    case "technical-slo":
+      return <TechnicalSheet key={block.id} block={block} Panel={SloPanel} wide />;
     case "technical-data":
       return <TechnicalSheet key={block.id} block={block} Panel={DataPanel} wide />;
     default:
@@ -1054,9 +1062,7 @@ function WorkspaceDialog({ block }: BlockProps) {
   const cancel = /Cancel/.test(block.name);
   const content = (
     <div className="flex flex-col gap-6 py-4">
-      {specializedFormPanel(block) === "technical" ? (
-        <TechnicalPanel block={block} />
-      ) : invite ? (
+      {invite ? (
         <FieldGroup>
           <TextField label="Email addresses" placeholder="name@company.com, name@company.com" />
           <Pick label="Role" options={["Member", "Admin", "Viewer"]} />

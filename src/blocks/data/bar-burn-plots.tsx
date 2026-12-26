@@ -63,6 +63,7 @@ export function BurnPlot({
   onDragMove,
   onDragEnd,
   label,
+  timeline,
 }: {
   values: number[];
   mode: "budget" | "rate";
@@ -74,24 +75,38 @@ export function BurnPlot({
   onDragMove?: (index: number) => void;
   onDragEnd?: () => void;
   label: string;
+  timeline?: {
+    labels: string[];
+    today: number;
+    incidents: number[];
+  };
 }) {
   const id = useId().replaceAll(":", "");
   const narrow = useBarNarrow();
   const budget = mode === "budget";
+  const today = timeline?.today ?? 28;
+  const incidents = timeline?.incidents ?? [20, 25];
+  // The overview charts pin sub-pace rates to 1×. Drill-downs retain their
+  // measured values, with a small positive floor for zero on a log axis.
+  const rateFloor = timeline ? Math.min(0.01, ...values.filter((value) => value > 0)) : 1;
+  const rateCeiling = timeline ? Math.max(20, ...values) : 100;
+  const budgetFloor = timeline ? Math.min(-25, ...values) : -100;
   const rows: BurnPoint[] = values.map((value, index) => ({
     index,
     value,
-    span: [budget ? 0 : 1, budget ? value : Math.max(1, value)],
+    span: [budget ? 0 : rateFloor, budget ? value : Math.max(rateFloor, value)],
   }));
   const color = budget ? budgetColor : burnColor;
-  const ticks = budget
-    ? narrow
-      ? [0, 14, 20, 28, 35]
-      : [0, 7, 14, 20, 21, 25, 28, 35]
-    : [0, Math.floor((values.length - 1) / 2), values.length - 1];
+  const ticks = timeline
+    ? [0, Math.floor((values.length - 1) / 2), values.length - 1]
+    : budget
+      ? narrow
+        ? [0, 14, 20, 28, 35]
+        : [0, 7, 14, 20, 21, 25, 28, 35]
+      : [0, Math.floor((values.length - 1) / 2), values.length - 1];
   const current = values[active];
   const readout = budget
-    ? `${Math.abs(Math.round(current))}% ${current < 0 ? "over" : "left"} · ${active === 28 ? "Today" : `Day ${active + 1}`}`
+    ? `${Math.abs(Math.round(current))}% ${current < 0 ? "over" : "left"} · ${active === today ? "Today" : (timeline?.labels[active] ?? `Day ${active + 1}`)}`
     : `${current >= 1 ? current.toFixed(1) : current.toFixed(2)}×${active === values.length - 1 ? " · Now" : ""}`;
   return (
     <div
@@ -137,29 +152,33 @@ export function BurnPlot({
             ticks={ticks.filter((index) => index < values.length)}
             tick={{ fontSize: 11 }}
             tickFormatter={(index) =>
-              budget
-                ? index === 0
-                  ? "Sep 1"
-                  : index === 35
-                    ? "Oct 6"
-                    : String(index + 1)
-                : index === 0
-                  ? values.length === 72
-                    ? "Sep 27"
-                    : "Sep 29"
-                  : index === values.length - 1
-                    ? "Now"
-                    : "28"
+              timeline
+                ? timeline.labels[index]
+                : budget
+                  ? index === 0
+                    ? "Sep 1"
+                    : index === 35
+                      ? "Oct 6"
+                      : String(index + 1)
+                  : index === 0
+                    ? values.length === 72
+                      ? "Sep 27"
+                      : "Sep 29"
+                    : index === values.length - 1
+                      ? "Now"
+                      : "28"
             }
           />
           <YAxis
             hide
             type="number"
-            domain={budget ? [-100, 125] : [1, 100]}
+            domain={budget ? [budgetFloor, 125] : [rateFloor, rateCeiling]}
             scale={budget ? "linear" : "log"}
             allowDataOverflow
           />
-          {budget && <ReferenceArea y1={-100} y2={0} fill={`url(#${id}-over)`} fillOpacity={1} />}
+          {budget && (
+            <ReferenceArea y1={budgetFloor} y2={0} fill={`url(#${id}-over)`} fillOpacity={1} />
+          )}
           {selected && (
             <ReferenceArea
               x1={selected[0]}
@@ -227,7 +246,7 @@ export function BurnPlot({
               // Recharts provides y at the value endpoint and a signed height to its baseline.
               const tip = y;
               const cx = x + width / 2;
-              const forecast = budget && point.index > 28;
+              const forecast = budget && point.index > today;
               return (
                 <g
                   role="button"
@@ -283,7 +302,7 @@ export function BurnPlot({
                     strokeWidth={budget ? 1.3 : 0}
                     opacity={budget || point.value >= 1 ? 1 : 0.4}
                   />
-                  {(budget ? [20, 25].includes(point.index) : active === point.index) && (
+                  {(budget ? incidents.includes(point.index) : active === point.index) && (
                     <circle
                       cx={cx}
                       cy={tip}
@@ -303,7 +322,7 @@ export function BurnPlot({
               <ReferenceDot
                 key={row.index}
                 x={row.index}
-                y={100 - (row.index * 100) / 30}
+                y={100 - ((row.index + (timeline ? 1 : 0)) * 100) / (timeline ? today + 1 : 30)}
                 r={0}
                 shape={(props) => (
                   <path
@@ -316,13 +335,13 @@ export function BurnPlot({
             ))}
           <ReferenceDot
             x={active}
-            y={budget ? 125 : Math.max(1, current)}
+            y={budget ? 125 : Math.max(rateFloor, current)}
             r={0}
             shape={(props) => (
               <BurnReadout
                 cx={Number(props.cx)}
                 cy={Number(props.cy)}
-                width={budget ? 135 : 90}
+                width={budget ? (timeline ? 165 : 135) : 90}
                 text={readout}
                 budget={budget}
               />
@@ -336,6 +355,7 @@ export function BurnPlot({
 
 /** c-chart-12 horizontal native bar/axes, extended to a logarithmic window dot. */
 export function BurnWindowMeter({ label, value }: { label: string; value: number }) {
+  const dot = Math.max(0.1, value);
   return (
     <div
       role="img"
@@ -349,7 +369,7 @@ export function BurnWindowMeter({ label, value }: { label: string; value: number
       >
         <BarChart
           accessibilityLayer
-          data={[{ name: label, span: [0.1, value] }]}
+          data={[{ name: label, span: [0.1, dot] }]}
           layout="vertical"
           margin={{ top: 2, bottom: 2, left: 4, right: 4 }}
           barCategoryGap="30%"
@@ -373,7 +393,7 @@ export function BurnWindowMeter({ label, value }: { label: string; value: number
             isAnimationActive={false}
           />
           <ReferenceDot
-            x={value}
+            x={dot}
             y={label}
             r={4}
             fill={burnColor(value)}

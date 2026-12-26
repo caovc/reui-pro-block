@@ -12,6 +12,27 @@ import {
 } from "./fidelity-next-source.helpers";
 
 const cases = [
+  {
+    id: "sheet-16",
+    category: "sheet",
+    name: "Failed Deploy",
+    module: "technical-deploy",
+    width: 390,
+  },
+  {
+    id: "sheet-18",
+    category: "sheet",
+    name: "Edit Firewall Rule",
+    module: "technical-firewall",
+    width: 1440,
+  },
+  {
+    id: "sheet-20",
+    category: "sheet",
+    name: "SLO Error Budget",
+    module: "technical-slo",
+    width: 390,
+  },
   { id: "sheet-13", category: "sheet", name: "New Cron Job", module: "technical-cron", width: 390 },
   {
     id: "sheet-14",
@@ -66,6 +87,21 @@ const cases = [
 const forms = "src/blocks/application/forms.tsx";
 const workflow = "src/templates/workflow";
 const panelDependencies: Record<string, string[]> = {
+  "technical-deploy": [
+    "src/blocks/data/trend-foundation.tsx",
+    "src/blocks/application/technical-deploy-model.ts",
+    "src/templates/workflow/strata-releases-model.ts",
+  ],
+  "technical-firewall": [
+    "src/blocks/application/technical-firewall-rule.tsx",
+    "src/components/reui/filters/filters.tsx",
+  ],
+  "technical-slo": [
+    "src/blocks/application/technical-slo-form.tsx",
+    "src/blocks/data/bar-burn-plots.tsx",
+    "src/templates/workflow/strata-services-model.ts",
+    "src/templates/workflow/strata-slo-engine.ts",
+  ],
   "technical-cron": [
     `${workflow}/strata-cron.ts`,
     `${workflow}/strata-jobs-model.ts`,
