@@ -49,9 +49,14 @@ for (const primitive of ["base", "radix"]) {
       await expect(progress).toHaveAttribute("aria-valuenow", before!);
       await button("Roll back").click();
       const confirm = page.getByRole("alertdialog");
+      await expect(confirm).toHaveAccessibleName("Roll back this deployment?");
       await expect(confirm).toContainText("v1.13.2");
+      await expect(confirm.getByRole("button", { name: "Cancel", exact: true })).toBeFocused();
       await page.keyboard.press("Escape");
+      await expect(confirm).toBeHidden();
+      await expect(sheet).toBeVisible();
       await expect(button("Roll back")).toBeFocused();
+      await expect(progress).toHaveAttribute("aria-valuenow", before!);
       await button("Roll back").click();
       await confirm.getByRole("button", { name: "Roll back", exact: true }).click();
       await expect(sheet.getByRole("status")).toHaveText("Restored v1.13.2");

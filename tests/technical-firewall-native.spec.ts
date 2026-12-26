@@ -100,7 +100,10 @@ for (const primitive of ["base", "radix"] as const) {
     }) => {
       const sheet = await openSheet(page, primitive, width, "sheet-18");
       const save = button(sheet, "Save Rule");
-      const frame = sheet.locator('[data-slot="frame"]:visible');
+      const rule = sheet.getByRole("tabpanel", { name: "Rule", exact: true });
+      const matches = sheet.getByRole("tabpanel", { name: "Matches", exact: true });
+      const frame = rule.locator('[data-slot="frame"]:visible');
+      const history = matches.locator('[data-slot="frame"]:visible');
       const rows = sheet.locator('[data-slot="filter-row"]');
       await expect(save).toBeDisabled();
       await expect(rows).toHaveCount(4);
@@ -116,9 +119,14 @@ for (const primitive of ["base", "radix"] as const) {
       await expect(frame).toContainText("Meets 0 of the last 150 requests");
       await checkWidth(sheet);
       await sheet.getByRole("tab", { name: "Matches", exact: true }).click();
-      await expect(frame).toContainText("In the sampled log, 9 events");
-      await expect(frame.getByRole("listitem")).toHaveCount(9);
+      await expect(matches).toBeVisible();
+      await expect(rule).toBeHidden();
+      await expect(history).toContainText("In the sampled log, 9 events");
+      await expect(history.getByRole("listitem")).toHaveCount(9);
       await sheet.getByRole("tab", { name: "Rule", exact: true }).click();
+      await expect(rule).toBeVisible();
+      await expect(matches).toBeHidden();
+      await expect(frame).toContainText("Meets 0 of the last 150 requests");
       await expect(save).toBeEnabled();
       await save.click();
       await expect(save).toBeDisabled();
