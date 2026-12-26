@@ -1,5 +1,6 @@
 import type { BlockMeta } from "@/data/types";
 import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
+import { planningModule } from "../blocks/application/planning-entries.ts";
 import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 
 // These are implementation modules, not the family routers or the generated
@@ -15,9 +16,6 @@ const application: Record<string, string> = {
   profile: "forms",
   dialog: "forms",
   sheet: "forms",
-  "event-calendar": "planning",
-  "kanban-board": "planning",
-  timeline: "planning",
   "empty-state": "planning",
   whiteboard: "whiteboard",
   "rich-text-editor": "editor",
@@ -145,6 +143,14 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     if (block.category === "wizard" || block.category === "onboarding") {
       const flow = formFlowModule(block);
       return flow ? paths("application", flow) : [];
+    }
+    if (
+      block.category === "event-calendar" ||
+      block.category === "kanban-board" ||
+      block.category === "timeline"
+    ) {
+      const view = planningModule(block);
+      return view ? paths("application", view) : [];
     }
     const panel = specializedFormPanel(block);
     if (panel) {

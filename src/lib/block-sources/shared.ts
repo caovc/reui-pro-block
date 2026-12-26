@@ -11,7 +11,7 @@ export const shared = import.meta.glob(
     "/src/templates/workflow/free/flowly-toggle-group.tsx",
     "/src/templates/workflow/tempo-notifications-data.ts",
     "/src/templates/workflow/tempo-notifications.css",
-    "/src/templates/workflow/strata-{cron,domain,jobs-model,releases-model,services-model,slo-engine,source-providers,sources-model}.ts",
+    "/src/templates/workflow/strata-{calendar-model,cron,domain,jobs-model,releases-model,services-model,slo-engine,source-providers,sources-model}.ts",
     "/src/templates/collaboration/drive-settings-free.tsx",
     "/src/templates/collaboration/drive-settings-{data,options}.ts",
     "/src/templates/collaboration/drive-settings-free/phone-input.tsx",

@@ -140,3 +140,78 @@ test("every wizard and onboarding variant opens the matching flow and includes i
     }
   }
 });
+
+test("every planning entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "agenda-personal": ["event-calendar-1", "event-calendar-2", "event-calendar-3"],
+    "agenda-roster": ["event-calendar-4"],
+    "agenda-clinic": ["event-calendar-5"],
+    "agenda-deals": ["event-calendar-6"],
+    "board-bugs": ["kanban-board-1"],
+    "board-workflow": ["kanban-board-2"],
+    "board-sales": ["kanban-board-3"],
+    "board-roadmap": ["kanban-board-4"],
+    "board-progress": ["kanban-board-5"],
+    "board-support": ["kanban-board-6"],
+    "board-renewals": ["kanban-board-7"],
+    "board-release": ["kanban-board-8"],
+    "board-recruiting": ["kanban-board-9"],
+    "board-access": ["kanban-board-10"],
+    "history-activation": ["timeline-1"],
+    "history-rollout": ["timeline-2"],
+    "history-finance": ["timeline-3"],
+    "history-team": ["timeline-4"],
+    "history-changelog": ["timeline-5"],
+    "history-approval": ["timeline-6"],
+    "history-dropdown": ["timeline-7"],
+    "history-sheet": ["timeline-8", "timeline-9"],
+  };
+  const shared = [
+    "src/blocks/application/planning.tsx",
+    "src/blocks/application/planning-entries.ts",
+  ];
+  const dependencies = {
+    "event-calendar": [
+      "src/blocks/application/agenda-model.ts",
+      "src/templates/workflow/strata-calendar-model.ts",
+      "src/components/reui/event-calendar/event-calendar.tsx",
+    ],
+    "kanban-board": [
+      "src/blocks/application/board-model.ts",
+      "src/blocks/application/board-shell.tsx",
+      "src/components/reui/kanban.tsx",
+    ],
+    timeline: ["src/blocks/application/history-shared.tsx", "src/components/reui/timeline.tsx"],
+    "history-sheet": [
+      "src/blocks/application/history-team-model.ts",
+      "src/blocks/application/history-finance-model.ts",
+    ],
+    "history-dropdown": ["src/blocks/application/history-rollout-data.ts"],
+    "history-approval": ["src/blocks/application/history-approval-model.ts"],
+    "history-finance": ["src/blocks/application/history-finance-model.ts"],
+    "history-team": ["src/blocks/application/history-team-model.ts"],
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter(
+      (block) =>
+        block.group === "application" &&
+        ["event-calendar", "kanban-board", "timeline"].includes(block.category),
+    );
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});

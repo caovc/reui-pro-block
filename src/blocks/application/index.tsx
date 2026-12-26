@@ -20,7 +20,7 @@ import FormFlow from "./form-flow";
 import { SheetBlock } from "./sheets";
 import { DashboardBlock, StatsBlock, NavBlock, ListBlock } from "./workspace";
 import AppShell from "./shells/audited";
-import { CalendarBlock, BoardBlock, GanttBlock, FlowBlock, TimelineBlock } from "./planning";
+import PlanningBlock, { GanttBlock, FlowBlock } from "./planning";
 export default function ApplicationBlock({ block }: BlockProps) {
   switch (block.category) {
     case "auth":
@@ -67,17 +67,15 @@ export default function ApplicationBlock({ block }: BlockProps) {
     case "sheet":
       return <SheetBlock block={block} />;
     case "event-calendar":
-      return <CalendarBlock block={block} />;
+    case "kanban-board":
+    case "timeline":
+      return <PlanningBlock block={block} />;
     case "schedule":
       return <ScheduleBlock block={block} />;
-    case "kanban-board":
-      return <BoardBlock block={block} />;
     case "gantt":
       return <GanttBlock block={block} />;
     case "flow":
       return <FlowBlock block={block} />;
-    case "timeline":
-      return <TimelineBlock block={block} />;
     case "whiteboard":
       return <Whiteboard block={block} />;
     case "rich-text-editor":

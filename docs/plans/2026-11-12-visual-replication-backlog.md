@@ -6,9 +6,19 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Calendar, boards and timelines
+
+- The six [event calendars](https://reui.io/blocks/application/event-calendar/event-calendar-1) use the ReUI Event Calendar, event editing and local scheduling controls. Creating an event now uses the toolbar and an explicit start date.
+- Each of the ten [boards](https://reui.io/blocks/application/kanban-board/kanban-board-1) has its own columns and card details. The free Kanban controls handle dragging, including keyboard moves. A local update retains hidden cards when a filter is active.
+- The nine [timelines](https://reui.io/blocks/application/timeline/timeline-1) include inline, dropdown and sheet views. The previews use local project, activity and billing records. The source selector follows the active calendar, board or timeline.
+
+The compact calendar test targets the toolbar action so the month grid's 42 day buttons remain usable. Weekly roster searches also check the Saturday assignment alongside the weekday exclusions. The daily view only contains the selected day.
+
 ## Source delivery
 
 The code panel and ZIP generator share a source request for each block family. A fresh export still uses the selected theme and UI foundation. The inventory test compares the resulting file names and bytes with an unrestricted source tree for both foundations. In local cold-load samples for sheet-20, blog-1 and chart-1, compressed transfer fell by about 49%, 64% and 30%. The sheet took about 0.37 seconds longer to finish rendering on that sample. These timings cover the three measured pages.
+
+The first interaction pass exposed delayed focus after filtering the boards, and overflowing attachments and scroll areas in the timelines. Verify the action on the restored row after Undo, and check that the tooltip closes before using Escape to dismiss the dropdown.
 
 ## Setup flows
 

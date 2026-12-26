@@ -55,9 +55,12 @@ test("label grid validates inline creation and preserves the new label", async (
 });
 test("calendar creates a visible event", async ({ page }) => {
   await page.goto(route("event-calendar"));
-  await page.getByRole("button", { name: /Add event|New event/ }).click();
+  await page
+    .getByRole("toolbar", { name: "Calendar actions" })
+    .getByRole("button", { name: "Add event", exact: true })
+    .click();
   await page.getByLabel("Event title", { exact: true }).fill("QA release review");
-  await page.getByLabel("Day", { exact: true }).fill("22");
+  await page.getByLabel("Start date", { exact: true }).fill("2026-07-22");
   await page.getByRole("button", { name: "Create event", exact: true }).click();
   await expect(page.getByRole("button", { name: /QA release review/ })).toBeVisible();
 });
