@@ -45,7 +45,9 @@ export function PeoplePicker({
 }) {
   const id = useId();
   const anchor = useComboboxAnchor();
-  const [container, setContainer] = useState<HTMLElement | null>(null);
+  // Base UI waits for an explicitly null container. Outside an agenda dialog,
+  // leave it undefined so the popup can use the nearest portal or document body.
+  const [container, setContainer] = useState<HTMLElement>();
   return (
     <Field className="min-w-0 gap-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -56,7 +58,8 @@ export function PeoplePicker({
         value={value}
         onValueChange={onChange}
         onOpenChange={(next) => {
-          if (next) setContainer(anchor.current?.closest<HTMLElement>('[role="dialog"]') ?? null);
+          if (next)
+            setContainer(anchor.current?.closest<HTMLElement>('[role="dialog"]') ?? undefined);
         }}
       >
         <ComboboxChips ref={anchor} className="w-full min-w-0">

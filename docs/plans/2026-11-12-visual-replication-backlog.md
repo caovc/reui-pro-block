@@ -6,6 +6,18 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Schedule spacing at narrow and wide widths
+
+All six creation cases passed with the corrected picker. At 390 pixels the initial form was 25 pixels taller than the reference. Local field spacing and header padding are tightened, and the deadline shortcuts use the compact spacing and a distinct color for next week. Shared field styles remain unchanged.
+
+## Member selector outside an agenda dialog
+
+The first run passed 18 of the 24 new cases. In all six event creation cases the input expanded but its list remained unmounted. Base UI waits when its portal is given an explicit null container. Standalone forms now use the default portal while dialog pickers keep their existing dialog container. Tests check the filtered option count, the exact member and list dismissal, alongside the existing agenda flows.
+
+## Schedule attendance, event creation, webinar and deadline
+
+Schedule 5, 6, 7 and 10 have separate source targets. The new views reuse ReUI CalendarSelect, day buttons, Frame, Alert, Field and Badge with the existing agenda styles. Attendance totals stay independent of the current filter. Selecting a file, responding to a webinar and confirming a deadline affect the local example only. New coverage targets both foundations at 320, 390 and 1440 pixels. The preceding editor batch passed both production builds and 801 tooling checks. The initial 65 of 72 browser cases were followed by 12 passing authentication and deployment cases and six passing verification cases after fixes. Archive checks run separately.
+
 ## Verification editor focus
 
 The first 72-case form run passed 65 checks. The remaining three Radix failures occurred after the management editor opened with a hint button ahead of the first text field. The trace shows the tooltip closing on Escape while the editor stays open. Focus the first editable field on open, or the additional owner for that specific action. Retain the original single Escape and trigger focus checks. Review the initial 12 pairs at 1440 and 390 px, including the compact controls and local artwork.

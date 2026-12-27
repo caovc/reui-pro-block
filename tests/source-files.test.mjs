@@ -397,3 +397,32 @@ test("every editor entry starts with the displayed view and ships its dependenci
     }
   }
 });
+
+test("schedule editors ship their controls and the displayed view first", () => {
+  const pages = {
+    "schedule-5": "booking-attendance",
+    "schedule-6": "booking-create",
+    "schedule-7": "booking-webinar",
+    "schedule-10": "booking-deadline",
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => Object.hasOwn(pages, block.id));
+  assert.equal(blocks.length, 4);
+  for (const block of blocks) {
+    const view = "src/blocks/application/" + pages[block.id] + ".tsx";
+    const files = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(files)[0], view);
+    for (const path of [
+      view,
+      "src/blocks/application/schedule.tsx",
+      "src/blocks/application/booking-shared.tsx",
+      "src/blocks/application/booking-clock.ts",
+      "src/blocks/application/booking-model.ts",
+      "src/components/reui/time-picker.tsx",
+    ]) {
+      assert.ok(files[path], path);
+      assert.equal(files[path], raw["/" + path], path);
+    }
+  }
+});

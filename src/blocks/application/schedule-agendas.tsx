@@ -177,41 +177,48 @@ const initials = (name: string) =>
     .split(" ")
     .map((n) => n[0])
     .join("");
-function Attendees({
+export function Attendees({
   people = [],
   alignment = "end",
+  team = false,
 }: {
   people?: string[];
   alignment?: "start" | "end";
+  team?: boolean;
 }) {
   if (!people.length) return null;
+  const title = team ? "Team" : "Attendees";
+  const limit = team ? 4 : 3;
   return (
-    <AvatarGroup className="sa-avatars -space-x-1.5" aria-label="Attendees">
-      {people.slice(0, 3).map((name) => (
-        <Avatar key={name} className="sa-avatar" title={name}>
-          <AvatarImage src={demoAvatar(name)} alt={name} />
-          <AvatarFallback>{initials(name)}</AvatarFallback>
+    <AvatarGroup
+      className={team ? "h-6 items-center -space-x-2" : "sa-avatars -space-x-1.5"}
+      aria-label={title}
+    >
+      {people.slice(0, limit).map((name) => (
+        <Avatar key={name} className={team ? "size-6" : "sa-avatar"} title={name}>
+          {!team && <AvatarImage src={demoAvatar(name)} alt={name} />}
+          <AvatarFallback className={team ? "text-xs" : undefined}>{initials(name)}</AvatarFallback>
         </Avatar>
       ))}
-      {people.length > 3 && (
+      {people.length > limit && (
         <Popover>
-          <AvatarGroupCount className="sa-more-count">
+          <AvatarGroupCount className={team ? "size-6 text-[10px]" : "sa-more-count"}>
             <PopoverTrigger asChild>
               <button
                 className="sa-more"
-                aria-label={`${people.length - 3} more: ${people.slice(3).join(", ")}`}
+                aria-label={`${people.length - limit} more: ${people.slice(limit).join(", ")}`}
               >
-                +{people.length - 3}
+                +{people.length - limit}
               </button>
             </PopoverTrigger>
           </AvatarGroupCount>
           <PopoverContent className="reui-reference sa-people-popover" align={alignment}>
-            <h3>Attendees</h3>
+            <h3>{title}</h3>
             <div className="sa-people-list">
               {people.map((name) => (
                 <div key={name}>
                   <Avatar className="size-6">
-                    <AvatarImage src={demoAvatar(name)} alt={name} />
+                    {!team && <AvatarImage src={demoAvatar(name)} alt={name} />}
                     <AvatarFallback className="text-[10px]">{initials(name)}</AvatarFallback>
                   </Avatar>
                   <span>{name}</span>

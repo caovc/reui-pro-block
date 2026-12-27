@@ -284,6 +284,10 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
         "planning",
       );
     }
+    if (block.id === "schedule-5") return paths("application", "booking-attendance", "schedule");
+    if (block.id === "schedule-6") return paths("application", "booking-create", "schedule");
+    if (block.id === "schedule-7") return paths("application", "booking-webinar", "schedule");
+    if (block.id === "schedule-10") return paths("application", "booking-deadline", "schedule");
     if (block.category === "schedule" && ["schedule-1", "schedule-8"].includes(block.id)) {
       return paths("application", "schedule-agendas", "schedule");
     }

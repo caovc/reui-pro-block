@@ -18,8 +18,6 @@ import {
   TimePickerValue,
   useTimePicker,
   parseTimeValue,
-  formatTimeValue,
-  DEFAULT_TIME_PICKER_I18N,
 } from "@/components/reui/time-picker";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -40,40 +38,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { time12, timeValue } from "./booking-clock";
 import "../reference.css";
 import "./schedule-booking.css";
 
 const REFERENCE_DAY = new Date(2026, 5, 30);
 const REFERENCE_MONTH = new Date(2026, 5, 1);
-// The free ReUI TimePicker owns time parsing and formatting. The block adds
-// only duration arithmetic and the Pro preview's flat HH:mm Select view.
-const timeValue = (minutes: number) =>
-  formatTimeValue({
-    hour: Math.floor(minutes / 60),
-    minute: minutes % 60,
-    second: 0,
-  });
 const toMinutes = (value: string) => {
   const time = parseTimeValue(value);
   return time ? time.hour * 60 + time.minute : 0;
-};
-const time12 = (value: string, capital = true, leadingZero = true) => {
-  const time = parseTimeValue(value);
-  if (!time) return "";
-  return DEFAULT_TIME_PICKER_I18N.functions.formatValue(time, {
-    hourCycle: 12,
-    granularity: "minute",
-    periodPosition: "end",
-    labels: {
-      ...DEFAULT_TIME_PICKER_I18N.labels,
-      am: capital ? "AM" : "am",
-      pm: capital ? "PM" : "pm",
-    },
-    formatSegment: (part, unit) =>
-      unit === "hour" && !leadingZero
-        ? String(part)
-        : DEFAULT_TIME_PICKER_I18N.functions.formatSegment(part, unit),
-  });
 };
 const durationText = (minutes: number) =>
   minutes < 60 ? `${minutes} min` : `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}`;
