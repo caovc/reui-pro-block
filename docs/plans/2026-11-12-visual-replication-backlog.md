@@ -6,6 +6,20 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Verification editor focus
+
+The first 72-case form run passed 65 checks. The remaining three Radix failures occurred after the management editor opened with a hint button ahead of the first text field. The trace shows the tooltip closing on Escape while the editor stays open. Focus the first editable field on open, or the additional owner for that specific action. Retain the original single Escape and trigger focus checks. Review the initial 12 pairs at 1440 and 390 px, including the compact controls and local artwork.
+
+## Form label associations
+
+On Radix, a multiword tab value generated an invalid space-separated ID and the deployment selector read the description twice. Preserve the display labels, use safe tab IDs and link each option to separate name and description elements. Verify both directions of the tab association and the accessible description without weakening the original name checks. List runtime checks also passed for all 44 standalone projects.
+
+## Twelve application forms
+
+Replace the shared business form with separate profile, checkout, invoice, authentication, member, verification, ticket, API key, role, customer, deployment and product editors. Each source panel opens its mounted implementation. Both starter variants load the form registry and preserve theme styles, required models, helper components and license files. Reuse free ReUI Frame, Tree, Scrollspy, Calendar Select, Time Picker, Color Picker, Timeline and Code Block alongside the existing upload and invoice controls. Keep changes local to the preview.
+
+The preceding keyboard fixes passed the ten module cases and 32 timeline, sheet and deployment cases in isolation. List downloads from `c4a5379` passed 44 native captures and 44 independent builds. All 5258 original files matched after building.
+
 ## Duplicate action focus handoff
 
 The first stricter check passed 12 of 14 scenarios. At 390 and 1440 px the Radix menu still held keyboard focus when the duplicate appeared. Create the row in the close autofocus callback so the menu releases its focus trap first. Keep the focus check on the copy and the original archive, cancel and undo interactions.

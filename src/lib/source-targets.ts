@@ -3,6 +3,7 @@ import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
 import { planningModule } from "../blocks/application/planning-entries.ts";
 import { listsModule } from "../blocks/application/lists-entries.ts";
 import { dashboardsModule } from "../blocks/application/dashboards-entries.ts";
+import { editorsModule } from "../blocks/application/editors-entries.ts";
 import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 
 // These are implementation modules, not the family routers or the generated
@@ -11,7 +12,6 @@ import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 const application: Record<string, string> = {
   stats: "workspace",
   navbar: "workspace",
-  form: "forms",
   settings: "forms",
   profile: "forms",
   dialog: "forms",
@@ -158,6 +158,10 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     }
     if (block.category === "dashboard") {
       const view = dashboardsModule(block);
+      return view ? paths("application", view) : [];
+    }
+    if (block.category === "form") {
+      const view = editorsModule(block);
       return view ? paths("application", view) : [];
     }
     const panel = specializedFormPanel(block);

@@ -18,6 +18,7 @@ interface AvatarUploadProps {
   removeLabel?: ReactNode;
   onDefaultRemove?: () => void;
   maxSize?: number;
+  accept?: string;
   className?: string;
   onFileChange?: (file: FileWithPreview | null) => void;
   defaultAvatar?: string;
@@ -29,6 +30,7 @@ export function LocalAvatarUpload({
   removeLabel = "Remove",
   onDefaultRemove,
   maxSize = 2 * 1024 * 1024, // 2MB
+  accept = "image/*",
   className,
   onFileChange,
   defaultAvatar,
@@ -47,7 +49,7 @@ export function LocalAvatarUpload({
   ] = useFileUpload({
     maxFiles: 1,
     maxSize,
-    accept: "image/*",
+    accept,
     multiple: false,
   });
 

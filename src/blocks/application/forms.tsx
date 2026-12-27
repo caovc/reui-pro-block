@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -39,7 +38,7 @@ import AccountCapture from "./account-capture";
 import AccountReferrals from "./account-referrals";
 import { specializedFormPanel } from "./form-panel";
 import { Head, NewItem, SearchInput, toast } from "./shared";
-import type { BlockProps, BlockMeta } from "@/data/types";
+import type { BlockProps } from "@/data/types";
 const connections = [
   ["Linear", "Project management", "Connected"],
   ["GitHub", "Code & repositories", "Connected"],
@@ -453,121 +452,6 @@ function ProfileFields() {
     </FieldGroup>
   );
 }
-function BusinessForm({ block }: { block: BlockMeta }) {
-  const name = block.name;
-  return (
-    <FieldGroup>
-      {/Product/.test(name) ? (
-        <>
-          <TextField label="Product name" placeholder="e.g. Everyday Backpack" />
-          <Field>
-            <FieldLabel>Description</FieldLabel>
-            <Textarea placeholder="Tell customers about your product…" rows={4} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Price" placeholder="0.00" type="number" />
-            <TextField label="SKU" placeholder="SKU-001" />
-          </div>
-          <Pick label="Category" options={["Accessories", "Clothing", "Electronics", "Home"]} />
-        </>
-      ) : /Invoice/.test(name) ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Invoice number" defaultValue="INV-2026-1042" />
-            <TextField label="Due date" type="date" defaultValue="2026-11-22" />
-          </div>
-          <TextField label="Bill to" placeholder="Customer or company name" />
-          <TextField label="Customer email" type="email" placeholder="billing@company.com" />
-          <div className="rounded-lg border p-4">
-            <div className="mb-4 flex justify-between text-xs text-muted-foreground">
-              <span>Item description</span>
-              <span>Amount</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <Input aria-label="Line item" placeholder="Design services" className="mr-4" />
-              <Input aria-label="Amount" type="number" placeholder="1200" className="w-24" />
-            </div>
-            <div className="mt-5 flex justify-between border-t pt-4 text-sm font-medium">
-              <span>Total</span>
-              <span>$1,200.00 USD</span>
-            </div>
-          </div>
-        </>
-      ) : /Deploy/.test(name) ? (
-        <>
-          <TextField label="Application name" placeholder="my-awesome-app" />
-          <Pick label="Git repository" options={["acme/web-app", "acme/api", "acme/docs"]} />
-          <Pick label="Framework preset" options={["Vite", "Next.js", "React", "Other"]} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Build command" defaultValue="npm run build" />
-            <TextField label="Output directory" defaultValue="dist" />
-          </div>
-          <TextField label="Environment variables" placeholder="KEY=value" />
-        </>
-      ) : /Verification/.test(name) ? (
-        <>
-          <TextField label="Legal business name" placeholder="Acme Inc." />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Registration number" placeholder="123456789" />
-            <Pick
-              label="Business type"
-              options={["Corporation", "Limited liability company", "Sole proprietor"]}
-            />
-          </div>
-          <TextField label="Business address" placeholder="123 Market Street" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="City" placeholder="San Francisco" />
-            <TextField label="Postal code" placeholder="94103" />
-          </div>
-          <Pick
-            label="Country of registration"
-            options={["United States", "United Kingdom", "Canada"]}
-          />
-        </>
-      ) : /Ticket/.test(name) ? (
-        <>
-          <TextField label="Ticket title" defaultValue="Update onboarding flow" />
-          <Field>
-            <FieldLabel>Description</FieldLabel>
-            <Textarea
-              defaultValue="Improve the first-time experience for new workspace members."
-              rows={4}
-            />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Pick label="Priority" options={["Medium", "High", "Urgent", "Low"]} />
-            <Pick label="Status" options={["In progress", "Backlog", "In review", "Done"]} />
-          </div>
-          <Pick
-            label="Assignee"
-            options={["Olivia Rhye", "Phoenix Baker", "Lana Steiner", "Unassigned"]}
-          />
-        </>
-      ) : /Invite|Role/.test(name) ? (
-        <>
-          <TextField label="Email address" type="email" placeholder="colleague@company.com" />
-          <Pick label="Role" options={["Member", "Admin", "Viewer"]} />
-          <Field>
-            <FieldLabel>Message (optional)</FieldLabel>
-            <Textarea placeholder="Welcome to the team!" />
-          </Field>
-          {["View projects", "Create and edit content", "Invite members", "Manage billing"].map(
-            (p, i) => (
-              <div className="flex items-center gap-2" key={p}>
-                <Checkbox defaultChecked={i < 2} id={p} />
-                <label htmlFor={p} className="text-sm">
-                  {p}
-                </label>
-              </div>
-            ),
-          )}
-        </>
-      ) : (
-        <ProfileFields />
-      )}
-    </FieldGroup>
-  );
-}
 export function SettingsBlock({ block }: BlockProps) {
   switch (specializedFormPanel(block)) {
     case "account":
@@ -654,110 +538,91 @@ function GeneralSettings({ block }: BlockProps) {
   return (
     <div className="mx-auto flex min-h-[570px] max-w-5xl flex-col gap-7 p-6 md:p-9">
       <Head
-        title={profile ? "Account settings" : block.category === "form" ? block.name : "Settings"}
+        title={profile ? "Account settings" : "Settings"}
         description="Manage your account and workspace preferences."
         action=""
       />
-      {block.category === "form" ? (
+      <div className="grid gap-8 md:grid-cols-[180px_1fr]">
+        <nav className="flex flex-wrap content-start gap-1 md:flex-col">
+          {menu.map((m, i) => {
+            const Icon = [Settings, Users, Bell, Shield, Link, CreditCard][i];
+            return (
+              <Button
+                className="justify-start"
+                key={m}
+                variant={actual === m ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => setSection(m)}
+              >
+                <Icon />
+                {m}
+              </Button>
+            );
+          })}
+        </nav>
         <form
-          className="mx-auto flex w-full max-w-2xl flex-col gap-6"
+          className="flex min-w-0 flex-col gap-6"
           onSubmit={(e) => {
             e.preventDefault();
-            toast.success("Changes saved");
+            toast.success("Your preferences have been saved");
           }}
         >
-          {api ? <ApiKeys /> : security ? <SecuritySettings /> : <BusinessForm block={block} />}
+          <div>
+            <h3 className="text-base font-semibold">
+              {section === "General" ? block.name : actual}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Update your {actual.toLowerCase()} information and preferences.
+            </p>
+          </div>
+          <Separator />
+          {actual === "Connections" ? (
+            <Connections />
+          ) : actual === "Security" ? (
+            <SecuritySettings />
+          ) : actual === "Notifications" ? (
+            <NotificationSettings />
+          ) : actual === "API" ? (
+            <ApiKeys />
+          ) : actual === "Billing" ? (
+            <Billing />
+          ) : actual === "Profile" ? (
+            <ProfileFields />
+          ) : (
+            <FieldGroup>
+              <TextField label="Workspace name" defaultValue="Acme Workspace" />
+              <TextField label="Workspace URL" defaultValue="acme.app/workspace" />
+              <Field>
+                <FieldLabel>Workspace description</FieldLabel>
+                <Textarea defaultValue="A shared space for our team to plan, build and grow." />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Pick
+                  label="Language"
+                  options={[
+                    "English (United States)",
+                    "English (United Kingdom)",
+                    "Deutsch",
+                    "Français",
+                  ]}
+                />
+                <Pick label="Start of week" options={["Monday", "Sunday", "Saturday"]} />
+              </div>
+              <ToggleRow
+                title="Public workspace"
+                description="Allow anyone with the link to view your workspace."
+              />
+            </FieldGroup>
+          )}
           <Separator />
           <div className="flex justify-end gap-2">
-            <Button type="reset" variant="outline">
-              Reset
+            <Button variant="outline" type="reset">
+              Cancel
             </Button>
             <Button type="submit">Save changes</Button>
           </div>
         </form>
-      ) : (
-        <div className="grid gap-8 md:grid-cols-[180px_1fr]">
-          <nav className="flex flex-wrap content-start gap-1 md:flex-col">
-            {menu.map((m, i) => {
-              const Icon = [Settings, Users, Bell, Shield, Link, CreditCard][i];
-              return (
-                <Button
-                  className="justify-start"
-                  key={m}
-                  variant={actual === m ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setSection(m)}
-                >
-                  <Icon />
-                  {m}
-                </Button>
-              );
-            })}
-          </nav>
-          <form
-            className="flex min-w-0 flex-col gap-6"
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success("Your preferences have been saved");
-            }}
-          >
-            <div>
-              <h3 className="text-base font-semibold">
-                {section === "General" ? block.name : actual}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Update your {actual.toLowerCase()} information and preferences.
-              </p>
-            </div>
-            <Separator />
-            {actual === "Connections" ? (
-              <Connections />
-            ) : actual === "Security" ? (
-              <SecuritySettings />
-            ) : actual === "Notifications" ? (
-              <NotificationSettings />
-            ) : actual === "API" ? (
-              <ApiKeys />
-            ) : actual === "Billing" ? (
-              <Billing />
-            ) : actual === "Profile" ? (
-              <ProfileFields />
-            ) : (
-              <FieldGroup>
-                <TextField label="Workspace name" defaultValue="Acme Workspace" />
-                <TextField label="Workspace URL" defaultValue="acme.app/workspace" />
-                <Field>
-                  <FieldLabel>Workspace description</FieldLabel>
-                  <Textarea defaultValue="A shared space for our team to plan, build and grow." />
-                </Field>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Pick
-                    label="Language"
-                    options={[
-                      "English (United States)",
-                      "English (United Kingdom)",
-                      "Deutsch",
-                      "Français",
-                    ]}
-                  />
-                  <Pick label="Start of week" options={["Monday", "Sunday", "Saturday"]} />
-                </div>
-                <ToggleRow
-                  title="Public workspace"
-                  description="Allow anyone with the link to view your workspace."
-                />
-              </FieldGroup>
-            )}
-            <Separator />
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" type="reset">
-                Cancel
-              </Button>
-              <Button type="submit">Save changes</Button>
-            </div>
-          </form>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -54,6 +54,7 @@ test("per-family block sources preserve every reachable file on both foundations
   // Compare both primitives with an independent, unfiltered source inventory
   // to catch helpers missing from a production glob as well as a wrong import.
   const entries = {
+    form: ["editors", "EditorBlock"],
     list: ["lists", "ListBlock"],
     dashboard: ["dashboards", "DashboardBlock"],
     "kanban-board": ["planning", "PlanningBlock"],

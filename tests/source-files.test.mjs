@@ -326,3 +326,74 @@ test("every dashboard entry starts with the displayed view and ships its depende
     }
   }
 });
+
+test("every editor entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "editor-profile": ["form-1"],
+    "editor-checkout": ["form-2"],
+    "editor-invoice": ["form-3"],
+    "editor-auth": ["form-4"],
+    "editor-member": ["form-5"],
+    "editor-verification": ["form-6"],
+    "editor-ticket": ["form-7"],
+    "editor-keys": ["form-8"],
+    "editor-roles": ["form-9"],
+    "editor-customer": ["form-10"],
+    "editor-deployment": ["form-11"],
+    "editor-product": ["form-12"],
+  };
+  const shared = [
+    "src/blocks/application/editors.tsx",
+    "src/blocks/application/editors-entries.ts",
+  ];
+  const dependencies = {
+    "editor-profile": ["src/blocks/application/editor-profile-model.ts"],
+    "editor-checkout": ["src/blocks/application/editor-checkout-model.ts"],
+    "editor-invoice": [
+      "src/blocks/application/editor-invoice-model.ts",
+      "src/blocks/application/wizard-invoice.tsx",
+    ],
+    "editor-auth": ["src/blocks/application/editor-auth-model.ts"],
+    "editor-member": [
+      "src/blocks/application/editor-member-model.ts",
+      "src/blocks/application/editor-member-activity.tsx",
+    ],
+    "editor-verification": ["src/blocks/application/editor-verification-model.ts"],
+    "editor-keys": ["src/blocks/application/editor-keys-model.ts"],
+    "editor-roles": [
+      "src/blocks/application/editor-roles-model.ts",
+      "src/blocks/application/editor-roles-tree.tsx",
+      "src/blocks/application/editor-profile-fields.tsx",
+      "src/components/reui/tree.tsx",
+    ],
+    "editor-customer": ["src/blocks/application/editor-customer-model.ts"],
+    "editor-deployment": ["src/blocks/application/editor-deployment-model.ts"],
+    "editor-product": [
+      "src/blocks/application/editor-product-model.ts",
+      "src/blocks/application/wizard-product-media.ts",
+    ],
+    "editor-ticket": [
+      "src/blocks/application/sheet-ticket.tsx",
+      "src/blocks/application/editor-ticket-notes.tsx",
+    ],
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "application" && ["form"].includes(block.category));
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});

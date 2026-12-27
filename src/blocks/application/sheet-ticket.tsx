@@ -218,7 +218,7 @@ function DateEditor({
   );
 }
 
-function TicketControl({
+export function TicketControl({
   field,
   editing,
   values,

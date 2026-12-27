@@ -14,6 +14,8 @@ export function blockFamily(block: BlockMeta) {
 // Keep unrelated editors, whiteboards and their font installer out of these ZIPs.
 function applicationEntry(category: string) {
   switch (category) {
+    case "form":
+      return { module: "editors" };
     case "list":
       return { module: "lists" };
     case "dashboard":

@@ -15,6 +15,7 @@ import Whiteboard from "./whiteboard";
 import RichEditorBlock from "./editor";
 import ScheduleBlock from "./schedule";
 import CardsBlock from "./cards";
+import EditorBlock from "./editors";
 import { SettingsBlock } from "./forms";
 import FormFlow from "./form-flow";
 import { SheetBlock } from "./sheets";
@@ -52,6 +53,7 @@ export default function ApplicationBlock({ block }: BlockProps) {
     case "list":
       return <ListBlock block={block} />;
     case "form":
+      return <EditorBlock block={block} />;
     case "settings":
     case "profile":
       return <SettingsBlock block={block} />;
