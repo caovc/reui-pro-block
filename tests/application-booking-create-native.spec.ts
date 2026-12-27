@@ -42,19 +42,37 @@ for (const primitive of ["base", "radix"] as const) {
         await page.keyboard.press("Escape");
         await expect(options).toBeHidden();
         await expect(page.locator('[data-slot="combobox-chip"]')).toHaveCount(2);
+        await combo("Members").press("Escape");
+        await expect(page.locator('[data-slot="combobox-chip"]')).toHaveCount(2);
         await create.click();
         await expect(action("Select the date")).toBeFocused();
         await action("Select the date").click();
         await page.getByRole("grid").getByText("15", { exact: true }).click();
         await expect(action("Select the date")).toContainText("15");
         await combo("Start time").click();
-        await expect(page.getByRole("option")).toHaveCount(96);
-        await page.getByRole("option", { name: "10:15 AM", exact: true }).click();
+        // Radix hides the trigger from the accessibility tree while its modal
+        // list is open. Check the same trigger's DOM state on both foundations.
+        const expandedTime = (name: string) =>
+          page.locator('[role="combobox"][aria-label="' + name + '"]');
+        await expect(expandedTime("Start time")).toHaveAttribute("aria-expanded", "true");
+        await expect(options.getByRole("option")).toHaveCount(96);
+        await options.getByRole("option", { name: "10:15 AM", exact: true }).click();
+        // The two menus own identical time labels. Finish the first selection
+        // and its focus return before the form directs us to the next field.
+        await expect(combo("Start time")).toBeFocused();
+        await expect(combo("Start time")).toContainText("10:15 AM");
+        await expect(options).toBeHidden();
         await create.click();
         await expect(combo("End time")).toBeFocused();
         await expect(page.getByText("End time must be later than start time.")).toBeVisible();
         await combo("End time").click();
-        await page.getByRole("option", { name: "11:45 AM", exact: true }).click();
+        await expect(expandedTime("End time")).toHaveAttribute("aria-expanded", "true");
+        await expect(options).toBeVisible();
+        await expect(options.getByRole("option")).toHaveCount(96);
+        await options.getByRole("option", { name: "11:45 AM", exact: true }).click();
+        await expect(combo("End time")).toBeFocused();
+        await expect(combo("End time")).toContainText("11:45 AM");
+        await expect(options).toBeHidden();
         if (width === 320) {
           await upload.setInputFiles({
             name: "wrong.txt",

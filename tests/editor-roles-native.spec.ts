@@ -18,7 +18,13 @@ for (const primitive of ["base", "radix"] as const) {
       await field("Recipients").fill("nia");
       await page.getByRole("option", { name: "nia@bricklane.example" }).click();
       await expect(button("Remove nia@bricklane.example")).toBeVisible();
-      await field("Recipients").press("Escape");
+      const recipients = field("Recipients");
+      await recipients.press("Escape");
+      await expect(recipients).toHaveAttribute("aria-expanded", "false");
+      await expect(page.getByRole("listbox")).toBeHidden();
+      await recipients.press("Escape");
+      await expect(button("Remove ira@bricklane.example")).toBeVisible();
+      await expect(button("Remove nia@bricklane.example")).toBeVisible();
       await field("Workspace").click();
       await page.getByRole("option", { name: "Finance Ledger" }).click();
       await field("Invite Expires").click();
@@ -82,6 +88,7 @@ for (const primitive of ["base", "radix"] as const) {
     await recipients.fill("sam");
     await page.getByRole("option", { name: "sam@bricklane.example" }).click();
     await recipients.press("Escape");
+    await expect(button("Remove sam@bricklane.example")).toBeVisible();
     await page.getByRole("treeitem", { name: "View only roles" }).click();
     for (const name of ["Developer", "Finance analyst", "Workspace viewer"]) {
       const row = page.getByRole("treeitem", { name, exact: true });

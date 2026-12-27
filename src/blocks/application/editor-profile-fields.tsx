@@ -79,7 +79,21 @@ export function SpecialtyPicker({
 }) {
   const anchor = useComboboxAnchor();
   return (
-    <Combobox multiple autoHighlight items={items} value={value} onValueChange={onChange}>
+    <Combobox
+      multiple
+      autoHighlight
+      items={items}
+      value={value}
+      onValueChange={(next, details) => {
+        // Escape dismisses the picker. If selection already closed it, the
+        // combobox would otherwise clear every chip on the same keystroke.
+        if (details.reason === "escape-key") {
+          details.cancel();
+          return;
+        }
+        onChange(next);
+      }}
+    >
       <ComboboxChips ref={anchor} className="w-full min-w-0">
         <ComboboxValue>
           {(chosen: string[]) => (

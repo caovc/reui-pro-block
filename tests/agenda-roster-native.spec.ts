@@ -44,13 +44,23 @@ for (const primitive of ["base", "radix"] as const) {
         await page.getByRole("checkbox", { name: "Inbound Dock" }).click();
         await expect(chip(page, /^Dock AM,/)).toHaveCount(0);
         await page.keyboard.press("Escape");
+        await expect(tool(page, "Departments")).toBeFocused();
         await tool(page, "New shift").click();
         await fits(page);
-        await field(page, "Shift").fill("Cover desk");
+        // Let the sheet take initial focus before opening its nested listbox.
+        const title = field(page, "Shift");
+        await expect(title).toBeFocused();
+        await title.fill("Cover desk");
         const fill = field(page, "Assigned Staff");
         await fill.fill("Robin");
-        await page.getByRole("option", { name: "Robin Tate" }).click();
+        await expect(fill).toBeFocused();
+        await expect(fill).toHaveAttribute("aria-expanded", "true");
+        const people = page.getByRole("listbox");
+        await expect(people.getByRole("option")).toHaveCount(1);
+        await people.getByRole("option", { name: "Robin Tate" }).click();
+        await expect(page.locator('[data-slot="combobox-chip"]')).toContainText("Robin Tate");
         await page.keyboard.press("Tab");
+        await expect(people).toBeHidden();
         await button(page, "Create Shift").click();
         await expect(page.getByRole("alert")).toContainText("already assigned");
         await page.getByRole("switch", { name: "Standby" }).click();

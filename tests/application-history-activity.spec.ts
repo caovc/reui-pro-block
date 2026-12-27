@@ -120,8 +120,12 @@ for (const primitive of ["base", "radix"] as const) {
         await expect(dropdown).toBeVisible();
         const first = page.getByRole("button", { name: /^Handoff.pdf/ });
         await first.press("Enter");
-        await expect(dialog(page, "Handoff.pdf")).toContainText("Renewal workspace");
+        const preview = dialog(page, "Handoff.pdf");
+        await expect(preview).toContainText("Renewal workspace");
+        // The file dialog needs to own Escape before the parent popover does.
+        await expect(preview.locator(":focus")).toHaveCount(1);
         await page.keyboard.press("Escape");
+        await expect(preview).toBeHidden();
         await expect(first).toBeFocused();
         await expect(dropdown).toContainText("9 unread");
         const all = button(page, "Mark all as read");

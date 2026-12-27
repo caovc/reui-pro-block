@@ -56,7 +56,15 @@ export function PeoplePicker({
         disabled={disabled}
         items={items}
         value={value}
-        onValueChange={onChange}
+        onValueChange={(next, details) => {
+          // Escape dismisses the picker. If selection already closed it, the
+          // combobox would otherwise clear every chip on the same keystroke.
+          if (details.reason === "escape-key") {
+            details.cancel();
+            return;
+          }
+          onChange(next);
+        }}
         onOpenChange={(next) => {
           if (next)
             setContainer(anchor.current?.closest<HTMLElement>('[role="dialog"]') ?? undefined);
