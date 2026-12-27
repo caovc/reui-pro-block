@@ -101,7 +101,7 @@ export function salesActivity(report: QuarterReport, booked: FollowUp[]) {
       positive: true,
     },
     {
-      text: report.leads + " new leads added to pipeline.",
+      text: report.leads + " new leads in the pipeline.",
       when: "Yesterday",
       recent: true,
       positive: true,

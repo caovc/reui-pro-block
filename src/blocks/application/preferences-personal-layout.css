@@ -1,0 +1,29 @@
+.account-preference-card .workspace-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 20px;
+  align-items: start;
+  min-width: 0;
+}
+.account-preference-card .workspace-settings-row > [data-slot="field-content"] {
+  gap: 0;
+}
+.account-preference-card .workspace-settings-row [data-slot="field-description"] {
+  margin: 0;
+  line-height: 1.6;
+}
+.account-preference-card .workspace-settings-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+@media (min-width: 768px) {
+  .account-preference-card .workspace-settings-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .account-preference-card .workspace-settings-control > [role="switch"] {
+    align-self: flex-end;
+  }
+}

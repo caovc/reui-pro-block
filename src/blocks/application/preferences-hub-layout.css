@@ -1,0 +1,39 @@
+.account-preference-card.hub-card > [data-slot="card-header"] {
+  padding-inline: 16px;
+}
+.account-preference-card.hub-card > [data-slot="card-content"] {
+  display: grid;
+  gap: 22px;
+  padding: 14px 16px;
+}
+.account-preference-card.hub-card > [data-slot="card-footer"] {
+  padding: 10px 16px;
+}
+.account-preference-card.hub-card .workspace-settings-row {
+  padding: 0;
+  border: 0;
+  gap: 10px;
+}
+.account-preference-card.hub-card [data-slot="field-description"] {
+  line-height: 1.5;
+}
+.account-preference-card.hub-card [data-slot="field-label"] {
+  flex-wrap: wrap;
+}
+.account-preference-card.hub-card textarea {
+  min-height: 96px;
+}
+@media (min-width: 768px) {
+  .account-preference-card.hub-card .workspace-settings-row {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+  .account-preference-card.hub-card .workspace-settings-control > [role="switch"] {
+    align-self: flex-start;
+  }
+  .account-preference-card.hub-card
+    .workspace-settings-row:has([role="radiogroup"], [role="checkbox"], textarea) {
+    align-items: start;
+  }
+}

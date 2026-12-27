@@ -65,11 +65,15 @@ export function DriveBillingSettings({
   pricingHref,
   onPricing,
   currentPlan = getDrivePlan("free"),
+  updateLabel = "Save changes",
+  reviewDescription,
 }: {
   model: DriveSettingsModel;
   pricingHref: string;
   onPricing: () => void;
   currentPlan?: DrivePlan;
+  updateLabel?: string;
+  reviewDescription?: string;
 }) {
   const [setup, setSetup] = useState(() => ({
     ...model.billing,
@@ -115,7 +119,7 @@ export function DriveBillingSettings({
           <ShieldCheck aria-hidden="true" />
           <AlertTitle>Access review</AlertTitle>
           <AlertDescription>
-            {approvals.length} requests are waiting on the billing owner.
+            {reviewDescription ?? `${approvals.length} requests are waiting on the billing owner.`}
           </AlertDescription>
           <AlertAction>
             <Button variant="outline" onClick={() => setDismissed(true)}>
@@ -131,7 +135,7 @@ export function DriveBillingSettings({
         footer={
           <>
             {pricing}
-            <Button onClick={() => model.saveBilling(setup)}>Save changes</Button>
+            <Button onClick={() => model.saveBilling(setup)}>{updateLabel}</Button>
           </>
         }
       >

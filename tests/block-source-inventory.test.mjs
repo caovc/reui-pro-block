@@ -22,10 +22,13 @@ test("per-family block sources preserve every reachable file on both foundations
     (category) => category.blocks,
   );
   const all = Object.fromEntries(
-    globSync("src/**/*.{ts,tsx,css,txt}", { cwd: root }).map((path) => [
-      "/" + path,
-      readFileSync(new URL(path, root), "utf8"),
-    ]),
+    globSync(
+      [
+        "src/**/*.{ts,tsx,css,txt}",
+        "src/templates/collaboration/drive-settings-free/bricklane-logo.svg",
+      ],
+      { cwd: root },
+    ).map((path) => ["/" + path, readFileSync(new URL(path, root), "utf8")]),
   );
   const families = ["application", "commerce", "data"];
   // Test full family graphs and scoped category entry points separately, then

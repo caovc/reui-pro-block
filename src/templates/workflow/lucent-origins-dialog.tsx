@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { workspaceOrigin } from "./lucent-preferences-data";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,28 +27,20 @@ export function LucentOriginsDialog({
   const [error, setError] = useState("");
 
   function addOrigin() {
-    try {
-      const url = new URL(origin.trim());
-      if (
-        !["http:", "https:"].includes(url.protocol) ||
-        url.pathname !== "/" ||
-        url.search ||
-        url.hash
-      ) {
-        throw new Error("Invalid origin");
-      }
-      if (origins.includes(url.origin)) {
-        setError("This origin is already allowed.");
-        return;
-      }
-      onChange([...origins, url.origin]);
-      setOrigin("");
-      setError("");
-    } catch {
+    const url = workspaceOrigin(origin);
+    if (!url) {
       setError(
         "Enter an HTTP or HTTPS origin without a path, for example https://app.example.com.",
       );
+      return;
     }
+    if (origins.includes(url)) {
+      setError("This origin is already allowed.");
+      return;
+    }
+    onChange([...origins, url]);
+    setOrigin("");
+    setError("");
   }
 
   return (

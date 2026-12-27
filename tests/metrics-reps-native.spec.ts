@@ -26,6 +26,9 @@ for (const primitive of ["base", "radix"] as const) {
         await action("Staff Performance actions").click();
         await page.getByRole("menuitem", { name: "Pin to Dashboard" }).click();
         await expect(page.getByRole("img", { name: "Pinned to dashboard" })).toBeVisible();
+        await expect(action("Staff Performance actions")).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(action("Schedule")).toBeFocused();
         await action("Schedule").press("Enter");
         const topic = page.getByRole("textbox", { name: "Topic" });
         await topic.fill("   ");

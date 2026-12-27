@@ -5,7 +5,10 @@ import { assembleBlockFiles } from "../src/lib/source-files.ts";
 
 const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
 const raw = Object.fromEntries(
-  globSync("src/**/*.{ts,tsx,css}").map((path) => [`/${path}`, readFileSync(path, "utf8")]),
+  globSync([
+    "src/**/*.{ts,tsx,css}",
+    "src/templates/collaboration/drive-settings-free/bricklane-logo.svg",
+  ]).map((path) => [`/${path}`, readFileSync(path, "utf8")]),
 );
 
 test("every catalog block opens a reachable, complete implementation instead of a usage stub", () => {
@@ -117,10 +120,16 @@ test("specialized account and technical panels open their body and retain the fo
       );
     }
   }
-  for (const id of ["profile-3", "settings-4"]) {
+  for (const [id, implementation] of [
+    ["profile-3", "preferences-personal"],
+    ["settings-4", "preferences-connections"],
+  ]) {
     const block = blocks.find((entry) => entry.id === id);
     assert.ok(block, id);
-    assert.equal(Object.keys(assembleBlockFiles(block, raw))[0], forms, id);
+    const files = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(files)[0], "src/blocks/application/" + implementation + ".tsx", id);
+    assert.equal(files[forms], raw["/" + forms], id);
+    assert.ok(files[forms].includes("<PreferenceBlock block={block}"), id);
   }
 });
 
@@ -469,6 +478,89 @@ test("every metric entry starts with the displayed view and ships its dependenci
     .flatMap((group) => group.blocks)
     .filter((block) => block.group === "application" && ["stats"].includes(block.category));
   assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});
+
+test("every preference entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "preferences-import": ["settings-1"],
+    "preferences-privacy": ["settings-2"],
+    "preferences-general": ["settings-3"],
+    "preferences-connections": ["settings-4"],
+    "preferences-events": ["settings-6"],
+    "preferences-account": ["settings-7"],
+    "preferences-webhooks": ["settings-8"],
+    "preferences-display": ["settings-9"],
+    "preferences-security": ["settings-10"],
+    "preferences-channels": ["settings-11"],
+    "preferences-delivery": ["settings-12"],
+    "preferences-gallery": ["settings-13"],
+    "preferences-integrations": ["settings-14"],
+    "preferences-workspace": ["settings-15"],
+    "preferences-apps": ["settings-16"],
+    "preferences-team": ["profile-1"],
+    "preferences-personal": ["profile-3"],
+    "preferences-digest": ["profile-5"],
+    "preferences-billing": ["profile-8"],
+    "preferences-hub": ["profile-9"],
+    "preferences-keys": ["profile-10"],
+  };
+  const shared = [
+    "src/blocks/application/preferences.tsx",
+    "src/blocks/application/preferences-entries.ts",
+  ];
+  const dependencies = {
+    profile: ["src/blocks/application/forms.tsx", "src/blocks/application/form-panel.ts"],
+    settings: ["src/blocks/application/forms.tsx", "src/blocks/application/form-panel.ts"],
+    "preferences-team": [
+      "src/templates/collaboration/drive-settings-team.tsx",
+      "src/templates/collaboration/drive-settings-billing.tsx",
+      "src/templates/collaboration/drive-settings-free/bricklane-logo.svg",
+    ],
+    "preferences-account": [
+      "src/templates/workflow/echo-settings-data.ts",
+      "src/blocks/application/preferences-account-security.tsx",
+    ],
+    "preferences-general": [
+      "src/templates/workflow/lucent-general-settings.tsx",
+      "src/templates/workflow/lucent-origins-dialog.tsx",
+      "src/templates/workflow/lucent-preferences.css",
+      "src/blocks/application/preferences-general-model.ts",
+    ],
+    "preferences-workspace": [
+      "src/blocks/application/preferences-workspace-model.ts",
+      "src/blocks/application/history-shared.tsx",
+    ],
+    "preferences-keys": ["src/blocks/application/preferences-keys-dialog.tsx"],
+    "preferences-billing": ["src/blocks/application/preferences-billing-dialog.tsx"],
+    "preferences-personal": ["src/blocks/application/preferences-personal-fields.tsx"],
+    "preferences-integrations": ["src/blocks/application/preferences-integrations-columns.tsx"],
+  };
+  const entries = catalog
+    .flatMap((group) => group.blocks)
+    .filter(
+      (block) => block.group === "application" && ["settings", "profile"].includes(block.category),
+    );
+  const existing = ["settings-5", "profile-2", "profile-4", "profile-6", "profile-7"];
+  assert.deepEqual(
+    entries.map((block) => block.id).sort(),
+    [...existing, ...Object.values(modules).flat()].sort(),
+  );
+  const blocks = entries.filter((block) => !existing.includes(block.id));
   for (const block of blocks) {
     const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
     const view = "src/blocks/application/" + module + ".tsx";

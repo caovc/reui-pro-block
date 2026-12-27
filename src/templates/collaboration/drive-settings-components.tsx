@@ -182,8 +182,17 @@ export function DriveSettingsDialog({
       <DialogContent
         className="reui-reference ds-dialog"
         onCloseAutoFocus={(event) => {
-          const label = returnFocus?.getAttribute("aria-label");
-          const target = returnFocus?.isConnected
+          if (!returnFocus) return;
+          if (returnFocus.id) {
+            // Closing a Base UI dialog and updating its DataGrid can replace the
+            // anchor in the same commit. Look it up once that commit finishes.
+            const { id, ownerDocument } = returnFocus;
+            event.preventDefault();
+            queueMicrotask(() => ownerDocument.getElementById(id)?.focus({ preventScroll: true }));
+            return;
+          }
+          const label = returnFocus.getAttribute("aria-label");
+          const target = returnFocus.isConnected
             ? returnFocus
             : label
               ? Array.from(document.querySelectorAll<HTMLElement>("button[aria-label]")).find(

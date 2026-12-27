@@ -13,10 +13,18 @@ export function HistoryHeading({ title, description }: { title: string; descript
   );
 }
 
-export function HistoryAvatar({ name, className }: { name: string; className?: string }) {
+export function HistoryAvatar({
+  name,
+  className,
+  initialsOnly = false,
+}: {
+  name: string;
+  className?: string;
+  initialsOnly?: boolean;
+}) {
   return (
     <Avatar title={name} className={cn("size-5", className)}>
-      <AvatarImage src={demoAvatar(name)} alt={name} />
+      {!initialsOnly && <AvatarImage src={demoAvatar(name)} alt={name} />}
       <AvatarFallback className="text-[10px]">
         {name
           .split(" ")
@@ -30,15 +38,17 @@ export function HistoryAvatar({ name, className }: { name: string; className?: s
 export function Participants({
   names,
   visible = 2,
+  initialsOnly = false,
 }: {
   names: readonly string[];
   visible?: number;
+  initialsOnly?: boolean;
 }) {
   const others = names.slice(visible);
   return (
     <AvatarGroup className="-space-x-1">
       {names.slice(0, visible).map((name) => (
-        <HistoryAvatar key={name} name={name} className="size-6" />
+        <HistoryAvatar key={name} name={name} className="size-6" initialsOnly={initialsOnly} />
       ))}
       {others.length > 0 && (
         <Popover>
@@ -48,11 +58,15 @@ export function Participants({
           >
             +{others.length}
           </PopoverTrigger>
-          <PopoverContent align="start" aria-label="Other participants" className="w-44">
+          <PopoverContent
+            align="start"
+            aria-label="Other participants"
+            className="max-h-[min(22rem,65dvh)] w-44 overflow-y-auto"
+          >
             {others.map((name) => (
               <div key={name} className="flex items-center gap-2 text-xs">
-                <HistoryAvatar name={name} />
-                {name}
+                <HistoryAvatar name={name} initialsOnly={initialsOnly} />
+                <span className="min-w-0 wrap-anywhere">{name}</span>
               </div>
             ))}
           </PopoverContent>

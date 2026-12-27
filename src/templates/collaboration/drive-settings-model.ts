@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   driveBillingInitial,
   driveMembersInitial,
@@ -11,17 +12,21 @@ import {
   type DriveMemberAccess,
   type DriveProfileDetails,
   type DriveProfilePreferences,
+  type DriveSettingsMember,
   type DriveWorkspaceDetails,
   type DriveWorkspacePreferences,
 } from "./drive-settings-data";
 
 export function useDriveSettingsModel({
+  initialMembers = driveMembersInitial,
   onProfileNameChange,
   onWorkspaceNameChange,
 }: {
+  initialMembers?: readonly DriveSettingsMember[];
   onProfileNameChange?: (name: string) => void;
   onWorkspaceNameChange?: (name: string) => void;
 } = {}) {
+  const narrow = useIsMobile(640);
   const [profile, setProfile] = useState(() => ({ ...driveProfileInitial }));
   const [profilePreferences, setProfilePreferences] = useState(() => ({
     ...driveProfilePreferencesInitial,
@@ -35,9 +40,7 @@ export function useDriveSettingsModel({
     approverIds: [...driveBillingInitial.approverIds],
   }));
   const [sessionResets, setSessionResets] = useState<Record<string, number>>({});
-  const [members, setMembers] = useState(() =>
-    driveMembersInitial.map((member) => ({ ...member })),
-  );
+  const [members, setMembers] = useState(() => initialMembers.map((member) => ({ ...member })));
   function saveProfile(value: DriveProfileDetails) {
     // Media intentionally belongs to the page-local free upload hook, not this snapshot.
     const text = { ...value };
@@ -70,6 +73,7 @@ export function useDriveSettingsModel({
   function saveBilling(value: DriveBillingSetup) {
     setBilling({ ...value, approverIds: [...value.approverIds] });
     toast.success("Billing updated", {
+      position: narrow ? "top-center" : undefined,
       description: `${value.seatSelection ?? 3} seats, invoices to ${value.invoiceEmail}. Local preview only.`,
     });
   }

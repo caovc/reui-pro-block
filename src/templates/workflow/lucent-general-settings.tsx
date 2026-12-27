@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { CircleDollarSign, Globe, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -34,9 +34,20 @@ import {
   lucentInterfacePreferences,
   lucentRegions,
 } from "./lucent-preferences-data";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { LucentOriginsDialog } from "./lucent-origins-dialog";
 
-export function LucentGeneralSettings() {
+export function LucentGeneralSettings({
+  readOrigins,
+  accentLabel = "Upgrade to Team",
+}: {
+  readOrigins?: (file: File) => Promise<string[]>;
+  accentLabel?: string;
+} = {}) {
+  const importId = useRef(0);
+  // Keep the action row accessible immediately after saving on small screens.
+  const position = useIsMobile(640) ? "top-center" : undefined;
+  const [reading, setReading] = useState(false);
   const [draft, setDraft] = useState<SettingsValues>({ ...lucentInitialPreferences });
   const [origins, setOrigins] = useState([...lucentInitialOrigins]);
   const [saved, setSaved] = useState<{ values: SettingsValues; origins: string[] } | null>(null);
@@ -45,9 +56,34 @@ export function LucentGeneralSettings() {
   const [uploadState, upload] = useFileUpload({
     accept: ".txt,.csv,text/plain,text/csv",
     maxSize: 1024 * 1024,
-    onFilesAdded: ([file]) => {
+    onError: () => {
+      importId.current++;
+      setReading(false);
+      setImportNotice("");
+    },
+    onFilesAdded: async ([file]) => {
       if (file) {
         if (file.preview && file.file instanceof File) URL.revokeObjectURL(file.preview);
+        if (readOrigins && file.file instanceof File) {
+          const token = ++importId.current;
+          setReading(true);
+          setImportNotice("Reading origins…");
+          try {
+            const imported = await readOrigins(file.file);
+            if (token !== importId.current) return;
+            setOrigins((current) => [...new Set([...current, ...imported])]);
+            setSaved(null);
+            setImportNotice("Allowed origins updated from " + file.file.name + ".");
+          } catch (reason) {
+            if (token === importId.current)
+              setImportNotice(
+                reason instanceof Error ? reason.message : "Unable to read this file.",
+              );
+          } finally {
+            if (token === importId.current) setReading(false);
+          }
+          return;
+        }
         setImportNotice(
           `${file.file.name} selected. File import is not available in this local demo; add origins manually.`,
         );
@@ -61,6 +97,8 @@ export function LucentGeneralSettings() {
   }
 
   function reset() {
+    importId.current++;
+    setReading(false);
     setDraft({ ...lucentInitialPreferences });
     setSaved(null);
     setOrigins([...lucentInitialOrigins]);
@@ -68,6 +106,7 @@ export function LucentGeneralSettings() {
     setImportNotice("");
     upload.clearFiles();
     toast.success("Changes discarded", {
+      position,
       description: "Workspace preferences restored to defaults.",
     });
   }
@@ -77,13 +116,17 @@ export function LucentGeneralSettings() {
       className="wf-lucent-general"
       onSubmit={(event) => {
         event.preventDefault();
+        if (reading) return;
         if (!String(draft.projectName).trim() || !String(draft.apiEndpoint).trim()) {
           setError("Enter a project name and an API endpoint before saving.");
           return;
         }
         setError("");
         setSaved({ values: { ...draft }, origins: [...origins] });
-        toast.success("Settings saved", { description: "Local workspace preferences updated." });
+        toast.success("Settings saved", {
+          position,
+          description: "Local workspace preferences updated.",
+        });
       }}
     >
       <output className="sr-only" aria-live="polite">
@@ -135,7 +178,7 @@ export function LucentGeneralSettings() {
             <FieldSeparator />
             <SettingsRow
               title="Accent color"
-              badge={<Badge variant="outline">Upgrade to Team</Badge>}
+              badge={<Badge variant="outline">{accentLabel}</Badge>}
               description="Select a color to represent your brand."
             >
               <ColorPicker
@@ -248,7 +291,9 @@ export function LucentGeneralSettings() {
           <Button type="button" variant="outline" onClick={reset}>
             Reset
           </Button>
-          <Button type="submit">Save changes</Button>
+          <Button type="submit" disabled={reading}>
+            Save changes
+          </Button>
         </FrameFooter>
       </Frame>
     </form>

@@ -1,5 +1,5 @@
 // Actual ReUI DataGrid and native menu/dialog composition; MIT notice at REUI-LICENSE.txt.
-import { useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTable, type ColumnDef } from "@tanstack/react-table";
 import { Copy, Funnel, MoreHorizontal, Search, UserRoundPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -82,11 +82,14 @@ export function DriveMemberAvatar({ name }: { name: string }) {
 export function DriveTeamSettings({
   model,
   navigation,
+  initialPageSize = 10,
 }: {
   model: DriveSettingsModel;
   navigation: DriveSettingsNavigation;
+  initialPageSize?: number;
 }) {
   const isMobile = useIsMobile();
+  const memberLinkId = useId();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<DriveMemberStatus[]>([]);
   const [dialog, setDialog] = useState<{
@@ -117,6 +120,7 @@ export function DriveTeamSettings({
           <div>
             <div className="ds-member-name">
               <a
+                id={memberLinkId + "-" + row.original.id}
                 href={navigation.href("team", row.original.id)}
                 onClick={(event) => {
                   if (
@@ -127,7 +131,7 @@ export function DriveTeamSettings({
                     !event.altKey
                   ) {
                     event.preventDefault();
-                    navigation.onNavigate("team", row.original.id);
+                    navigation.onNavigate("team", row.original.id, event.currentTarget);
                   }
                 }}
               >
@@ -197,7 +201,7 @@ export function DriveTeamSettings({
     state: { columnVisibility: { role: !isMobile, status: !isMobile } },
     initialState: {
       sorting: [{ id: "member", desc: false }],
-      pagination: { pageIndex: 0, pageSize: 10 },
+      pagination: { pageIndex: 0, pageSize: initialPageSize },
     },
   });
   return (
@@ -366,7 +370,9 @@ function DriveMemberMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="reui-reference" align="end">
-        <DropdownMenuItem onSelect={() => navigation.onNavigate("team", member.id)}>
+        <DropdownMenuItem
+          onSelect={() => navigation.onNavigate("team", member.id, trigger.current)}
+        >
           View profile
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onDialog("role", trigger.current)}>

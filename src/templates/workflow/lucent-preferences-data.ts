@@ -14,6 +14,17 @@ export const lucentInitialPreferences = {
   reduceMotion: false,
 };
 
+export function workspaceOrigin(value: string) {
+  const text = value.trim();
+  if (!/^https?:\/\/[^/\s?#@\\]+\/?$/i.test(text)) return null;
+  try {
+    const url = new URL(text);
+    return url.hostname && !url.password && !url.username ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
 export const lucentInitialOrigins = [
   "https://console.bricklane.example",
   "https://api.bricklane.example",

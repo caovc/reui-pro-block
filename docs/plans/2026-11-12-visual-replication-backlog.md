@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Dedicated settings and profile previews
+
+Fifteen settings and six profile entries select their own controls and source files. These pages reuse the free ReUI tabs, sheets, form controls and switches along with Drive team and billing controls and the Lucent origins dialog. Account changes, imports and keys stay local. Both production builds, 821 tooling checks and 102 interactions passed for metrics commit 8a025b0. Visual review covered all 17 initial views at both widths. The sales heading uses two lines on mobile in both views. The second activity item wrapped locally, so its sample text was shortened. For dashboard commit c808134 the 32 downloads contained 7728 verified files. All 32 independent builds and 60 standalone browser cases passed.
+
 ## Dedicated metric views and source previews
 
 The catalog lists 17 stats pages, numbered 1 through 15 plus 17 and 18. Their independent registry selects the rendered metric implementation for the source panel. Tiles, stacked trends, segmented progress and menus reuse the free ReUI Frame, Card, NumberField, Chart, Progress and Dropdown Menu examples. Calculations and edits use local records. The preceding schedule commit e55f2d0 passed both builds, 806 tooling checks, 24 interaction cases and 92 related regressions. The 24 cases also passed after the spacing adjustment. At 390 pixels, the creation and deadline documents measure 883 and 1084 pixels tall against 884 and 1083 in the reference.
