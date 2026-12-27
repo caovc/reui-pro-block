@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Golf event edit and keyboard navigation
+
+When a long name is saved, verify focus first returns to the renamed edit button. Move to the field link, open the event by keyboard, then return to Upcoming with browser Back.
+
+## Nested deployment dialogs and narrow notification attachments
+
+Test a keyboard rollback on sheet 15. The first Escape should restore focus to Roll back without changing rollout progress. A second Escape should return to the sheet opener. On sheet 7 check both the file preview and download button at 320px with a wide fallback font. The file name may wrap and both actions must fit their row.
+
 ## Application downloads and mobile dashboard controls
 
 Compare the source picker and ZIP against the implementation in the selected foundation. The list, dashboard, planning, schedule, form flow, sheet and account examples now start in the same category component used by the preview. Their local files include the shared font and relevant form helpers. Verify the actual starter with both libraries and keep the complete family graph for categories without a separate entry. On dashboard 4 check that the voice filter count and label both fit at 320px after selecting two filters.

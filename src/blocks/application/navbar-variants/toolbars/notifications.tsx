@@ -176,6 +176,11 @@ export default function NotificationsFeed({
                       {notification.attachment && (
                         <div className="tempo-notification-attachment">
                           <Button
+                            className={
+                              variant === "embedded"
+                                ? "h-auto! min-h-6 min-w-0 shrink! px-1.5! whitespace-normal! wrap-anywhere"
+                                : undefined
+                            }
                             variant="outline"
                             size="sm"
                             onClick={() =>
@@ -191,6 +196,7 @@ export default function NotificationsFeed({
                           <Button
                             variant="outline"
                             size="icon-sm"
+                            className={variant === "embedded" ? "shrink-0 px-0!" : undefined}
                             aria-label={`Download ${notification.attachment.name}`}
                             onClick={() =>
                               onAttachment

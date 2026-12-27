@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import type { BlockMeta } from "@/data/types";
 import { downloadFile } from "@/lib/download";
+import { cn } from "@/lib/utils";
 import { tempoNotifications } from "@/templates/workflow/tempo-notifications-data";
 import "@/templates/workflow/tempo-notifications.css";
 import NotificationsFeed, {
@@ -95,7 +96,17 @@ export default function NotificationsSheet(_props: { block: BlockMeta; onClose: 
           Mark all as read
         </Button>
       </div>
-      <div className="min-h-0 min-w-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block! [&_.tempo-notification-item]:px-3! [&_.tempo-notification-item]:py-3! [&_.tempo-notification-title]:pr-11! [&_.tempo-notification-title]:text-sm! [&_.tempo-notification-title]:font-medium! [&_.tempo-notification-description]:text-sm! [&_.tempo-notification-controls]:right-2! [&_.tempo-notification-controls]:top-2!">
+      <div
+        className={cn(
+          "min-h-0 min-w-0 flex-1",
+          // Base sizes the content to fit its longest row. The sheet must be
+          // able to wrap a filename while keeping the download control visible.
+          "[&_[data-slot=scroll-area-viewport]>div]:block! [&_[data-slot=scroll-area-viewport]>div]:min-w-0!",
+          "[&_.tempo-notification-item]:px-3! [&_.tempo-notification-item]:py-3!",
+          "[&_.tempo-notification-title]:pr-11! [&_.tempo-notification-title]:text-sm! [&_.tempo-notification-title]:font-medium!",
+          "[&_.tempo-notification-description]:text-sm! [&_.tempo-notification-controls]:right-2! [&_.tempo-notification-controls]:top-2!",
+        )}
+      >
         <NotificationsFeed
           variant="embedded"
           items={items}

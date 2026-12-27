@@ -129,6 +129,10 @@ for (const [foundation, mount] of [
       const name = "Harbor" + "Championship".repeat(6);
       await editor.getByRole("textbox", { name: "Name", exact: true }).fill(name);
       await editor.getByRole("button", { name: "Save changes", exact: true }).click();
+      // The renamed row can paint before the dialog restores focus. Enter
+      // must follow the user's move from the edit button to the field link.
+      await expect(editor).toBeHidden();
+      await expect(main.getByRole("button", { name: `Edit ${name}`, exact: true })).toBeFocused();
       const link = main.getByRole("link", { name: `Open field for ${name}`, exact: true });
       const title = link.getByText(name, { exact: true });
       await expect(title).toBeVisible();
@@ -139,6 +143,7 @@ for (const [foundation, mount] of [
       });
       expect(overflow).toBeLessThanOrEqual(1);
       await link.focus();
+      await expect(link).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(main.getByRole("heading", { name, exact: true })).toBeVisible();
       await page.goBack();
