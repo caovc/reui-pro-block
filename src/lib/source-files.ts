@@ -16,6 +16,8 @@ function applicationEntry(category: string) {
   switch (category) {
     case "form":
       return { module: "editors" };
+    case "stats":
+      return { module: "metrics" };
     case "list":
       return { module: "lists" };
     case "dashboard":

@@ -1,8 +1,3 @@
-import FinalNavbarBlock from "./navbar-variants/final-bars";
-import DeveloperNavbarBlock from "./navbar-variants/developer";
-import PublishingNavbarBlock from "./navbar-variants/publishing";
-import ToolbarNavbarBlock from "./navbar-variants/toolbars";
-import RefinedNavbarBlock from "./navbar-variants/first-run";
 import RefinedDialogBlock from "./dialog-variants/first-run";
 import WorkspaceDialogBlock from "./dialog-variants/workspace";
 import FinalWorkspaceDialogBlock from "./dialog-variants/workspace-final";
@@ -19,7 +14,8 @@ import EditorBlock from "./editors";
 import { SettingsBlock } from "./forms";
 import FormFlow from "./form-flow";
 import { SheetBlock } from "./sheets";
-import { StatsBlock, NavBlock } from "./workspace";
+import { NavBlock } from "./workspace";
+import StatsBlock from "./metrics";
 import DashboardBlock from "./dashboards";
 import ListBlock from "./lists";
 import AppShell from "./shells/audited";
@@ -37,19 +33,7 @@ export default function ApplicationBlock({ block }: BlockProps) {
     case "stats":
       return <StatsBlock block={block} />;
     case "navbar":
-      if (block.index >= 11 && block.index < 13) {
-        return <FinalNavbarBlock block={block} />;
-      }
-      if (block.index >= 9 && block.index < 11) {
-        return <DeveloperNavbarBlock block={block} />;
-      }
-      if (block.index >= 6 && block.index < 9) {
-        return <PublishingNavbarBlock block={block} />;
-      }
-      if (block.index >= 3 && block.index < 6) {
-        return <ToolbarNavbarBlock block={block} />;
-      }
-      return block.index < 3 ? <RefinedNavbarBlock block={block} /> : <NavBlock block={block} />;
+      return <NavBlock block={block} />;
     case "list":
       return <ListBlock block={block} />;
     case "form":

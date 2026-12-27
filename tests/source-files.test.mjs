@@ -426,3 +426,62 @@ test("schedule editors ship their controls and the displayed view first", () => 
     }
   }
 });
+
+test("every metric entry starts with the displayed view and ships its dependencies", () => {
+  const modules = {
+    "metrics-overview": ["stats-1", "stats-2"],
+    "metrics-renewals": ["stats-3"],
+    "metrics-leads": ["stats-4"],
+    "metrics-wallet": ["stats-5"],
+    "metrics-reps": ["stats-6"],
+    "metrics-churn": ["stats-7"],
+    "metrics-analytics": ["stats-8"],
+    "metrics-tasks": ["stats-9"],
+    "metrics-revenue": ["stats-10"],
+    "metrics-quota": ["stats-11"],
+    "metrics-support": ["stats-12"],
+    "metrics-checks": ["stats-13"],
+    "metrics-adoption": ["stats-14"],
+    "metrics-callouts": ["stats-15"],
+    "metrics-portfolio": ["stats-17"],
+    "metrics-capacity": ["stats-18"],
+  };
+  const shared = [
+    "src/blocks/application/metrics.tsx",
+    "src/blocks/application/metrics-entries.ts",
+  ];
+  const dependencies = {
+    "metrics-overview": [
+      "src/blocks/application/metrics-overview-model.ts",
+      "src/blocks/application/metrics-overview-actions.tsx",
+    ],
+    "metrics-renewals": ["src/blocks/application/metrics-renewals-model.ts"],
+    "metrics-wallet": ["src/blocks/application/metrics-wallet-model.ts"],
+    "metrics-reps": ["src/blocks/application/metrics-reps-model.ts"],
+    "metrics-tasks": ["src/blocks/application/metrics-tasks-model.ts"],
+    "metrics-quota": ["src/blocks/application/metrics-quota-model.ts"],
+    "metrics-portfolio": [
+      "src/blocks/application/metrics-gauge.tsx",
+      "src/blocks/application/metrics-gauge-model.ts",
+    ],
+  };
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "application" && ["stats"].includes(block.category));
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.values(modules).flat().sort());
+  for (const block of blocks) {
+    const module = Object.keys(modules).find((key) => modules[key].includes(block.id));
+    const view = "src/blocks/application/" + module + ".tsx";
+    const result = assembleBlockFiles(block, raw);
+    assert.equal(Object.keys(result)[0], view, block.id);
+    for (const path of [
+      view,
+      ...shared,
+      ...(dependencies[block.category] ?? []),
+      ...(dependencies[module] ?? []),
+    ]) {
+      assert.ok(result[path], path);
+      assert.equal(result[path], raw["/" + path], path);
+    }
+  }
+});

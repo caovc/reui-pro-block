@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Dedicated metric views and source previews
+
+The catalog lists 17 stats pages, numbered 1 through 15 plus 17 and 18. Their independent registry selects the rendered metric implementation for the source panel. Tiles, stacked trends, segmented progress and menus reuse the free ReUI Frame, Card, NumberField, Chart, Progress and Dropdown Menu examples. Calculations and edits use local records. The preceding schedule commit e55f2d0 passed both builds, 806 tooling checks, 24 interaction cases and 92 related regressions. The 24 cases also passed after the spacing adjustment. At 390 pixels, the creation and deadline documents measure 883 and 1084 pixels tall against 884 and 1083 in the reference.
+
 ## Schedule spacing at narrow and wide widths
 
 All six creation cases passed with the corrected picker. At 390 pixels the initial form was 25 pixels taller than the reference. Local field spacing and header padding are tightened, and the deadline shortcuts use the compact spacing and a distinct color for next week. Shared field styles remain unchanged.

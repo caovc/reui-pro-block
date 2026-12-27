@@ -4,13 +4,13 @@ import { planningModule } from "../blocks/application/planning-entries.ts";
 import { listsModule } from "../blocks/application/lists-entries.ts";
 import { dashboardsModule } from "../blocks/application/dashboards-entries.ts";
 import { editorsModule } from "../blocks/application/editors-entries.ts";
+import { metricsModule } from "../blocks/application/metrics-entries.ts";
 import { specializedFormPanel } from "../blocks/application/form-panel.ts";
 
 // These are implementation modules, not the family routers or the generated
 // usage example. Keep variant-specific modules ahead of their shared fallback.
 // source-files.test.mjs checks the entire catalog against the reachable files.
 const application: Record<string, string> = {
-  stats: "workspace",
   navbar: "workspace",
   settings: "forms",
   profile: "forms",
@@ -162,6 +162,10 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     }
     if (block.category === "form") {
       const view = editorsModule(block);
+      return view ? paths("application", view) : [];
+    }
+    if (block.category === "stats") {
+      const view = metricsModule(block);
       return view ? paths("application", view) : [];
     }
     const panel = specializedFormPanel(block);
