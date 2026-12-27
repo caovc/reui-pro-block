@@ -1,0 +1,39 @@
+.explainer-scene {
+  height: 10.375rem;
+  overflow: hidden;
+  background: #0e0e0e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explainer-tile {
+    animation: explainer-drift 5.4s ease-in-out infinite alternate;
+  }
+
+  .explainer-light {
+    animation: explainer-sweep 6.5s ease-in-out infinite;
+  }
+
+  .explainer-scene:hover :is(.explainer-tile, .explainer-light) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes explainer-drift {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes explainer-sweep {
+  0%,
+  32% {
+    transform: translateX(0) skewX(-20deg);
+  }
+  68%,
+  100% {
+    transform: translateX(640px) skewX(-20deg);
+  }
+}

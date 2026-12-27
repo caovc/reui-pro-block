@@ -1,0 +1,27 @@
+.launch-canvas > .explainer-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-canvas .recharts-bar-rectangle:nth-child(3n + 1) path {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: launch-breathe 3.8s ease-in-out infinite alternate;
+  }
+
+  .launch-canvas .recharts-bar-rectangle:nth-child(5n) path {
+    animation-delay: -1.7s;
+  }
+}
+
+@keyframes launch-breathe {
+  from {
+    transform: scaleY(0.96);
+  }
+  to {
+    transform: scaleY(1.03);
+  }
+}

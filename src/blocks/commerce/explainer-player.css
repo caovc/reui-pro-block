@@ -1,0 +1,132 @@
+.explainer-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.explainer-player [data-slot="tabs-list"] {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1px;
+  padding: 0;
+  border-radius: 0;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.explainer-player [data-slot="tabs-trigger"] {
+  height: auto;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  border: 0;
+  border-radius: 0;
+  padding: 1.375rem 1.5rem;
+  background: var(--card);
+  box-shadow: none;
+  color: var(--card-foreground);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.explainer-player [data-slot="tabs-trigger"]:hover {
+  background: color-mix(in oklch, var(--muted) 50%, var(--card));
+}
+
+.explainer-player [data-slot="tabs-trigger"][aria-selected="true"] {
+  background: var(--muted);
+}
+
+.explainer-player [data-slot="tabs-trigger"]:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.explainer-top [data-slot="tabs-list"] {
+  border-top: 1px solid var(--border);
+}
+
+.explainer-top[data-orientation="horizontal"] [data-slot="tabs-list"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.explainer-side [data-slot="tabs-trigger"] {
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+
+.explainer-side [data-slot="tabs-trigger"][aria-selected="true"] {
+  background: color-mix(in oklch, var(--muted) 48%, var(--card));
+}
+
+.explainer-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: radial-gradient(ellipse at bottom right, #8db8de18, transparent 68%);
+}
+
+.explainer-top .explainer-frame {
+  aspect-ratio: 20/9;
+}
+
+.explainer-side [data-slot="tabs-content"]:not([hidden]) {
+  display: grid;
+  align-items: center;
+}
+
+.explainer-frame .explainer-screen {
+  position: absolute;
+  inset-inline-start: 5.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 89%;
+  aspect-ratio: 1.4;
+  pointer-events: none;
+  user-select: none;
+}
+
+.explainer-top .explainer-screen {
+  width: 87.5%;
+  inset-inline-start: 6.25%;
+  top: 13.8889%;
+  transform: none;
+}
+
+@container (min-width:64rem) {
+  .explainer-side {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 9fr);
+  }
+  .explainer-side [data-slot="tabs-list"] {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explainer-player[data-motion="normal"]
+    [data-slot="tabs-content"][data-state="active"]
+    .explainer-screen {
+    animation: explainer-show 280ms ease-out both;
+  }
+}
+
+@keyframes explainer-show {
+  from {
+    opacity: 0.4;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

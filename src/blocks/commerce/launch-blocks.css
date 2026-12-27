@@ -1,0 +1,183 @@
+.launch-stage {
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 790px;
+  width: 1000px;
+  transform: scale(var(--launch-scale, 0));
+  transform-origin: top left;
+}
+
+.launch-lattice {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 664px;
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255/0.55);
+  border-radius: 94px;
+  background:
+    linear-gradient(to right, transparent 49.85%, #ffffff30 50%, transparent 50.15%),
+    linear-gradient(to top, transparent 49.85%, #ffffff30 50%, transparent 50.15%),
+    radial-gradient(circle, #2af8bb4d, transparent 31%);
+  transform: translate(-50%, -50%) scaleY(0.57) rotate(45deg);
+}
+
+.launch-lattice::before,
+.launch-lattice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed #ffffff35;
+  border-radius: inherit;
+  transform: scale(1.1);
+}
+
+.launch-lattice::after {
+  transform: scale(1.17);
+}
+
+.launch-packet {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 2px;
+  height: 620px;
+  background: linear-gradient(to top, #ffffff4a, transparent);
+  transform: translateY(-100%);
+}
+
+.launch-packet::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  width: 4px;
+  height: 25px;
+  border-radius: 100%;
+  background: linear-gradient(#ecfccb00, #d9f99d);
+}
+
+.launch-facet {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.launch-miniature {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow:
+    0 10px 0 1px #438a78,
+    0 16px 32px #00796360;
+  transition: translate 0.2s ease-out;
+}
+
+.launch-facet:has(:focus-visible) .launch-miniature,
+.launch-facet:hover .launch-miniature {
+  translate: 0 -12px;
+  box-shadow:
+    0 10px 0 1px #61bc98,
+    0 18px 40px #5ee6b880;
+}
+
+.launch-left {
+  transform: matrix(0.86, -0.5, 0, 1, 0, 0);
+}
+.launch-right {
+  transform: matrix(0.86, 0.5, 0, 1, 0, 0);
+}
+.launch-north {
+  transform: matrix(0.72, -0.42, 0.72, 0.42, 0, 0);
+}
+.launch-south {
+  transform: matrix(0.82, 0.47, -0.82, 0.47, 0, 0);
+}
+.launch-left .launch-miniature {
+  box-shadow: -8px -4px #458372;
+}
+.launch-right .launch-miniature {
+  box-shadow: 8px -4px #458372;
+}
+
+.launch-hub {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 72px;
+  height: 72px;
+  border-radius: 1rem;
+  color: #97d8bc;
+  background: #036753;
+  box-shadow: 8px 8px #388d74;
+  transform: translate(-50%, -50%) scaleY(0.55) rotate(45deg);
+}
+
+.launch-hub[aria-pressed="true"],
+.launch-hub:hover {
+  background: #84cc16;
+  color: #123b1b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-miniature {
+    animation-name: launch-born, launch-float;
+    animation-timing-function: ease-out, ease-in-out;
+    animation-iteration-count: 1, infinite;
+    animation-direction: normal, alternate;
+    animation-fill-mode: backwards;
+  }
+  .launch-lattice::before {
+    animation: launch-pulse 4s ease-out infinite;
+  }
+  .launch-packet::after {
+    animation: launch-slide 5s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-miniature {
+    transition: none;
+  }
+  .launch-facet:hover .launch-miniature,
+  .launch-facet:has(:focus-visible) .launch-miniature {
+    translate: none;
+  }
+}
+
+@keyframes launch-born {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes launch-float {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+@keyframes launch-pulse {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes launch-slide {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(600px);
+  }
+}

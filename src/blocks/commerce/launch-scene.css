@@ -1,0 +1,46 @@
+.launch-bar:is(:hover, :focus-visible, [aria-pressed="true"]) .launch-cap {
+  fill: #115e59;
+  stroke: #2dd4bf;
+}
+
+.launch-tool:is(:hover, :focus-visible, [aria-pressed="true"]) .launch-key {
+  fill: #152c32;
+  stroke: #2dd4bf;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-column {
+    transform-origin: center bottom;
+    transform-box: fill-box;
+    animation: launch-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .launch-floating {
+    animation: launch-drift 4.5s ease-in-out infinite alternate;
+  }
+
+  .launch-tool:is(:hover, :focus-visible) .launch-floating {
+    animation-play-state: paused;
+    translate: 0 -5px;
+  }
+}
+
+@keyframes launch-rise {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes launch-drift {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}

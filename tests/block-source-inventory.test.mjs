@@ -108,6 +108,27 @@ test("per-family block sources preserve every reachable file on both foundations
       }
     }
   }
+  const categoryEntries = [["blog-1", "commerce", "marketing", "CommerceBlock"]];
+  for (const [id, family, module, binding] of categoryEntries) {
+    const block = blocks.find((item) => item.id === id);
+    assert.equal(blockFamily(block), family);
+    const raw = await requests.get(family);
+    const path = "src/blocks/" + family + "/";
+    for (const primitive of ["base", "radix"]) {
+      const theme = { ...defaultTheme, primitive, mode: "dark", style: "sera" };
+      const files = blockFiles(block, raw, theme, true);
+      assert.deepEqual(files, blockFiles(block, all, theme, true), id + " " + primitive);
+      assert.ok(
+        files[block.id + ".tsx"].includes(
+          "import " + binding + " from '@/blocks/" + family + "/" + module + "';",
+        ),
+        id,
+      );
+      assert.equal(files[path + module + ".tsx"], raw["/" + path + module + ".tsx"]);
+      assert.ok(files["src/blocks/reference.css"]);
+      assert.ok(!files[path + "index.tsx"]);
+    }
+  }
   for (const block of blocks) {
     assert.equal(loadBlockSources(block), requests.get(blockFamily(block)), block.id);
   }

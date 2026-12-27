@@ -1,4 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
+import { bundleAssetFilter } from "./bundle-assets";
 import type { BlockMeta } from "@/data/types";
 import { getCurrentPreviewTheme } from "@/components/site/global-theme-store";
 import { excalidrawExportFiles } from "./excalidraw-export";
@@ -28,17 +29,10 @@ export async function downloadBundle(block: BlockMeta) {
   const payload: Record<string, Uint8Array> = {};
   for (const [path, content] of Object.entries(files))
     payload[path === `${block.id}.tsx` ? "src/Example.tsx" : path] = strToU8(content);
-  const commerce = ["marketing", "ecommerce"].includes(block.group);
-  const application = block.group === "application";
-  const referenceFont = files["src/blocks/reference.css"] !== undefined;
+  const includeAsset = bundleAssetFilter(block.group, files);
   await Promise.all(
     Object.entries(assets)
-      .filter(
-        ([path]) =>
-          (commerce && path.includes("/commerce/")) ||
-          (application && path.includes("/application/")) ||
-          (referenceFont && path.startsWith("/src/blocks/assets/")),
-      )
+      .filter(([path]) => includeAsset(path))
       .map(async ([path, url]) => {
         if (path.endsWith(".svg")) {
           const source = rawSvgAssets[path];
@@ -143,12 +137,7 @@ export async function downloadBundle(block: BlockMeta) {
     eager: true,
   }) as Record<string, string>;
   for (const [path, content] of Object.entries(imageNotes))
-    if (
-      (commerce && path.includes("/commerce/")) ||
-      (application && path.includes("/application/")) ||
-      (referenceFont && path.startsWith("/src/blocks/assets/"))
-    )
-      payload[path.slice(1)] = strToU8(content);
+    if (includeAsset(path)) payload[path.slice(1)] = strToU8(content);
   const bytes = zipSync(payload);
   const url = URL.createObjectURL(
     new Blob([new Uint8Array(bytes).buffer], { type: "application/zip" }),

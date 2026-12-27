@@ -1,0 +1,81 @@
+.spotlight-registry [data-slot="tabs-list"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.spotlight-registry [data-slot="tabs-trigger"] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.875rem 0.125rem;
+  color: var(--muted-foreground);
+}
+
+.spotlight-registry [data-slot="tabs-trigger"][aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.spotlight-sky,
+.spotlight-prism,
+.spotlight-azure {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 6.25%;
+}
+
+.spotlight-sky,
+.spotlight-azure {
+  aspect-ratio: 8 / 5;
+}
+
+.spotlight-sky {
+  background:
+    radial-gradient(ellipse at top right, #d5ede9 0%, transparent 47%),
+    linear-gradient(170deg, #54b5bd 0%, #1595a9 74%, #197f94);
+}
+
+.spotlight-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 5% 10%, white 1.5px, transparent 2px) 0 0 / 31% 33%,
+    radial-gradient(circle at 96% 38%, white 1px, transparent 1.5px) 0 0 / 23% 43%;
+}
+
+.spotlight-prism {
+  aspect-ratio: 4 / 3;
+  background:
+    linear-gradient(130deg, #d4eefeaa 0%, #f6edffc0 32%, transparent 48%),
+    linear-gradient(24deg, #f7eade66, #d2f1f955, #f9ebff66);
+}
+
+.spotlight-azure {
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at 88% -40%, #58c5f0, transparent 54%),
+    radial-gradient(ellipse at 6% 110%, #268bdc 0%, transparent 68%),
+    linear-gradient(110deg, #e8f8ff, #b6ddeb);
+}
+
+.spotlight-sky > div,
+.spotlight-prism > div,
+.spotlight-azure > div {
+  outline: 1px solid #ffffff40;
+  box-shadow:
+    0 0 0 min(1vw, 16px) #ffffff26,
+    0 12px 40px #0a273a30;
+}
+
+@container (min-width: 44rem) {
+  .spotlight-registry [data-slot="tabs-list"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 64rem) {
+  .spotlight-tour.explainer-side {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

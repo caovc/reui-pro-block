@@ -15,8 +15,8 @@ import { CouponVariants } from "./coupon-variants";
 import { ShopHeroVariants } from "./shop-hero-variants";
 import { CollectionShopHeroes } from "./shop-hero-variants/collection-pages";
 import { ReleaseShopHeroes } from "./shop-hero-variants/release-pages";
-import { Blog, FAQ, Contact, MarketingCompare } from "./marketing";
-import { Hero, CTA, HowItWorks } from "./heroes";
+import { FAQ, Contact } from "./marketing-contact-faq";
+import MarketingBlock from "./marketing";
 import { Pricing } from "./pricing";
 import { ProductCards } from "./product-cards";
 import { ReviewLists } from "./review-list-pages";
@@ -79,20 +79,16 @@ export default function CommerceBlock({ block }: BlockProps) {
       ) : (
         <ShopHero key={block.id} block={block} />
       );
-    case "blog":
-      return <Blog key={block.id} block={block} />;
     case "faq":
       return <FAQ key={block.id} block={block} />;
     case "contact":
       return <Contact key={block.id} block={block} />;
+    case "blog":
     case "compare":
-      return <MarketingCompare key={block.id} block={block} />;
     case "hero":
-      return <Hero key={block.id} block={block} />;
     case "cta":
-      return <CTA key={block.id} block={block} />;
     case "how-it-works":
-      return <HowItWorks key={block.id} block={block} />;
+      return <MarketingBlock key={block.id} block={block} />;
     case "pricing":
       return <Pricing key={block.id} block={block} />;
     default:

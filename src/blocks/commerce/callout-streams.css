@@ -1,0 +1,29 @@
+.callout-streams {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 50%;
+  width: max(53rem, 100%);
+  height: min(100%, 36vw);
+  min-height: 76%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.callout-streams svg {
+  display: block;
+  width: 200%;
+  min-width: 200%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .callout-streams svg {
+    animation: callout-stream-slide 22s linear infinite;
+  }
+}
+
+@keyframes callout-stream-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}

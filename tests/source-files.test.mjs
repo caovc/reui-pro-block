@@ -577,3 +577,91 @@ test("every preference entry starts with the displayed view and ships its depend
     }
   }
 });
+
+test("marketing examples open their own implementation and retain the shared previews", () => {
+  const groups = {
+    blog: [
+      "journal-index",
+      "journal-covers",
+      "journal-slider",
+      "journal-news",
+      "journal-feature",
+      "journal-next",
+    ],
+    compare: ["explainer-tracks", "explainer-matrix", "explainer-manual"],
+    "how-it-works": [
+      "explainer-steps",
+      "explainer-tiles",
+      "explainer-guide",
+      "explainer-tour",
+      "explainer-workspace",
+    ],
+    cta: [
+      "callout-newsletter",
+      "callout-features",
+      "callout-brief",
+      "callout-proof",
+      "callout-aurora",
+      "callout-streams",
+      "callout-agency",
+      "callout-earth",
+      "invite-space",
+      "invite-handoff",
+      "invite-tower",
+      "invite-mars",
+      "invite-tools",
+      "invite-updates",
+      "invite-checklist",
+      "invite-contact",
+      "invite-rating",
+    ],
+    hero: [
+      "launch-usage",
+      "launch-revenue",
+      "launch-blocks",
+      "launch-people",
+      "launch-integrations",
+      "launch-security",
+      "launch-crew",
+      "launch-waitlist",
+      "spotlight-registry",
+      "spotlight-editor",
+      "spotlight-features",
+      "spotlight-brands",
+      "maker-community",
+      "maker-split",
+      "maker-features",
+      "maker-shipping",
+    ],
+  };
+  const expected = Object.fromEntries(
+    Object.entries(groups).flatMap(([category, views]) =>
+      views.map((view, index) => [category + "-" + (index + 1), view]),
+    ),
+  );
+  const blocks = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "marketing" && Object.hasOwn(groups, block.category));
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.keys(expected).sort());
+  for (const block of blocks) {
+    const files = assembleBlockFiles(block, raw);
+    const view = "src/blocks/commerce/" + expected[block.id] + ".tsx";
+    assert.equal(Object.keys(files)[0], view, block.id);
+    for (const path of [
+      view,
+      "src/blocks/commerce/marketing-entries.ts",
+      "src/blocks/commerce/marketing.tsx",
+      "src/blocks/commerce/demo-console.tsx",
+      "src/blocks/commerce/launch-console.tsx",
+      "src/blocks/commerce/launch-console.css",
+      "src/blocks/application/nested-dialog-escape.ts",
+      "src/blocks/application/editor-member-model.ts",
+      "src/blocks/application/wizard-invites-model.ts",
+      "src/blocks/reference.css",
+    ]) {
+      assert.ok(files[path], path);
+      assert.equal(files[path], raw["/" + path], path);
+    }
+    assert.ok(!files["src/blocks/commerce/heroes.tsx"]);
+  }
+});

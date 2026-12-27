@@ -1,4 +1,6 @@
 import type { BlockMeta } from "@/data/types";
+import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
+import { sourceImports } from "./source-imports.ts";
 import type { PreviewTheme } from "@/components/site/preview-theme";
 import { blockImplementationCandidates, implementationFirst } from "./source-targets.ts";
 
@@ -39,6 +41,13 @@ function applicationEntry(category: string) {
   }
 }
 
+type CategoryEntry = { module: string; name?: string; includeForms?: boolean };
+
+function categoryEntry(block: BlockMeta): CategoryEntry | undefined {
+  if (block.group === "application") return applicationEntry(block.category);
+  if (marketingModule(block)) return { module: "marketing" };
+}
+
 export function assembleBlockFiles(
   block: BlockMeta,
   raw: Readonly<Record<string, string>>,
@@ -47,7 +56,7 @@ export function assembleBlockFiles(
 ) {
   const family = blockFamily(block);
   const component = `${family === "application" ? "Application" : family === "commerce" ? "Commerce" : "Data"}Block`;
-  const scope = family === "application" ? applicationEntry(block.category) : undefined;
+  const scope = categoryEntry(block);
   const module = scope ? family + "/" + scope.module : family;
   const binding = scope?.name ? "{ " + scope.name + " as " + component + " }" : component;
   const typography = scope ? "import '@/blocks/reference.css';\n" : "";
@@ -90,21 +99,7 @@ ${themeEffect}  return <${component} block={block} />;
     if (!resolved || seen.has(resolved)) return;
     seen.add(resolved);
     result[resolved.replace("/src/", "src/")] = raw[resolved];
-    for (const match of raw[resolved].matchAll(
-      /(?:from\s*|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g,
-    )) {
-      const imported = match[1].split("?")[0];
-      if (imported.startsWith("@/")) visit("/src/" + imported.slice(2));
-      if (imported.startsWith(".")) {
-        const parts = (resolved.slice(0, resolved.lastIndexOf("/")) + "/" + imported).split("/");
-        const normalized: string[] = [];
-        for (const part of parts) {
-          if (part === "..") normalized.pop();
-          else if (part !== ".") normalized.push(part);
-        }
-        visit(normalized.join("/"));
-      }
-    }
+    for (const imported of sourceImports(resolved, raw[resolved])) visit(imported);
   }
   visit(`/src/blocks/${module}`);
   if (scope) visit("/src/blocks/reference.css");

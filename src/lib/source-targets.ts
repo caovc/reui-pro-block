@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
 import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
 import { planningModule } from "../blocks/application/planning-entries.ts";
 import { listsModule } from "../blocks/application/lists-entries.ts";
@@ -118,13 +119,8 @@ const commerce: Record<string, string> = {
   comparison: "promotions",
   review: "promotions",
   "shop-hero": "promotions",
-  blog: "marketing",
-  compare: "marketing",
   faq: "marketing-contact-faq",
   contact: "marketing-contact-faq",
-  hero: "heroes",
-  cta: "heroes",
-  "how-it-works": "heroes",
   pricing: "pricing",
 };
 
@@ -313,6 +309,8 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     return paths("application", application[block.category]);
   }
   if (block.group === "ecommerce" || block.group === "marketing") {
+    const marketing = marketingModule(block);
+    if (marketing) return paths("commerce", marketing, "marketing");
     if (block.category === "pricing" && [3, 6, 7].includes(block.index)) {
       const modules: Record<number, string> = {
         3: "pricing-customer-logos",

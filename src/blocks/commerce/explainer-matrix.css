@@ -1,0 +1,67 @@
+.explainer-green,
+.explainer-matrix tbody::before {
+  background-color: #00523f;
+  background-image:
+    radial-gradient(rgb(255 255 255 / 0.09) 0.55px, transparent 0.65px),
+    radial-gradient(ellipse at top left, #13603e, transparent 60%);
+  background-size:
+    3px 3px,
+    auto;
+  color: white;
+}
+
+.explainer-matrix :is(td, th) {
+  padding: 1rem 0;
+  white-space: normal;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.explainer-matrix thead th {
+  color: var(--muted-foreground);
+  padding-top: 0;
+}
+
+.explainer-matrix thead tr {
+  border-bottom: 0;
+}
+
+@container (min-width: 48rem) {
+  .explainer-matrix :is(td, th) {
+    height: 4.125rem;
+    vertical-align: middle;
+  }
+
+  .explainer-matrix thead th {
+    height: auto;
+  }
+
+  .explainer-matrix :is(td, th):last-child {
+    padding-inline-start: 3rem;
+  }
+
+  .explainer-matrix tbody {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .explainer-matrix tbody::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 40%;
+    width: 25%;
+    border-radius: 0.9rem;
+    box-shadow: 0 9px 15px -8px rgb(0 0 0 / 0.2);
+    pointer-events: none;
+  }
+
+  .explainer-matrix tbody tr:first-child > * {
+    padding-top: 1.5rem;
+  }
+
+  .explainer-matrix tbody tr:last-child > * {
+    padding-bottom: 1.5rem;
+  }
+}

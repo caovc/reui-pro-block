@@ -1,0 +1,99 @@
+.callout-mesh {
+  background:
+    radial-gradient(ellipse 41% 94% at 0% 34%, #ff367e 0%, #f9479b 27%, transparent 88%),
+    radial-gradient(ellipse 52% 95% at 2% 99%, #a24cec 0%, #9164ef 40%, transparent 73%),
+    radial-gradient(ellipse 76% 120% at 100% -10%, #fff8ae 0%, #ffe781 51%, transparent 91%),
+    linear-gradient(170deg, #ffc4bd, #aad8ff 50%, #58b6ff);
+}
+
+.callout-plots::after {
+  content: "";
+  position: absolute;
+  inset-block: 36% 12%;
+  left: 12%;
+  width: 2px;
+  background: #9955e0;
+  opacity: 0.4;
+}
+
+.callout-marks {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+}
+
+.callout-marks-track {
+  display: flex;
+  width: max-content;
+}
+
+.callout-marks .rp-brandmarks,
+.callout-marks li {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.callout-marks li {
+  gap: 0.5rem;
+  padding-inline-end: 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+.dark .callout-marks img {
+  filter: invert(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .callout-marks-track {
+    animation: callout-builders 32s linear infinite;
+  }
+
+  .callout-marks:hover .callout-marks-track {
+    animation-play-state: paused;
+  }
+
+  .callout-plots::after {
+    animation: callout-reading 8s ease-in-out alternate infinite;
+  }
+}
+
+@keyframes callout-builders {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes callout-reading {
+  to {
+    left: 54%;
+  }
+}
+
+@media (max-width: 639px) {
+  .callout-console .grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .callout-console .grid-cols-3 > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .callout-console .grid-cols-3 p {
+    margin: 0;
+  }
+
+  .callout-console .grid-cols-3 p:last-child {
+    max-width: 5rem;
+  }
+
+  .callout-console .mb-4:has([data-slot="toggle-group"]) {
+    flex-wrap: wrap;
+  }
+}
