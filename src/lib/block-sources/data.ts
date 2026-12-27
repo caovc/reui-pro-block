@@ -5,6 +5,9 @@ import { shared } from "./shared";
 const sources = import.meta.glob<string>(
   [
     "/src/blocks/data/**/*.{ts,tsx,css}",
+    "/src/blocks/application/{history-files,wizard-invites-model,dash-shared-csv,dash-shared-range-model}.ts",
+    "/src/blocks/application/{dash-shared,metrics-gauge-menu,preferences-keys-confirm}.tsx",
+    "/src/blocks/application/navbar-variants/toolbars/download.ts",
     "/src/blocks/application/empty-variants/team-setup/free/use-copy-to-clipboard.ts",
   ],
   { query: "?raw", import: "default", eager: true },

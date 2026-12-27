@@ -1,0 +1,19 @@
+import type { BlockMeta } from "@/data/types";
+
+const entries = {
+  "solution-inventory-2": "stock-ledger",
+  "solution-inventory-3": "stock-reorder",
+  "solution-inventory-6": "stock-health",
+  "solution-ai-ops-3": "ops-prompts",
+  "solution-ai-ops-8": "ops-spend",
+  "solution-billing-1": "meter-invoices",
+  "solution-billing-7": "meter-usage",
+  "solution-users-1": "members-directory",
+  "solution-users-8": "members-access",
+  "solution-crm-3": "deals-contacts",
+} as const;
+export type SolutionModule = (typeof entries)[keyof typeof entries];
+
+export function solutionModule({ id }: BlockMeta) {
+  return Object.hasOwn(entries, id) ? entries[id as keyof typeof entries] : undefined;
+}

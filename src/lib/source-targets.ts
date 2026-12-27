@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { solutionModule } from "../blocks/data/solution-entries.ts";
 import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
 import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
 import { planningModule } from "../blocks/application/planning-entries.ts";
@@ -130,6 +131,8 @@ function paths(family: string, ...modules: string[]) {
 
 /** Candidate implementation files in the same routing order as the previews. */
 export function blockImplementationCandidates(block: BlockMeta): string[] {
+  const solution = solutionModule(block);
+  if (solution) return paths("data", solution, "solutions");
   if (block.id === "solution-map-1") return paths("data", "solution-map-variants/dispatch-map");
   const variant = Number(block.id.split("-").at(-1));
   if (block.id === "solution-dev-ops-7")

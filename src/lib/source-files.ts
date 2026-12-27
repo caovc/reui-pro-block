@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { solutionModule } from "../blocks/data/solution-entries.ts";
 import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
 import { sourceImports } from "./source-imports.ts";
 import type { PreviewTheme } from "@/components/site/preview-theme";
@@ -45,6 +46,7 @@ type CategoryEntry = { module: string; name?: string; includeForms?: boolean };
 
 function categoryEntry(block: BlockMeta): CategoryEntry | undefined {
   if (block.group === "application") return applicationEntry(block.category);
+  if (solutionModule(block)) return { module: "solutions", name: "SolutionBlock" };
   if (marketingModule(block)) return { module: "marketing" };
 }
 

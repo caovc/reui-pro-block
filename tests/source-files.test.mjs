@@ -665,3 +665,44 @@ test("marketing examples open their own implementation and retain the shared pre
     assert.ok(!files["src/blocks/commerce/heroes.tsx"]);
   }
 });
+
+test("Solution ledgers and directories open their specialized views, including source for their controls", () => {
+  const expected = {
+    "solution-inventory-2": "stock-ledger",
+    "solution-inventory-3": "stock-reorder",
+    "solution-inventory-6": "stock-health",
+    "solution-ai-ops-3": "ops-prompts",
+    "solution-ai-ops-8": "ops-spend",
+    "solution-billing-1": "meter-invoices",
+    "solution-billing-7": "meter-usage",
+    "solution-users-1": "members-directory",
+    "solution-users-8": "members-access",
+    "solution-crm-3": "deals-contacts",
+  };
+  const solutions = catalog
+    .flatMap((group) => group.blocks)
+    .filter((block) => block.group === "solutions");
+  for (const [id, module] of Object.entries(expected)) {
+    const block = solutions.find((item) => item.id === id);
+    assert.ok(block, id);
+    const files = assembleBlockFiles(block, raw);
+    const entry = "src/blocks/data/" + module + ".tsx";
+    assert.equal(Object.keys(files)[0], entry, id);
+    for (const path of [
+      entry,
+      "src/blocks/data/solution-entries.ts",
+      "src/blocks/data/solutions.tsx",
+      "src/blocks/data/grid.tsx",
+      "src/blocks/data/grid-advanced-model-grid.tsx",
+      "src/blocks/application/wizard-invites-model.ts",
+      "src/blocks/application/history-files.ts",
+      "src/blocks/application/dash-shared-csv.ts",
+      "src/blocks/application/dash-shared.tsx",
+      "src/blocks/application/metrics-gauge-menu.tsx",
+      "src/components/reui/data-grid/data-grid.tsx",
+    ]) {
+      assert.ok(files[path], path);
+      assert.equal(files[path], raw["/" + path], path);
+    }
+  }
+});

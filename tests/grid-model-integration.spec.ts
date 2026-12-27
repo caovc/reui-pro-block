@@ -4,6 +4,9 @@ test("solution grid fallback uses the same official models for OR facets, select
   page,
 }) => {
   await page.goto("/#/preview/solutions/billing/solution-billing-1");
+  const manage = page.getByRole("button", { name: "Manage customers", exact: true });
+  await manage.click();
+  await expect(page.getByRole("button", { name: "Back to invoices", exact: true })).toBeVisible();
   await expect(page.locator('[data-slot="data-grid-table"]')).toBeVisible();
   await page.getByRole("button", { name: "Status", exact: true }).first().click();
   await page.getByRole("option", { name: "Paid", exact: true }).click();
@@ -25,4 +28,6 @@ test("solution grid fallback uses the same official models for OR facets, select
   await expect(page.locator("tbody")).toContainText("Native model account");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole("button", { name: "Back to invoices", exact: true }).click();
+  await expect(manage).toBeFocused();
 });
