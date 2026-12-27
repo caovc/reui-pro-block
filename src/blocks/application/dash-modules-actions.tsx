@@ -51,12 +51,13 @@ export type CommandHandler = (command: ModuleCommand) => void;
 
 export function ModuleCommands({ item, run }: { item: ProjectModule; run: CommandHandler }) {
   const menu = useRef<HTMLButtonElement>(null);
-  const moving = useRef(false);
+  const transfer = useRef<"duplicate" | "archive" | null>(null);
   return (
     <div className="flex items-center justify-end gap-1">
       <Button
         variant="ghost"
         size="icon-xs"
+        data-module-open={item.id}
         aria-label={"Open " + item.name}
         onClick={(event) => run({ item, kind: "open", anchor: event.currentTarget })}
       >
@@ -85,17 +86,26 @@ export function ModuleCommands({ item, run }: { item: ProjectModule; run: Comman
         <DropdownMenuContent
           align="end"
           onCloseAutoFocus={(event) => {
-            if (moving.current) event.preventDefault();
-            moving.current = false;
+            const target = transfer.current;
+            if (!target) return;
+            event.preventDefault();
+            transfer.current = null;
+            // Wait for the menu's focus trap to release before inserting a
+            // row. This is also the point where the old trigger would refocus.
+            if (target === "duplicate") run({ item, kind: target, anchor: menu.current });
           }}
         >
-          <DropdownMenuItem onSelect={() => run({ item, kind: "duplicate", anchor: menu.current })}>
+          <DropdownMenuItem
+            onSelect={() => {
+              transfer.current = "duplicate";
+            }}
+          >
             <CopyPlus />
             Duplicate
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
-              moving.current = true;
+              transfer.current = "archive";
               run({ item, kind: "archive", anchor: menu.current });
             }}
           >

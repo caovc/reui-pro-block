@@ -83,10 +83,13 @@ for (const primitive of ["base", "radix"] as const) {
         await expect(button(page, "Save changes")).toBeDisabled();
         await name.fill("Storefront");
         await button(page, "Save changes").click();
+        await expect(dialog(page, "Untitled module 18")).toBeHidden();
+        await expect(button(page, "Open Storefront")).toBeFocused();
         await button(page, "More actions for Storefront").click();
         await page.getByRole("menuitem", { name: "Duplicate" }).click();
         const copy = button(page, "Open Storefront copy 19");
         await expect(copy).toBeVisible();
+        await expect(copy).toBeFocused();
         const menu = button(page, "More actions for Storefront copy 19");
         await menu.click();
         await page.getByRole("menuitem", { name: "Archive" }).click();

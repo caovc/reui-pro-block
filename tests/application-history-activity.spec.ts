@@ -226,8 +226,11 @@ for (const primitive of ["base", "radix"] as const) {
         await button(page, "Download receipt.txt").click();
         expect((await saved).suggestedFilename()).toBe("receipt.txt");
         await button(page, "View Hold").click();
-        await expect(dialog(page, "View Hold · MCH-8824")).toContainText("Monday at 09:00 UTC");
+        const hold = dialog(page, "View Hold · MCH-8824");
+        await expect(hold).toContainText("Monday at 09:00 UTC");
+        await expect(hold.getByRole("button", { name: "Done", exact: true })).toBeFocused();
         await page.keyboard.press("Escape");
+        await expect(hold).toBeHidden();
         await expect(button(page, "View Hold")).toBeFocused();
         await expect(dialog(page, "Finance Activity")).toBeVisible();
         await checkScrollArea(page);

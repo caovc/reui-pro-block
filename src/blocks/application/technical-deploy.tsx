@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -56,6 +56,7 @@ import type { BlockMeta } from "@/data/types";
 import { strataOwner } from "@/templates/workflow/strata-domain";
 import { strataReleaseDuration } from "@/templates/workflow/strata-releases-model";
 import { ReuiTrend } from "../data/trend-foundation";
+import { useNestedDialogEscape } from "./nested-dialog-escape";
 import { CopyValue, InspectorCode, RecordNavigator } from "./technical-inspector";
 import {
   applyDeploy,
@@ -401,29 +402,7 @@ export default function DeployPanel({ block }: { block: BlockMeta }) {
   const [label, variant] = phases[phase];
   const ticking = history.some((row) => row.phase === "running");
   const promote = decision === "promote";
-  const confirmationId = useId();
-
-  // Focus can reach Cancel before the portalled alert replaces the sheet's
-  // Escape listener. Only consume Escape originating in this confirmation.
-  useLayoutEffect(() => {
-    if (!decision) return;
-    const owner = trigger.current?.ownerDocument.defaultView;
-    function cancel(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (
-        target.closest("[data-deploy-confirmation]")?.getAttribute("data-deploy-confirmation") !==
-        confirmationId
-      )
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      setDecision(null);
-    }
-    owner?.addEventListener("keydown", cancel, true);
-    return () => owner?.removeEventListener("keydown", cancel, true);
-  }, [confirmationId, decision]);
+  const confirmationId = useNestedDialogEscape(!!decision, () => setDecision(null));
 
   useEffect(() => {
     if (!ticking) return;
@@ -571,7 +550,7 @@ export default function DeployPanel({ block }: { block: BlockMeta }) {
         }}
       >
         <AlertDialogContent
-          data-deploy-confirmation={confirmationId}
+          data-nested-dialog={confirmationId}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             const target = trigger.current;

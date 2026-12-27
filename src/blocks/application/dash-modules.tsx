@@ -7,7 +7,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ChevronRight, Flag, Package, Undo2 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { dataGridFeatures } from "@/components/reui/data-grid/data-grid";
 import { DataGridColumnFilter } from "@/components/reui/data-grid/data-grid-column-filter";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,9 @@ export default function ModulesDashboard({ block }: { block: BlockMeta }) {
   const [sort, setSort] = useState<SortingState>([{ id: "name", desc: false }]);
   const [page, setPage] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [view, setView] = useState<ModuleCommand | null>(null);
+  const grid = useRef<HTMLElement>(null);
+  const firstId = rows[0]?.id;
+  const previousFirst = useRef(firstId);
   const top = useRef<HTMLHeadingElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
@@ -46,6 +49,14 @@ export default function ModulesDashboard({ block }: { block: BlockMeta }) {
     () => rows.filter((item) => !archived.includes(item.id)),
     [rows, archived],
   );
+
+  // New and duplicated modules are inserted first. Return keyboard users to
+  // the new row without letting the old menu refocus its trigger on exit.
+  useLayoutEffect(() => {
+    if (previousFirst.current === firstId) return;
+    previousFirst.current = firstId;
+    grid.current?.querySelector<HTMLButtonElement>(`[data-module-open="${firstId}"]`)?.focus();
+  }, [firstId]);
 
   const first = useCallback(() => setPage((previous) => ({ ...previous, pageIndex: 0 })), []);
   const reset = useCallback(() => {
@@ -142,7 +153,7 @@ export default function ModulesDashboard({ block }: { block: BlockMeta }) {
             table={table}
             className="min-w-[62rem] [&_td]:h-16 [&_td]:px-2.5 [&_th]:px-2.5"
           >
-            <section className="min-w-0">
+            <section ref={grid} className="min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                 <h2
                   className="flex scroll-mt-16 items-center gap-2 rounded-sm font-medium focus-visible:ring-2 focus-visible:ring-ring"

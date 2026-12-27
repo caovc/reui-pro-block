@@ -29,6 +29,7 @@ import {
 } from "./history-finance-model";
 import { Participants } from "./history-shared";
 import { ActivityRow } from "./history-updates";
+import { useNestedDialogEscape } from "./nested-dialog-escape";
 import { downloadContent } from "./navbar-variants/toolbars/download";
 
 type FeedProps = {
@@ -112,6 +113,7 @@ function EvidencePicker({ attach }: { attach: (file: File) => void }) {
 
 function RecordAction({ item, state, command, onChange }: RecordProps) {
   const [open, setOpen] = useState(false);
+  const dialogId = useNestedDialogEscape(open, () => setOpen(false));
   const [assignee, setAssignee] = useState("");
   const status = financeStatus(item, state);
   function save(change: FinanceState) {
@@ -146,7 +148,7 @@ function RecordAction({ item, state, command, onChange }: RecordProps) {
           </button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent data-nested-dialog={dialogId} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="pe-5">
           <DialogTitle>
             {label ?? item.topic} · {item.id}

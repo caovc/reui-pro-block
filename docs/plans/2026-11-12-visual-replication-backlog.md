@@ -6,6 +6,14 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Duplicate action focus handoff
+
+The first stricter check passed 12 of 14 scenarios. At 390 and 1440 px the Radix menu still held keyboard focus when the duplicate appeared. Create the row in the close autofocus callback so the menu releases its focus trap first. Keep the focus check on the copy and the original archive, cancel and undo interactions.
+
+## Module insertion and finance records
+
+Run `51979091606` reported five browser failures, including a detached Archive item after duplicating a module and missing focus on View Hold. Local event capture showed the old Base UI menu restoring focus after the copy was visible. Prevent that delayed return and focus the first inserted module by its ID. Finance activity now shares the deployed confirmation's early Escape handler, limited to its own dialog. Check the record's Done button, dismissal, the original trigger, and the still open timeline. The notification, deployment and Golf fixes shipped in `1cefad4` passed 45 local browser cases.
+
 ## Golf event edit and keyboard navigation
 
 When a long name is saved, verify focus first returns to the renamed edit button. Move to the field link, open the event by keyboard, then return to Upcoming with browser Back.
