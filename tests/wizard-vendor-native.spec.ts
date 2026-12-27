@@ -90,7 +90,9 @@ for (const primitive of ["base", "radix"] as const) {
       const { form, tab, button, input } = await open(page, primitive, 320);
       await button("Remove owner 2").click();
       await button("Remove owner 1").click();
+      await expect(button("Add owner")).toBeFocused();
       await tab("Compliance").press("End");
+      await expect(tab("Submit")).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(tab("Submit")).toHaveAttribute("aria-selected", "true");
       await fits(form);

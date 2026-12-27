@@ -95,8 +95,11 @@ for (const primitive of ["base", "radix"] as const) {
       const { form, tab, button, input } = await open(page, primitive, 320);
       for (const name of ["rea", "nico", "kami"])
         await button("Remove " + name + "@bricklane.example").click();
+      await expect(button("Add member")).toBeFocused();
       await tab("Members").press("End");
+      await expect(tab("Review")).toBeFocused();
       await page.keyboard.press("Enter");
+      await expect(tab("Review")).toHaveAttribute("aria-selected", "true");
       await expect(form.getByText("Needs review")).toBeVisible();
       await fits(form);
       await button("Send invites").click();

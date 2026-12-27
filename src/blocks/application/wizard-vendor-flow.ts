@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 type Issue = { step: number; field: string; message: string };
 
@@ -24,12 +24,20 @@ export function useLocalWizard<T extends object>(
     return () => window.clearTimeout(timer);
   }, [delay, status]);
 
+  // Field requests follow a row edit or validation. Apply each one as
+  // React commits the new controls, before a later keystroke can move focus.
+  const pendingField = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const key = pendingField.current;
+    if (key === null) return;
+    pendingField.current = null;
+    const target = document.getElementById(id + "-" + key);
+    target?.focus();
+    target?.scrollIntoView({ block: "nearest" });
+  });
+
   function focusField(field: string) {
-    requestAnimationFrame(() => {
-      const target = document.getElementById(id + "-" + field);
-      target?.focus();
-      target?.scrollIntoView({ block: "nearest" });
-    });
+    pendingField.current = field;
   }
 
   function field(key: string) {
