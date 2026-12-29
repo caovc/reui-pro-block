@@ -45,6 +45,8 @@ for (const primitive of ["base", "radix"] as const) {
         await page.keyboard.press("Escape");
         await expect(trigger("Slack")).toBeFocused();
         await trigger("Zoom").click();
+        await expect(page.getByRole("menu")).toHaveAccessibleName("Open actions for Zoom");
+        await expect(menu("Sync now")).toHaveCount(1);
         await menu("Sync now").click();
         await expect(view.getByRole("status")).toHaveText("Zoom sample sync 1 complete");
         await trigger("Zoom").click();

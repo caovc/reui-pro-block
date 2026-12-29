@@ -27,7 +27,7 @@ function RenderElement({
 export function stateRender<State>(
   tag: keyof React.JSX.IntrinsicElements,
   element: React.ReactElement | undefined,
-  attributes: (state: State) => Record<string, string | undefined>,
+  attributes: (state: State) => Record<string, string | boolean | undefined>,
 ) {
   return (props: React.HTMLAttributes<HTMLElement>, state: State) => (
     <RenderElement tag={tag} element={element} props={{ ...props, ...attributes(state) }} />

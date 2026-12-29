@@ -42,6 +42,7 @@ export function MetricMenu({
   triggerVariant?: "ghost" | "outline";
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const dialog = useRef(false);
   return (
     <DropdownMenu
@@ -62,10 +63,21 @@ export function MetricMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
+        ref={content}
         align="end"
         className={cn("reui-reference max-w-[calc(100vw-2rem)]", contentClassName)}
         onCloseAutoFocus={(event) => {
-          if (dialog.current) event.preventDefault();
+          // Keep a subsequent button or popup focused when this menu finishes closing.
+          const active = trigger.current?.ownerDocument.activeElement;
+          if (
+            dialog.current ||
+            (active &&
+              active !== active.ownerDocument.body &&
+              active !== trigger.current &&
+              !content.current?.contains(active))
+          ) {
+            event.preventDefault();
+          }
         }}
       >
         <DropdownMenuGroup>

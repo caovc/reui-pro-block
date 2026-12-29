@@ -25,6 +25,7 @@ for (const primitive of ["base", "radix"] as const) {
         await page.getByRole("menuitem", { name: "Copy ID" }).click();
         await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(usage);
         await button("View settings").click();
+        await expect(page.getByRole("menu")).toHaveAccessibleName("View settings");
         await page.getByRole("menuitemcheckbox", { name: "Output", exact: true }).click();
         await page.keyboard.press("Escape");
         await expect(page.getByRole("columnheader", { name: "Output" })).toHaveCount(0);

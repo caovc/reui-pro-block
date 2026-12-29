@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Inventory media and consecutive menu actions
+
+The general data entry imported the stock ledger transitively. That put its product sheet into four unrelated source ZIP checks. Registered business views now load separately. The source graph checks both absence in the data examples and presence of the licensed media and attribution in the ledger. Outgoing Base UI menus become inert during their exit animation. The shared row action menu respects focus already handed to another control or dialog. The earlier failed runs and the original archive allowlists are retained.
+
 ## Seven product filter sidebars
 
 Compared all seven public and local initial states at 1440 and 390 pixels. The dedicated card, sheet, tray and accordion views use ReUI Frame and Rating, shared fields and separately labelled price thumbs. The small local assortment drives the option counts, stock chip and applied product list. These counts differ from the public catalog. Filter choices, reset and apply are local to each preview. Inventory regression evidence is retained for the initial 12 failures in the preceding batch and the passing 36-case rerun after correcting variant matching, narrow controls and keyboard focus.

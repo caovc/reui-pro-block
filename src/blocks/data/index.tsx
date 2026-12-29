@@ -29,8 +29,6 @@ import DigitalTwinBlock from "./digital-twin";
 import { AgentOpsBlock, AnalyticsBlock, DashboardBlock, OpsBlock } from "./operations";
 import QueueBlock from "./queues";
 import GridBlock from "./grid";
-import { solutionModule } from "./solution-entries";
-import { SolutionBlock } from "./solutions";
 import ChartBlock from "./charts";
 import BarChartBlock from "./bar-charts";
 import SparklineChartBlock from "./sparkline-charts";
@@ -54,8 +52,6 @@ import {
   WizardBlock,
 } from "./workflows";
 export default function DataBlock({ block }: BlockProps) {
-  const entry = solutionModule(block);
-  if (entry) return <SolutionBlock entry={entry} block={block} />;
   if (block.id === "solution-map-1") return <DispatchMap />;
   if (block.id === "solution-dev-ops-7") return <DeployBoard block={block} />;
   if (block.id === "data-grid-advanced-18") return <SupplierQualityBoard />;

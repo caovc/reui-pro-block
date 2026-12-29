@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { bundleAssetFilter } from "../src/lib/bundle-assets.ts";
 import { assembleBlockFiles } from "../src/lib/source-files.ts";
 
 const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
@@ -739,5 +740,27 @@ test("all seven filter sidebars select their own view and retain the shared cont
       assert.ok(files[path], block.id + " " + path);
       assert.equal(files[path], raw["/" + path], path);
     }
+  }
+});
+
+test("data downloads retain inventory media only in the solution graph", () => {
+  const byId = new Map(catalog.flatMap(({ blocks }) => blocks.map((block) => [block.id, block])));
+  const image = "/src/blocks/data/assets/stock-audio/products.webp";
+  for (const id of [
+    "agent-activity-2",
+    "agent-activity-3",
+    "data-grid-advanced-15",
+    "data-grid-advanced-16",
+    "solution-inventory-2",
+  ]) {
+    const block = byId.get(id);
+    assert.ok(block, id);
+    const files = assembleBlockFiles(block, raw);
+    const include = bundleAssetFilter(block.group, files);
+    const inventory = id === "solution-inventory-2";
+    assert.equal(include(image), inventory, id);
+    assert.equal(include("/src/blocks/data/assets/stock-audio/ATTRIBUTION.md"), inventory, id);
+    assert.equal(Object.hasOwn(files, "src/blocks/data/stock-cells.tsx"), inventory, id);
+    assert.equal(Object.hasOwn(files, "src/blocks/data/index.tsx"), !inventory, id);
   }
 });

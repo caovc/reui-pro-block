@@ -123,7 +123,11 @@ export function MenuContent({
                 className,
               )}
               {...props}
-              render={stateRender<Menu.Popup.State>("div", element, openState)}
+              render={stateRender<Menu.Popup.State>("div", element, (state) => ({
+                ...openState(state),
+                // An exiting popup can overlap the next menu for the duration of its animation.
+                inert: !state.open,
+              }))}
               style={reducedMotion ? mergeMotionStyle(popupStyle) : popupStyle}
               finalFocus={finalFocus ?? focusHandler("close", onCloseAutoFocus)}
               {...(onOpenAutoFocus ? { initialFocus: focusHandler("open", onOpenAutoFocus) } : {})}
