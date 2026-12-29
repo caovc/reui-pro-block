@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, SlidersHorizontal, X, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 import type { BlockProps } from "@/data/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,15 +13,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Slider } from "@/components/ui/slider";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
@@ -735,189 +732,6 @@ export function CategoryBrowser({ block }: BlockProps) {
             </div>
           </article>
         ))}
-      </div>
-    </div>
-  );
-}
-
-export function FilterSidebar({ block }: BlockProps) {
-  const [cats, setCats] = useState<string[]>([]),
-    [price, setPrice] = useState([250]),
-    [inStock, setInStock] = useState(false),
-    [applied, setApplied] = useState(false);
-  const i = block.index;
-  const toggle = (v: string) =>
-    setCats(cats.includes(v) ? cats.filter((c) => c !== v) : [...cats, v]);
-  const panel = (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">
-          Filters {cats.length > 0 && <Badge variant="secondary">{cats.length}</Badge>}
-        </h3>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setCats([]);
-            setPrice([250]);
-            setInStock(false);
-            setApplied(false);
-          }}
-        >
-          Reset
-        </Button>
-      </div>
-      {cats.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {cats.map((x) => (
-            <Button key={x} variant="secondary" size="sm" onClick={() => toggle(x)}>
-              {x}
-              <X data-icon="inline-end" />
-            </Button>
-          ))}
-        </div>
-      )}
-      <Accordion
-        type="multiple"
-        defaultValue={
-          i >= 5 ? ["category", "price"] : ["category", "brand", "price", "size", "stock"]
-        }
-      >
-        <AccordionItem value="category">
-          <AccordionTrigger>Category</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-3">
-              {["Clothing", "Accessories", "Footwear", "Home", "Electronics"].map((t) => (
-                <label className="flex items-center gap-2 text-sm" key={t}>
-                  <Checkbox checked={cats.includes(t)} onCheckedChange={() => toggle(t)} />
-                  {t}
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {products.filter((p) => p.category === t).length}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="brand">
-          <AccordionTrigger>Brand</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-3">
-              {["Forma", "Studio 01", "Everyday Co."].map((t) => (
-                <label className="flex items-center gap-2 text-sm" key={t}>
-                  <Checkbox checked={cats.includes(t)} onCheckedChange={() => toggle(t)} />
-                  {t}
-                </label>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="price">
-          <AccordionTrigger>Price range</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-4 px-1">
-              <Slider
-                value={price}
-                onValueChange={setPrice}
-                min={25}
-                max={350}
-                step={5}
-                aria-label="Maximum price"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>$0</span>
-                <span>Up to ${price[0]}</span>
-              </div>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="size">
-          <AccordionTrigger>Color & size</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-4">
-              <Swatches />
-              <ToggleGroup type="multiple" variant="outline" size="sm">
-                {["XS", "S", "M", "L", "XL"].map((s) => (
-                  <ToggleGroupItem value={s} key={s}>
-                    {s}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        {i >= 2 && (
-          <AccordionItem value="stock">
-            <AccordionTrigger>Availability</AccordionTrigger>
-            <AccordionContent>
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox checked={inStock} onCheckedChange={(v) => setInStock(v === true)} />
-                In stock only
-              </label>
-            </AccordionContent>
-          </AccordionItem>
-        )}
-      </Accordion>
-      <Button onClick={() => setApplied(true)}>
-        {applied
-          ? "Filters applied"
-          : `Show ${products.filter((p) => p.price <= price[0] && (!cats.some((c) => products.some((x) => x.category === c)) || cats.includes(p.category))).length} products`}
-      </Button>
-    </div>
-  );
-  const filtered = products.filter(
-    (p, j) =>
-      p.price <= price[0] &&
-      (!cats.some((c) => products.some((x) => x.category === c)) || cats.includes(p.category)) &&
-      (!cats.some((c) => ["Forma", "Studio 01", "Everyday Co."].includes(c)) ||
-        cats.includes(["Forma", "Studio 01", "Everyday Co."][j % 3])) &&
-      (!inStock || j % 3 !== 2),
-  );
-  return (
-    <div className="mx-auto max-w-6xl p-6 sm:p-9">
-      <SectionHeading
-        title="The collection"
-        description={`${filtered.length} considered essentials, just for you.`}
-        action={
-          i === 4 ? (
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline">
-                  <SlidersHorizontal data-icon="inline-start" />
-                  Filters {cats.length || ""}
-                </Button>
-              </SheetTrigger>
-              <SheetContent>
-                <SheetHeader>
-                  <SheetTitle>Filter products</SheetTitle>
-                </SheetHeader>
-                <div className="overflow-auto p-5">{panel}</div>
-              </SheetContent>
-            </Sheet>
-          ) : undefined
-        }
-      />
-      <div className={cn("grid gap-7", i !== 4 && "md:grid-cols-[240px_1fr]")}>
-        {i !== 4 && (
-          <aside
-            className={cn(
-              "self-start rounded-xl border p-5",
-              [1, 3, 6].includes(i) && "bg-muted/30",
-            )}
-          >
-            {panel}
-          </aside>
-        )}
-        <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
-          {filtered.map((p, j) => (
-            <ProductTile key={p.name} product={p} index={j} style="plain" />
-          ))}
-          {filtered.length === 0 && (
-            <p className="col-span-full py-16 text-center text-sm text-muted-foreground">
-              No products match these filters. Try a higher price range.
-            </p>
-          )}
-        </div>
       </div>
     </div>
   );

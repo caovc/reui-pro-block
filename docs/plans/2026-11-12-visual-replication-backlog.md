@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Seven product filter sidebars
+
+Compared all seven public and local initial states at 1440 and 390 pixels. The dedicated card, sheet, tray and accordion views use ReUI Frame and Rating, shared fields and separately labelled price thumbs. The small local assortment drives the option counts, stock chip and applied product list. These counts differ from the public catalog. Filter choices, reset and apply are local to each preview. Inventory regression evidence is retained for the initial 12 failures in the preceding batch and the passing 36-case rerun after correcting variant matching, narrow controls and keyboard focus.
+
 ## Inventory, usage, members and contact records
 
 Ten solution previews now open their own implementation files. Stock pages share a local purchase order model and use the free ReUI grid, frame and icon tiles. The photos come from an original local contact sheet. Each health record has its own four-digit SKU suffix so entering a full code in the planner selects one product. Partial searches still match related variants. Tests check individual crop positions and the placement of Export in the reorder header. The remaining views cover prompt inspection, AI spend, invoices, metering, member access and customer activity. Changes stay in the local fixture. Compare each route on both foundations, including the phone layouts and the keyboard return path from sheets. Downloaded projects are checked separately.

@@ -706,3 +706,38 @@ test("Solution ledgers and directories open their specialized views, including s
     }
   }
 });
+
+test("all seven filter sidebars select their own view and retain the shared controls", () => {
+  const modules = {
+    "filter-sidebar-1": "facet-card",
+    "filter-sidebar-2": "facet-tray",
+    "filter-sidebar-3": "facet-card",
+    "filter-sidebar-4": "facet-tray",
+    "filter-sidebar-5": "facet-sheet",
+    "filter-sidebar-6": "facet-card",
+    "filter-sidebar-7": "facet-tray",
+  };
+  const blocks = catalog
+    .flatMap((category) => category.blocks)
+    .filter((block) => block.category === "filter-sidebar");
+  assert.deepEqual(blocks.map((block) => block.id).sort(), Object.keys(modules));
+  for (const block of blocks) {
+    const files = assembleBlockFiles(block, raw);
+    const view = "src/blocks/commerce/" + modules[block.id] + ".tsx";
+    assert.equal(Object.keys(files)[0], view, block.id);
+    for (const path of [
+      view,
+      "src/blocks/commerce/facets.tsx",
+      "src/blocks/commerce/facets-entries.ts",
+      "src/blocks/commerce/facet-model.ts",
+      "src/blocks/commerce/facet-state.ts",
+      "src/blocks/commerce/facet-results.tsx",
+      "src/blocks/commerce/facet-fields.tsx",
+      "src/blocks/commerce/facet-layout.tsx",
+      "src/components/ui/slider.tsx",
+    ]) {
+      assert.ok(files[path], block.id + " " + path);
+      assert.equal(files[path], raw["/" + path], path);
+    }
+  }
+});

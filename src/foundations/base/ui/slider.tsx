@@ -2,6 +2,7 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { cn } from "@/lib/utils";
 
 type SliderProps = Omit<SliderPrimitive.Root.Props, "onValueChange" | "onValueCommitted"> & {
+  thumbLabels?: readonly string[];
   onValueChange?: (value: number[]) => void;
   onValueCommit?: (value: number[]) => void;
 };
@@ -12,6 +13,7 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  thumbLabels,
   onValueChange,
   onValueCommit,
   ...props
@@ -53,8 +55,8 @@ function Slider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            aria-label={props["aria-label"]}
-            aria-labelledby={props["aria-labelledby"]}
+            aria-label={thumbLabels?.[index] ?? props["aria-label"]}
+            aria-labelledby={thumbLabels?.[index] == null ? props["aria-labelledby"] : undefined}
             aria-valuetext={props["aria-valuetext"]}
             className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           />

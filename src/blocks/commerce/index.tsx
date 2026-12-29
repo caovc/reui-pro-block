@@ -1,7 +1,8 @@
 import { ComparisonFollowups } from "./comparison-variants/followups";
 import { ComparisonVariants } from "./comparison-variants";
 import type { BlockProps } from "@/data/types";
-import { CategoryBrowser, FilterSidebar } from "./catalog";
+import { CategoryBrowser } from "./catalog";
+import FilterSidebar from "./facets";
 import { CategoryCardVariants } from "./category-card-variants";
 import { CategoryDirectoryVariants } from "./category-card-variants/directory-pages";
 import { WishlistShopping } from "./wishlist-shopping";

@@ -109,6 +109,7 @@ test("per-family block sources preserve every reachable file on both foundations
     }
   }
   const categoryEntries = [
+    ["filter-sidebar-1", "commerce", "facets", "CommerceBlock"],
     ["solution-crm-3", "data", "solutions", "{ SolutionBlock as DataBlock }"],
     ["blog-1", "commerce", "marketing", "CommerceBlock"],
   ];

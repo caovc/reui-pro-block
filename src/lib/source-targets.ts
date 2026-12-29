@@ -1,3 +1,4 @@
+import { facetModule } from "../blocks/commerce/facets-entries.ts";
 import type { BlockMeta } from "@/data/types";
 import { solutionModule } from "../blocks/data/solution-entries.ts";
 import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
@@ -110,7 +111,6 @@ const cardModules = [
 
 const commerce: Record<string, string> = {
   "category-card": "catalog",
-  "filter-sidebar": "catalog",
   "product-card": "product-cards",
   "product-detail": "product-details",
   "product-grid": "product-grids",
@@ -312,6 +312,10 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
     return paths("application", application[block.category]);
   }
   if (block.group === "ecommerce" || block.group === "marketing") {
+    if (block.category === "filter-sidebar") {
+      const facet = facetModule(block);
+      return facet ? paths("commerce", facet) : [];
+    }
     const marketing = marketingModule(block);
     if (marketing) return paths("commerce", marketing, "marketing");
     if (block.category === "pricing" && [3, 6, 7].includes(block.index)) {
