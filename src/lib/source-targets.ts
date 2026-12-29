@@ -1,5 +1,6 @@
 import { facetModule } from "../blocks/commerce/facets-entries.ts";
 import type { BlockMeta } from "@/data/types";
+import { assistantModule } from "../blocks/data/assistants-entries.ts";
 import { solutionModule } from "../blocks/data/solution-entries.ts";
 import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
 import { formFlowModule } from "../blocks/application/form-flow-entries.ts";
@@ -695,7 +696,8 @@ export function blockImplementationCandidates(block: BlockMeta): string[] {
       ];
       return paths("data", modules[variant - 1], "ai-usage-variants");
     }
-    return paths("data", block.id === "ai-chat-9" ? "branching-chat" : "ai");
+    const chat = assistantModule(block);
+    return chat ? paths("data", chat, "assistants") : [];
   }
   if (block.category === "digital-twin") return paths("data", "digital-twin");
   if (

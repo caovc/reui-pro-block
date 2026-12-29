@@ -40,7 +40,7 @@ import PieChartBlock from "./pie-charts";
 import RadialChartBlock from "./radial-charts";
 import SlopeChartBlock from "./slope-charts";
 import SankeyChartBlock from "./sankey-charts";
-import { ChatBlock } from "./ai";
+import { ChatBlock } from "./assistants";
 import AgentActivityVariants from "./agent-activity-variants";
 import AiUsageVariants from "./ai-usage-variants";
 import {

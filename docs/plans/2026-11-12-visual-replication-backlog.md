@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Five local assistant workspaces
+
+Voice, structured replies, receipt review, document Q&A and a popup use the shared ReUI message, attachment, code and sidebar components. The demo keeps transcripts, approvals and voice state local. The first phone checks caught clipped approval controls and a long header that pushed history off screen. The dialog now restores its opener and exposes one undo action. The preceding eight business views and the shared stock ledger passed all 84 native checks across both foundations.
+
 ## Sales, inventory, travel and operations summaries
 
 Eight dedicated views share ReUI calendar, progress, filtering and grid controls. Both inventory overviews use original product photos with local image attribution. A phone failure trace showed the deposit notification blocking the fulfillment button. The order sheet now announces local payment and fulfillment feedback above its controls. Evaluation coverage checks that applying a date window returns focus before the next keyboard action. The previous media and menu corrections passed all 34 targeted browser checks, including four real ZIP allowlists.

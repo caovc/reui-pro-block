@@ -1,4 +1,5 @@
 import type { BlockMeta } from "@/data/types";
+import { assistantModule } from "../blocks/data/assistants-entries.ts";
 import { facetModule } from "../blocks/commerce/facets-entries.ts";
 import { solutionModule } from "../blocks/data/solution-entries.ts";
 import { marketingModule } from "../blocks/commerce/marketing-entries.ts";
@@ -47,6 +48,7 @@ type CategoryEntry = { module: string; name?: string; includeForms?: boolean };
 
 function categoryEntry(block: BlockMeta): CategoryEntry | undefined {
   if (block.group === "application") return applicationEntry(block.category);
+  if (assistantModule(block)) return { module: "assistants", name: "ChatBlock" };
   if (facetModule(block)) return { module: "facets" };
   if (solutionModule(block)) return { module: "solutions", name: "SolutionBlock" };
   if (marketingModule(block)) return { module: "marketing" };

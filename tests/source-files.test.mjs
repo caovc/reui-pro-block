@@ -778,3 +778,37 @@ test("data downloads retain inventory media only in the solution graph", () => {
     assert.equal(Object.hasOwn(files, "src/blocks/data/index.tsx"), !inventory, id);
   }
 });
+
+test("Assistant previews default to the mounted page and include their local dependencies", () => {
+  const expected = {
+    "ai-chat-8": "voice-assistant",
+    "ai-chat-9": "branching-chat",
+    "ai-chat-10": "assistant-structured",
+    "ai-chat-11": "assistant-receipts",
+    "ai-chat-12": "assistant-docs",
+    "ai-chat-13": "assistant-popup",
+  };
+  const catalogBlocks = catalog.flatMap((group) => group.blocks);
+  for (const [id, module] of Object.entries(expected)) {
+    const block = catalogBlocks.find((block) => block.id === id);
+    const files = assembleBlockFiles(block, raw);
+    const base = "src/blocks/data/";
+    assert.equal(Object.keys(files)[0], base + module + ".tsx", id);
+    const shared = ["assistants.tsx", "assistants-entries.ts"];
+    if (["ai-chat-10", "ai-chat-11", "ai-chat-12"].includes(id)) {
+      shared.push(
+        "assistant-model.ts",
+        "assistant-controller.ts",
+        "assistant-composer.tsx",
+        "assistant-messages.tsx",
+        "ai-chat-session.ts",
+      );
+    }
+    if (raw["/" + base + module + "-model.ts"]) shared.push(module + "-model.ts");
+    for (const f of shared) {
+      assert.ok(files[base + f], id + " " + f);
+      assert.equal(files[base + f], raw["/" + base + f]);
+    }
+    assert.ok(!files[base + "ai.tsx"]);
+  }
+});

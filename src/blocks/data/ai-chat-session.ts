@@ -240,11 +240,16 @@ export function updateChatTurn(
     })),
   };
 }
-export function sendChatMessage(state: ChatState, input: string, meta: ChatMeta): ChatState {
+export function sendChatMessage(
+  state: ChatState,
+  input: string,
+  meta: ChatMeta,
+  compose = draftChatReply,
+): ChatState {
   const prompt = input.trim();
   if (!prompt || pendingChatTurn(state)) return state;
   const id = state.activeId === "new" ? `thread-${state.nextId}` : state.activeId;
-  const reply = draftChatReply(prompt, meta);
+  const reply = compose(prompt, meta);
   const turns: ChatTurn[] = [
     {
       ...settledTurn(`question-${state.nextId}`, "user", prompt, [...meta.contextIds]),
@@ -290,14 +295,18 @@ export function stopChatReply(state: ChatState): ChatState {
     ? updateChatTurn(state, pending.turn.id, (turn) => ({ ...turn, status: "stopped" }))
     : state;
 }
-export function regenerateChatReply(state: ChatState, turnId: string): ChatState {
+export function regenerateChatReply(
+  state: ChatState,
+  turnId: string,
+  compose = draftChatReply,
+): ChatState {
   if (pendingChatTurn(state)) return state;
   const thread = state.threads.find((entry) => entry.turns.some((turn) => turn.id === turnId));
   const index = thread?.turns.findIndex((turn) => turn.id === turnId) ?? -1;
   const turn = thread?.turns[index];
   const question = thread?.turns.slice(0, index).findLast((entry) => entry.role === "user");
   if (!turn || turn.role !== "assistant" || !question) return state;
-  const reply = draftChatReply(question.body, turn.meta, turn.version + 1);
+  const reply = compose(question.body, turn.meta, turn.version + 1);
   return updateChatTurn(state, turnId, (entry) => ({
     ...entry,
     body: reply.body,
@@ -308,8 +317,13 @@ export function regenerateChatReply(state: ChatState, turnId: string): ChatState
     vote: null,
   }));
 }
-export function useChatSession(defaultThread = "new") {
-  const [state, setState] = useState(() => createChatState(defaultThread));
+export function useChatSession(
+  defaultThread = "new",
+  options?: { initialState?: () => ChatState; compose?: typeof draftChatReply },
+) {
+  const [state, setState] = useState(
+    () => options?.initialState?.() ?? createChatState(defaultThread),
+  );
   const pending = pendingChatTurn(state);
   const pendingId = pending?.turn.id;
   const revealed = pending?.turn.revealed;
@@ -340,11 +354,12 @@ export function useChatSession(defaultThread = "new") {
     pending,
     thread: state.threads.find((entry) => entry.id === state.activeId),
     send: (text: string, meta: ChatMeta) =>
-      setState((current) => sendChatMessage(current, text, meta)),
+      setState((current) => sendChatMessage(current, text, meta, options?.compose)),
     stop: () => setState(stopChatReply),
     selectThread: (id: string) =>
       setState((current) => ({ ...stopChatReply(current), activeId: id })),
-    regenerate: (id: string) => setState((current) => regenerateChatReply(current, id)),
+    regenerate: (id: string) =>
+      setState((current) => regenerateChatReply(current, id, options?.compose)),
     vote: (id: string, vote: "up" | "down") =>
       setState((current) =>
         updateChatTurn(current, id, (turn) => ({

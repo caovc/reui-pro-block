@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { CHAT_MODELS, type ChatEffort, type ChatMeta } from "./ai-chat-session";
 
-export function useChatDraft() {
+export function useChatDraft(defaultModel = CHAT_MODELS[0], initialContext: string[] = []) {
   const [value, setValue] = useState("");
-  const [model, setModel] = useState(CHAT_MODELS[0]);
+  const [model, setModel] = useState(defaultModel);
   const [effort, setEffort] = useState<ChatEffort>("Instant");
-  const [contextIds, setContextIds] = useState<string[]>([]);
+  const [contextIds, setContextIds] = useState<string[]>(initialContext);
   const [webSearch, setWebSearch] = useState(false);
   const [thinking, setThinking] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
