@@ -24,6 +24,12 @@ import DispatchdeskLabel from "./dispatchdesk-label";
 import DispatchdeskOrder from "./dispatchdesk-order";
 import DispatchdeskRooms from "./dispatchdesk-rooms";
 import LedgerdraftInvoice from "./ledgerdraft-invoice";
+import PipelineRisk from "./pipeline-risk";
+import PipelineSheet from "./pipeline-sheet";
+import PipelineImport from "./pipeline-import";
+import PipelineWorkspace from "./pipeline-workspace";
+import PipelineForecast from "./pipeline-forecast";
+import PipelineDesk from "./pipeline-desk";
 
 const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "stock-ledger": StockLedger,
@@ -49,6 +55,12 @@ const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "dispatchdesk-order": DispatchdeskOrder,
   "dispatchdesk-rooms": DispatchdeskRooms,
   "ledgerdraft-invoice": LedgerdraftInvoice,
+  "pipeline-risk": PipelineRisk,
+  "pipeline-sheet": PipelineSheet,
+  "pipeline-import": PipelineImport,
+  "pipeline-workspace": PipelineWorkspace,
+  "pipeline-forecast": PipelineForecast,
+  "pipeline-desk": PipelineDesk,
 };
 
 export function SolutionBlock({

@@ -5,6 +5,9 @@ import { shared } from "./shared";
 const sources = import.meta.glob<string>(
   [
     "/src/blocks/data/**/*.{ts,tsx,css}",
+    "/src/blocks/application/board-{definition,model}.ts",
+    "/src/blocks/application/board-ui.tsx",
+    "/src/blocks/application/empty-variants/first-run/csv.ts",
     "/src/blocks/commerce/product-carousels.tsx",
     "/src/blocks/commerce/wishlist-artwork.ts",
     "/src/templates/business/surge-free/date-selector.tsx",

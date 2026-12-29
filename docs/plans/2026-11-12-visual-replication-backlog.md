@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Six local sales workspaces
+
+The risk board, deal sheet, CSV importer, pipeline, forecasting view and follow-up desk reuse the free ReUI DataGrid, Kanban, EventCalendar, Gantt, Timeline and Stepper. Edits and history stay local. The first run passed 58 of 66 checks. Status messages moved inline to avoid covering the next action. The narrow month grid now reserves space for timed and all-day entries, and the pipeline uses stable column IDs for CSS widths. All 66 browser checks passed on the corrected build. Both desktop and phone views were compared with public renders. The preceding inventory, room and invoice screens passed all 50 checks, including immediate Escape with focus restored to the owner.
+
 ## Orders, shipping, room planning and invoicing
 
 The product editor, shipping label, order details, room planner and invoice workspace use the shared ReUI table, Gantt, number field, stepper and timeline. The registration form adapts the free ReUI signature pad with its MIT notice. Changes stay in local demo data. Phone checks caught two negative margins on the dense frames and the customer clear button. The fixes stay local to those panels and preserve the zero-overflow checks. The guest profile switch also has explicit accessible labels on both options. On the second run, one of fifty checks caught an early Escape closing the order behind its customer dialog. The detail now claims the key as soon as it mounts. Tests also check return focus for shipping, customer and terms. On both public desktop foundations the three inventory overlays render about 384 pixels wide with clipped or overlapping columns. Their local versions deliberately keep a wider two-column desktop layout and a single column on phones. All five preceding assistants passed 72 browser checks across both foundations. The 68 earlier statistics ZIPs passed 102 independent runtime checks.

@@ -1,0 +1,86 @@
+import { test, expect, type Locator } from "@playwright/test";
+import { openSolution } from "./application-solutions-helpers";
+import { checkStockPage, chooseStock, stockNumber } from "./stock-helpers";
+checkStockPage();
+const button = (root: Locator, name: string) => root.getByRole("button", { name, exact: true });
+for (const primitive of ["base", "radix"] as const)
+  for (const width of [320, 390, 1440]) {
+    const title = "solution-crm-2 " + primitive + " " + width + "px";
+    test(title + " filtered moves, undo and stage reordering", async ({ page }) => {
+      await openSolution(page, primitive, width, "crm", 2);
+      const root = page.getByRole("main", { name: "Deal Pipeline" });
+      const lanes = root.getByRole("region", { name: "Deal stages" });
+      await expect(lanes.getByRole("article")).toHaveCount(12);
+      const qualified = lanes.getByRole("region", { name: "Qualified: Inbound fit" });
+      const discovery = lanes.getByRole("region", { name: "Discovery: Buyer map" });
+      await expect(
+        qualified.getByRole("progressbar", { name: "Google deal confidence" }),
+      ).toHaveAttribute("aria-valuenow", "66");
+      const trigger = button(root, "Filters");
+      await trigger.click();
+      const filters = page.getByRole("dialog", { name: "Deal filters" });
+      await chooseStock(filters, "Owner", "Mira Stone");
+      await button(filters, "Done").click();
+      await expect(filters).toBeHidden();
+      await expect(lanes.getByRole("article")).toHaveCount(2);
+      await button(qualified, "Google").press("Alt+ArrowRight");
+      await expect(button(discovery, "Google")).toBeFocused();
+      await expect(button(discovery, "Stripe")).toBeVisible();
+      await button(root, "Undo").click();
+      await expect(button(qualified, "Google")).toBeVisible();
+      await button(root, "Redo").click();
+      await expect(button(discovery, "Google")).toBeVisible();
+      await trigger.click();
+      await button(filters, "Reset filters").click();
+      await page.keyboard.press("Escape");
+      await expect(lanes.getByRole("article")).toHaveCount(12);
+      await expect(button(qualified, "Zoom")).toBeVisible();
+      const handle = button(qualified, "Move Qualified stage");
+      await handle.press("Alt+ArrowRight");
+      await expect(handle).toBeFocused();
+      await expect(lanes.getByRole("heading").first()).toHaveText("Discovery");
+    });
+    test(title + " create a stage and change a deal confidence", async ({ page }) => {
+      await openSolution(page, primitive, width, "crm", 2);
+      const root = page.getByRole("main", { name: "Deal Pipeline" });
+      await button(root, "Add deal stage").click();
+      const stage = page.getByRole("dialog", { name: "Add Stage" });
+      await stage.getByLabel("Stage name").fill("Qualified");
+      await button(stage, "Add Stage").click();
+      await expect(stage.getByRole("alert")).toHaveText("Enter a unique stage name.");
+      await stage.getByLabel("Stage name").fill("Evaluation");
+      await button(stage, "Add Stage").click();
+      await expect(stage).toBeHidden();
+      await expect(root.getByRole("heading", { name: "Evaluation" })).toBeVisible();
+      await button(root, "New Deal").click();
+      const create = page.getByRole("dialog", { name: "New Deal" });
+      await button(create, "Create Deal").click();
+      await expect(create.getByRole("alert")).toContainText("Enter an account name");
+      await create.getByLabel("Account name").fill("Local evaluation");
+      await chooseStock(create, "Stage", "Evaluation");
+      await stockNumber(create, "Amount in US dollars", 960);
+      await stockNumber(create, "Confidence", 84);
+      await button(create, "Create Deal").click();
+      await expect(create).toBeHidden();
+      const entry = root.getByRole("article", { name: "Local evaluation", exact: true });
+      await expect(entry.getByText("Clear", { exact: true })).toBeVisible();
+      await button(entry, "Local evaluation").press("Enter");
+      const edit = page.getByRole("dialog", { name: "Edit Deal" });
+      await stockNumber(edit, "Confidence", 30);
+      await button(edit, "Save changes").click();
+      await expect(edit).toBeHidden();
+      await expect(entry.getByText("Blocked", { exact: true })).toBeVisible();
+      await expect(entry.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "30");
+      await button(entry, "Local evaluation").click();
+      await button(edit, "Delete deal").click();
+      const remove = page.getByRole("alertdialog", { name: "Delete deal" });
+      await button(remove, "Delete deal").click();
+      await expect(remove).toBeHidden();
+      await expect(entry).toHaveCount(0);
+      const notice = root.getByRole("status", { name: "Deal update" });
+      await expect(notice).toHaveText("Deal removed.");
+      await button(root, "Undo").click();
+      await expect(notice).toHaveText("Last change undone.");
+      await expect(entry).toBeVisible();
+    });
+  }
