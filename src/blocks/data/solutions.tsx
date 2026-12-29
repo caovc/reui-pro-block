@@ -11,6 +11,14 @@ import MeterUsage from "./meter-usage";
 import MembersDirectory from "./members-directory";
 import MembersAccess from "./members-access";
 import DealsContacts from "./deals-contacts";
+import OverviewPipeline from "./overview-pipeline";
+import OverviewInventory from "./overview-inventory";
+import OverviewShop from "./overview-shop";
+import OverviewTravel from "./overview-travel";
+import FleetopsRouting from "./fleetops-routing";
+import FleetopsCost from "./fleetops-cost";
+import FleetopsRuns from "./fleetops-runs";
+import FleetopsEvaluation from "./fleetops-evaluation";
 
 const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "stock-ledger": StockLedger,
@@ -23,6 +31,14 @@ const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "members-directory": MembersDirectory,
   "members-access": MembersAccess,
   "deals-contacts": DealsContacts,
+  "overview-pipeline": OverviewPipeline,
+  "overview-inventory": OverviewInventory,
+  "overview-shop": OverviewShop,
+  "overview-travel": OverviewTravel,
+  "fleetops-routing": FleetopsRouting,
+  "fleetops-cost": FleetopsCost,
+  "fleetops-runs": FleetopsRuns,
+  "fleetops-evaluation": FleetopsEvaluation,
 };
 
 export function SolutionBlock({

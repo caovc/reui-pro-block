@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Sales, inventory, travel and operations summaries
+
+Eight dedicated views share ReUI calendar, progress, filtering and grid controls. Both inventory overviews use original product photos with local image attribution. A phone failure trace showed the deposit notification blocking the fulfillment button. The order sheet now announces local payment and fulfillment feedback above its controls. Evaluation coverage checks that applying a date window returns focus before the next keyboard action. The previous media and menu corrections passed all 34 targeted browser checks, including four real ZIP allowlists.
+
 ## Inventory media and consecutive menu actions
 
 The general data entry imported the stock ledger transitively. That put its product sheet into four unrelated source ZIP checks. Registered business views now load separately. The source graph checks both absence in the data examples and presence of the licensed media and attribution in the ledger. Outgoing Base UI menus become inert during their exit animation. The shared row action menu respects focus already handed to another control or dialog. The earlier failed runs and the original archive allowlists are retained.

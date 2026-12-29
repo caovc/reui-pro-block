@@ -11,6 +11,14 @@ const entries = {
   "solution-users-1": "members-directory",
   "solution-users-8": "members-access",
   "solution-crm-3": "deals-contacts",
+  "solution-crm-1": "overview-pipeline",
+  "solution-inventory-1": "overview-inventory",
+  "solution-inventory-5": "overview-shop",
+  "solution-travel-1": "overview-travel",
+  "solution-ai-ops-1": "fleetops-routing",
+  "solution-ai-ops-9": "fleetops-cost",
+  "solution-agents-1": "fleetops-runs",
+  "solution-agents-8": "fleetops-evaluation",
 } as const;
 export type SolutionModule = (typeof entries)[keyof typeof entries];
 

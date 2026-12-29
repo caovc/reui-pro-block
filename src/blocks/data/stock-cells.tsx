@@ -5,6 +5,7 @@ import { IconTile } from "@/components/reui/icon-tile";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { StockPhoto } from "./stock-photo";
 import audioProducts from "./assets/stock-audio/products.webp";
 import { productArtwork } from "./grid-advanced-brand-assets";
 import type { StockRequest } from "./stock-controls";
@@ -47,6 +48,29 @@ const audioPhotos = new Map(
   ].map((sku, index) => [sku, index]),
 );
 
+export function AudioThumbnail({ row }: { row: Pick<StockRow, "sku" | "category"> }) {
+  const photo = audioPhotos.get(row.sku);
+  const Icon =
+    row.category === "Accessories" ? Cable : row.category === "Speakers" ? Speaker : Headphones;
+  return photo !== undefined ? (
+    <StockPhoto src={audioProducts} photo={photo} />
+  ) : (
+    <IconTile
+      variant="soft"
+      className={cn(
+        "bg-muted",
+        row.category === "Accessories"
+          ? "text-sky-600"
+          : row.category === "Speakers"
+            ? "text-amber-700 dark:text-amber-300"
+            : "text-violet-500",
+      )}
+    >
+      <Icon />
+    </IconTile>
+  );
+}
+
 export function StockIdentity({
   view,
   row,
@@ -56,9 +80,6 @@ export function StockIdentity({
   row: StockRow;
   request?: StockRequest;
 }) {
-  const photo = audioPhotos.get(row.sku);
-  const Icon =
-    row.category === "Accessories" ? Cable : row.category === "Speakers" ? Speaker : Headphones;
   const reorder = view === "reorder";
   const detail = (
     <>
@@ -73,35 +94,8 @@ export function StockIdentity({
           height={40}
           className="size-10 shrink-0 rounded-md border object-contain"
         />
-      ) : photo !== undefined ? (
-        <IconTile
-          aria-hidden="true"
-          variant="soft"
-          className="relative size-10 overflow-hidden rounded-md bg-muted"
-        >
-          <img
-            src={audioProducts}
-            alt=""
-            width={1448}
-            height={1086}
-            className="absolute h-[300%] w-[400%] max-w-none"
-            style={{ top: -Math.floor(photo / 4) * 100 + "%", left: -(photo % 4) * 100 + "%" }}
-          />
-        </IconTile>
       ) : (
-        <IconTile
-          variant="soft"
-          className={cn(
-            "bg-muted",
-            row.category === "Accessories"
-              ? "text-sky-600"
-              : row.category === "Speakers"
-                ? "text-amber-700 dark:text-amber-300"
-                : "text-violet-500",
-          )}
-        >
-          <Icon />
-        </IconTile>
+        <AudioThumbnail row={row} />
       )}
       <span className="grid min-w-0 gap-0.5 text-start">
         <span className="truncate font-medium">{row.name}</span>

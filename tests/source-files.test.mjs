@@ -667,7 +667,7 @@ test("marketing examples open their own implementation and retain the shared pre
   }
 });
 
-test("Solution ledgers and directories open their specialized views, including source for their controls", () => {
+test("Solution dashboards, ledgers and directories open their specialized views, including source for their controls", () => {
   const expected = {
     "solution-inventory-2": "stock-ledger",
     "solution-inventory-3": "stock-reorder",
@@ -679,6 +679,15 @@ test("Solution ledgers and directories open their specialized views, including s
     "solution-users-1": "members-directory",
     "solution-users-8": "members-access",
     "solution-crm-3": "deals-contacts",
+
+    "solution-crm-1": "overview-pipeline",
+    "solution-inventory-1": "overview-inventory",
+    "solution-inventory-5": "overview-shop",
+    "solution-travel-1": "overview-travel",
+    "solution-ai-ops-1": "fleetops-routing",
+    "solution-ai-ops-9": "fleetops-cost",
+    "solution-agents-1": "fleetops-runs",
+    "solution-agents-8": "fleetops-evaluation",
   };
   const solutions = catalog
     .flatMap((group) => group.blocks)
@@ -693,6 +702,11 @@ test("Solution ledgers and directories open their specialized views, including s
       entry,
       "src/blocks/data/solution-entries.ts",
       "src/blocks/data/solutions.tsx",
+      "src/blocks/application/dash-shared-range.tsx",
+      "src/blocks/application/metrics-overview-actions.tsx",
+      "src/blocks/application/metrics-overview-model.ts",
+      "src/blocks/application/technical-inspector.tsx",
+      "src/blocks/application/wizard-billing-fields.tsx",
       "src/blocks/data/grid.tsx",
       "src/blocks/data/grid-advanced-model-grid.tsx",
       "src/blocks/application/wizard-invites-model.ts",
