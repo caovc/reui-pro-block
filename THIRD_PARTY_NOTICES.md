@@ -18,6 +18,8 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 Official free registry implementations are vendored under `src/components/reui`, from the public `https://reui.io/r/radix-nova/` registry. MIT License, Copyright (c) 2025 Keenthemes Inc. Preserve the full [REUI MIT notice](src/components/reui/REUI-LICENSE.txt), including in downloaded starters. These free primitives are distinct from the paid Pro block source. Component-specific comments and audit records identify local compatibility changes and consumers.
 
+The room registration form adapts the MIT-licensed REUI [Signature Pad](https://reui.io/r/radix-nova/signature-pad.json) in `src/blocks/data/dispatchdesk-signature-pad.tsx`. It uses local controls and icons. Copyright (c) 2025 Keenthemes Inc. The same [REUI MIT license](src/components/reui/REUI-LICENSE.txt) applies to this component.
+
 ## Other dependencies
 
 Radix UI (MIT), Tailwind CSS (MIT), React (MIT), Lucide (ISC), Recharts (MIT), Sonner (MIT), Geist and Kalam fonts (SIL Open Font License), Prism React Renderer (MIT), and their dependencies retain their respective licenses in node_modules / upstream packages. Demo photos use remote Unsplash image URLs and remain subject to the Unsplash license; no REUI premium imagery is downloaded or bundled.

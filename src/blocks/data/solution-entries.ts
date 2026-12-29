@@ -19,6 +19,11 @@ const entries = {
   "solution-ai-ops-9": "fleetops-cost",
   "solution-agents-1": "fleetops-runs",
   "solution-agents-8": "fleetops-evaluation",
+  "solution-inventory-7": "dispatchdesk-product",
+  "solution-inventory-10": "dispatchdesk-label",
+  "solution-inventory-11": "dispatchdesk-order",
+  "solution-bookings-4": "dispatchdesk-rooms",
+  "solution-billing-5": "ledgerdraft-invoice",
 } as const;
 export type SolutionModule = (typeof entries)[keyof typeof entries];
 

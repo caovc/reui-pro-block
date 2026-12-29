@@ -5,6 +5,10 @@ import { shared } from "./shared";
 const sources = import.meta.glob<string>(
   [
     "/src/blocks/data/**/*.{ts,tsx,css}",
+    "/src/blocks/commerce/product-carousels.tsx",
+    "/src/blocks/commerce/wishlist-artwork.ts",
+    "/src/templates/business/surge-free/date-selector.tsx",
+    "/src/blocks/application/{editor,wizard}-invoice-model.ts",
     "/src/blocks/application/{history-files,wizard-invites-model,dash-shared-csv,dash-shared-range-model}.ts",
     "/src/blocks/application/{dash-shared,metrics-gauge-menu,preferences-keys-confirm}.tsx",
     "/src/blocks/application/{dash-shared-range,metrics-overview-actions,technical-inspector,wizard-billing-fields}.tsx",

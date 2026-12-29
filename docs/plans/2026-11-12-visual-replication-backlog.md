@@ -6,6 +6,10 @@ require newly captured, inspected reference and local screenshots. Original
 Bricklane branding, licensed replacement artwork, disclosed local fixture data,
 and unavailable backend services are intentional boundaries.
 
+## Orders, shipping, room planning and invoicing
+
+The product editor, shipping label, order details, room planner and invoice workspace use the shared ReUI table, Gantt, number field, stepper and timeline. The registration form adapts the free ReUI signature pad with its MIT notice. Changes stay in local demo data. Phone checks caught two negative margins on the dense frames and the customer clear button. The fixes stay local to those panels and preserve the zero-overflow checks. The guest profile switch also has explicit accessible labels on both options. On the second run, one of fifty checks caught an early Escape closing the order behind its customer dialog. The detail now claims the key as soon as it mounts. Tests also check return focus for shipping, customer and terms. On both public desktop foundations the three inventory overlays render about 384 pixels wide with clipped or overlapping columns. Their local versions deliberately keep a wider two-column desktop layout and a single column on phones. All five preceding assistants passed 72 browser checks across both foundations. The 68 earlier statistics ZIPs passed 102 independent runtime checks.
+
 ## Five local assistant workspaces
 
 Voice, structured replies, receipt review, document Q&A and a popup use the shared ReUI message, attachment, code and sidebar components. The demo keeps transcripts, approvals and voice state local. The first phone checks caught clipped approval controls and a long header that pushed history off screen. The dialog now restores its opener and exposes one undo action. The preceding eight business views and the shared stock ledger passed all 84 native checks across both foundations.

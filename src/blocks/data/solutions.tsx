@@ -19,6 +19,11 @@ import FleetopsRouting from "./fleetops-routing";
 import FleetopsCost from "./fleetops-cost";
 import FleetopsRuns from "./fleetops-runs";
 import FleetopsEvaluation from "./fleetops-evaluation";
+import DispatchdeskProduct from "./dispatchdesk-product";
+import DispatchdeskLabel from "./dispatchdesk-label";
+import DispatchdeskOrder from "./dispatchdesk-order";
+import DispatchdeskRooms from "./dispatchdesk-rooms";
+import LedgerdraftInvoice from "./ledgerdraft-invoice";
 
 const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "stock-ledger": StockLedger,
@@ -39,6 +44,11 @@ const views: Record<SolutionModule, ComponentType<BlockProps>> = {
   "fleetops-cost": FleetopsCost,
   "fleetops-runs": FleetopsRuns,
   "fleetops-evaluation": FleetopsEvaluation,
+  "dispatchdesk-product": DispatchdeskProduct,
+  "dispatchdesk-label": DispatchdeskLabel,
+  "dispatchdesk-order": DispatchdeskOrder,
+  "dispatchdesk-rooms": DispatchdeskRooms,
+  "ledgerdraft-invoice": LedgerdraftInvoice,
 };
 
 export function SolutionBlock({
